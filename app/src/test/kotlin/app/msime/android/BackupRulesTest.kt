@@ -27,6 +27,13 @@ class BackupRulesTest {
         return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }.toSet() - rebuiltFromAssets
     }
 
+    private fun databasesTheAppKeeps(): Set<String> {
+        val opened = Regex("""SQLiteOpenHelper\(\s*context,\s*([A-Z_]+),""")
+        return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }
+            .flatMap { constant(it) }
+            .toSet()
+    }
+
     private fun preferencesTheAppKeeps(): Set<String> {
         val opened = Regex("""getSharedPreferences\(\s*([\w."]+),""")
         return sources.flatMap { text -> opened.findAll(text).map { it.groupValues[1] } }
@@ -51,7 +58,8 @@ class BackupRulesTest {
     private fun userData(): Set<String> {
         val preferences = preferencesTheAppKeeps().map { "sharedpref:$it.xml" }
         val files = filesTheAppKeeps().map { if (it.contains('.')) "file:$it" else "file:$it/" }
-        return (preferences + files).toSet() - settings
+        val databases = databasesTheAppKeeps().map { "database:$it" }
+        return (preferences + files + databases).toSet() - settings
     }
 
     @Test

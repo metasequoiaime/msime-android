@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_failed_key">Wrong key, or no permission</string>
+    <string name="connection_failed_address">Wrong address</string>
+    <string name="connection_failed_quota">Quota used up, or too many requests</string>
+    <string name="connection_failed_timeout">Timed out</string>
+    <string name="connection_failed_unreachable">Cannot connect</string>
+    <string name="connection_failed_key_missing">No key entered yet</string>
+    <string name="connection_failed_response">Unreadable response</string>
+    <string name="connection_failed_server">Rejected by the server</string>
+    <string name="secret_other_address">The address changed, enter the secret again</string>
+</resources>

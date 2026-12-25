@@ -3,6 +3,7 @@ clipboard_enabled true
 clipboard_limit 50 50,100,200,500,1000
 expanded_grid_columns 4
 fuzzy_rules 0
+general.diagnostic_log false
 haptic_mode 0 follow_system,enabled,disabled
 helpcode_scheme 0 off,ziranma,xiaohe,lantian,shouyou2_0,shouyouplus,jiajia
 input.chinese_ascii_spacing false
@@ -31,6 +32,8 @@ keyboard_height_percent 0
 keyboard_theme auto auto,material_light,material_dark,pixel_light,pixel_dark,nord_dark,amoled_black,transparent_dark
 keyboard_type 0 full,nine,fourteen,eighteen
 long_press_delay 300
+network.proxy_mode system system,none,custom
+network.proxy_server 
 opt_chinese_punctuation true
 opt_english_mix true
 opt_full_width false
@@ -53,6 +56,8 @@ shuangpin_scheme 0 xiaohe,ziranma,shoudao,microsoft,sogou,ziguang,zhinengabc,guo
 sound_mode 0 follow_system,enabled,disabled
 sound_volume 0
 space_swipe_cursor true
+statistics.enabled false
+statistics.retention forever forever,30d,90d,180d,365d
 swipe_symbol_direction 1 off,down,up
 theme_auto true
 theme_seed -13735089

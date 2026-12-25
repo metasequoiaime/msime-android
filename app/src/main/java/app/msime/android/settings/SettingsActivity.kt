@@ -19,6 +19,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import app.msime.android.R
 import app.msime.android.dictionary.DictionaryActivity
+import app.msime.android.home.StatisticsActivity
 import app.msime.android.home.ClipboardSwitch
 import app.msime.android.theme.ThemeManager
 import app.msime.android.theme.Ui
@@ -32,7 +33,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class SettingsActivity : AppCompatActivity() {
     private lateinit var settings: SettingsStore
     private lateinit var content: LinearLayout
-    private lateinit var statsView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyToActivity(this)
@@ -535,22 +535,11 @@ class SettingsActivity : AppCompatActivity() {
 
         content.addView(Ui.sectionHeader(this, "输入统计（仅本机）"))
         val statsCard = Ui.card(this)
-        val statsInner = statsCard.getChildAt(0) as LinearLayout
-        statsView = TextView(this)
-        statsView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        statsView.typeface = Ui.regular(this)
-        statsView.setTextColor(
-            Ui.attrColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF414942.toInt())
+        (statsCard.getChildAt(0) as LinearLayout).addView(
+            Ui.row(this, R.drawable.ic_clipboard, getString(R.string.statistics_title), null, Ui.chevron(this)) {
+                startActivity(Intent(this, StatisticsActivity::class.java))
+            }
         )
-        statsView.setLineSpacing(0f, 1.25f)
-        statsInner.addView(statsView)
-        val clearButton = Ui.button(this, "清空统计", true)
-        clearButton.setOnClickListener {
-            settings.clearStats()
-            updateStats()
-        }
-        statsInner.addView(clearButton)
-        updateStats()
         content.addView(statsCard)
 
         content.addView(Ui.sectionHeader(this, "关于"))
@@ -612,13 +601,6 @@ class SettingsActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .show()
-    }
-
-    private fun updateStats() {
-        val minutes = settings.statMillis() / 60000
-        statsView.text = "输入字符：" + settings.statChars() +
-            "  ·  按键次数：" + settings.statKeys() +
-            "  ·  输入时长：" + minutes + " 分钟"
     }
 
     private fun toggleGroup(): MaterialButtonToggleGroup {

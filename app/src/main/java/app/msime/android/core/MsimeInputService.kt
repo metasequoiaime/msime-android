@@ -43,6 +43,7 @@ import app.msime.android.ime.KeyboardFeatures
 import app.msime.android.ime.LanguageState
 import app.msime.android.ime.PanelHost
 import app.msime.android.ime.PrivacyGate
+import app.msime.android.ime.ServiceRecords
 import app.msime.android.ime.Surface
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.keyboard.CandidateView
@@ -92,11 +93,11 @@ class MsimeInputService :
     private val privacy = PrivacyGate()
     private val editorEntry by lazy { EditorEntry(languages) { engine?.clear() } }
     private var emojiCategory = 0
-    private var inputViewShownAt = 0L
     private var uiContext: Context? = null
 
     private lateinit var languages: LanguageState
-    private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo })
+    private val editor = EditorGateway({ currentInputConnection }, { currentInputEditorInfo }) { records.committed(it) }
+    private lateinit var records: ServiceRecords
     private lateinit var input: InputController
     private val inputMode: Int
         get() = languages.mode
@@ -116,7 +117,9 @@ class MsimeInputService :
         settings = SettingsStore(this)
         configurator = EngineConfigurator(this, settings) { updateView() }
         languages = LanguageState(settings)
-        input = InputController({ liveEngine }, editor, languages, privacy, settings, inputHost())
+        records = ServiceRecords(this, settings, privacy)
+        records.started()
+        input = InputController({ liveEngine }, editor, languages, settings, records, inputHost())
         clipboard = ClipboardHistory(this)
         clipboard.setLimit(settings.clipboardLimit())
         InputFeedbacks.init(this)
@@ -124,7 +127,7 @@ class MsimeInputService :
         engine = target
         capture = ClipboardCapture(this, clipboard, settings) { !privacy.sensitive }
         capture.start(::refreshClipboardPanel)
-        Thread({
+        records.loadDictionaries {
             AssetInstaller.installIfNeeded(this)
             val dictDir = AssetInstaller.dictDir(this)
             target.init(
@@ -145,11 +148,12 @@ class MsimeInputService :
                 applyKeyboardLayout()
                 updateView()
             }
-        }, "msime-init").start()
+        }
     }
 
     override fun onDestroy() {
         capture.stop()
+        records.stopped()
         val current = engine
         if (current != null) {
             if (engineReady) current.saveUserDictionary()
@@ -264,7 +268,6 @@ class MsimeInputService :
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        inputViewShownAt = System.currentTimeMillis()
         InputFeedbacks.syncSystemPrefs(this)
         makeWindowTransparent()
         if (engineReady) {
@@ -281,10 +284,6 @@ class MsimeInputService :
     override fun onFinishInputView(finishingInput: Boolean) {
         engine?.saveUserDictionary()
         if (panels.surface.custom != null) hidePanel()
-        if (inputViewShownAt > 0) {
-            if (!privacy.sensitive) settings.recordTypingTime(System.currentTimeMillis() - inputViewShownAt)
-            inputViewShownAt = 0
-        }
         features.inputViewFinished()
         super.onFinishInputView(finishingInput)
     }
@@ -301,6 +300,7 @@ class MsimeInputService :
         val inputType = attribute?.inputType ?: 0
         privacy.onEditor(inputType, attribute?.imeOptions ?: 0)
         applyLearning()
+        records.inputStarted(settings.chineseScheme())
         input.disarm()
         editorEntry.enter(inputType, restarting)
         applyMode()
@@ -864,7 +864,7 @@ class MsimeInputService :
     }
 
     override fun onEntryTap(text: String) {
-        input.commit(text)
+        input.paste(text)
         hidePanel()
         updateView()
     }

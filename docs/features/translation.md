@@ -5,7 +5,7 @@
 <!-- 不在本仓：general.candidate_translations general.english_candidate_translations show_pos single_sense general.candidate_translation_phonetics general.english_candidate_phonetics TextTranslateBatch ProjectId -->
 <!-- 不在本仓：SourceTextList tc3_request Response.TargetTextList SourceLanguage TargetLanguage SourceText AccessKeyId SignatureNonce -->
 <!-- 不在本仓：TranslatedList appId srcText authStr tgtText source_lang target_lang generate_provider -->
-<!-- 不在本仓：reasoning_effort json_mode general.candidate_translation_show_pos general.candidate_translation_single_sense general.english_candidate_translation_show_pos general.english_candidate_translation_single_sense secret_key -->
+<!-- 不在本仓：reasoning_effort json_mode general.candidate_translation_show_pos general.candidate_translation_single_sense general.english_candidate_translation_show_pos general.english_candidate_translation_single_sense -->
 
 在候选旁显示中文与外语互译：先查本机词库，查不到时可交给在线服务。
 超时、取消、代理、凭据、日志、敏感输入框见 [network.md](network.md)。

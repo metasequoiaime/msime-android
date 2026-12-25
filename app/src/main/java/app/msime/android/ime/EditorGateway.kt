@@ -9,14 +9,25 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 
-class EditorGateway(private val connection: () -> InputConnection?, private val info: () -> EditorInfo?) {
+class EditorGateway(
+    private val connection: () -> InputConnection?,
+    private val info: () -> EditorInfo?,
+    private val onCommitted: (String) -> Unit = {}
+) {
     val connected: Boolean
         get() = connection() != null
 
     fun commit(text: String): Boolean {
         val target = connection() ?: return false
         target.commitText(text, 1)
+        onCommitted(text)
         return true
+    }
+
+    fun paste(typedBefore: String, pasted: String) {
+        val target = connection() ?: return
+        target.commitText(typedBefore + pasted, 1)
+        if (typedBefore.isNotEmpty()) onCommitted(typedBefore)
     }
 
     fun compose(preedit: String): Boolean = connection()?.setComposingText(preedit, 1) == true

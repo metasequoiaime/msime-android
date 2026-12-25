@@ -9,6 +9,7 @@
 | 写新功能、修缺陷、重构（任何会改代码的任务） | 技能 [develop-change](.agents/skills/develop-change/SKILL.md) |
 | 审查别人或另一个代理的改动 | 技能 [review-change](.agents/skills/review-change/SKILL.md) |
 | 新增或修改一个设置项 | 技能 [add-setting](.agents/skills/add-setting/SKILL.md) |
+| 跑测试、加测试 | [docs/testing.md](docs/testing.md) |
 | 在模拟器或真机上验证 | 技能 [verify-on-device](.agents/skills/verify-on-device/SKILL.md) |
 | 开 PR | 技能 [open-pr](.agents/skills/open-pr/SKILL.md) |
 | 不确定代码该放哪，或改动跨模块 | [docs/architecture.md](docs/architecture.md) |

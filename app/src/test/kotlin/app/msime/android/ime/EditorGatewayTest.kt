@@ -9,6 +9,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,5 +49,23 @@ class EditorGatewayTest {
         editor.enter()
         val code = KeyEvent.KEYCODE_ENTER
         assertEquals(listOf("key ${KeyEvent.ACTION_DOWN} $code", "key ${KeyEvent.ACTION_UP} $code"), calls)
+    }
+
+    @Test
+    fun everyCommitThatReachedTheEditorIsReported() {
+        val reported = mutableListOf<String>()
+        EditorGateway({ connection }, { info }, reported::add).commit("字")
+        EditorGateway({ null }, { null }, reported::add).commit("丢")
+        assertEquals(listOf("字"), reported)
+    }
+
+    @Test
+    fun pastedTextIsNotReportedButTheCompositionBeforeItIs() {
+        val reported = mutableListOf<String>()
+        val gateway = EditorGateway({ connection }, { info }, reported::add)
+        gateway.paste("", "板")
+        gateway.paste("词", "板")
+        assertEquals(listOf("commitText 板", "commitText 词板"), calls)
+        assertEquals(listOf("词"), reported)
     }
 }

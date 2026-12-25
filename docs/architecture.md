@@ -87,10 +87,10 @@ session
 |---|---|---|
 | `ime` | 中英日模式、当前面板、临时大写、按应用记忆的状态 | `MsimeInputService` 转交系统回调；`InputController` 是状态机；`EditorGateway` 是唯一写编辑框的地方 |
 | `engine` | 原生会话句柄 | 唯一的 JNI 入口，只做转换 |
-| `settings` | 设置项的存储值 | 键名和默认值由契约生成；不引用页面，也不碰 `credentials`、`services`。`theme` 暂时还能引用，下一个 PR 收掉 |
+| `settings` | 设置项的存储值 | 键名和默认值由契约生成；不引用页面，也不碰 `credentials`、`services`、`theme` |
 | `settings.ui` | 设置页的页面构件与表单状态 | 含设置页的 Activity；要读写密钥、发起连接测试时只从这里调 |
 | `data` | 剪贴板历史、统计、文件导入导出、备份 | 每类数据一个仓库类 |
-| `credentials` | 密钥 | Keystore 加密；给 `services`、`net` 和设置页用，不引用 `settings` |
+| `credentials` | 密钥 | Keystore 加密；明文只经 `TransportSecrets` 交给 `net`，且请求来源与绑定的一致，不引用 `settings`。设置页和 `services` 经 `CredentialEditor` 看状态、保存、删除，读不回明文 |
 | `net` | 代理、超时、重试、日志脱敏 | 唯一发网络请求的地方 |
 | `services/` | 每个外部服务的协议 | 云候选、AI、翻译、语音、同步、更新，各自一个子包，互不引用 |
 | `handwriting` | 笔迹与识别器状态 | 识别器是接口，可以替换 |
@@ -103,11 +103,14 @@ session
 ime
   → keyboard、candidates、panels、services、handwriting、data
     → engine、settings、credentials、net、theme
+
+settings.ui
+  → settings、theme、credentials（只用 CredentialEditor）、services（只用测试连接）
 ```
 
-视图不引用 `ime`、`engine`、`services`；`services` 不引用视图。
+视图不引用 `ime`、`engine`、`services`；`services` 不引用视图。设置页不引用 `net`：「测试连接」调 `services` 提供的函数，拿回通过或失败类别。
 
-设置页（`settings.ui`，含它的 Activity）可以引用 `settings`、`theme`、`credentials`、`services`；`settings` 不引用它。
+`settings.ui` 含设置页的 Activity；`settings` 不引用 `settings.ui`。
 
 ## 线程
 

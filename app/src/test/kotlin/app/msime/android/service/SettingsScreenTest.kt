@@ -12,6 +12,7 @@ import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import app.msime.android.clipboard.ClipboardHistory
+import app.msime.android.home.StatisticsActivity
 import app.msime.android.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,6 +60,16 @@ class SettingsScreenTest {
         flip("繁体输出")
         assertFalse(settingsPreferences().getBoolean("opt_learning", true))
         assertTrue(settingsPreferences().getBoolean("opt_traditional", false))
+    }
+
+    @Test
+    fun theStatisticsRowOpensThePageThatShowsAndClearsTheCounts() {
+        val content = screen.findViewById<View>(android.R.id.content)
+        val label = descendants(content).first { it is TextView && it.text.toString() == "输入统计" }
+        generateSequence(label) { it.parent as? View }.first { it.hasOnClickListeners() }.performClick()
+
+        assertEquals(StatisticsActivity::class.java.name, shadowOf(screen).nextStartedActivity.component?.className)
+        assertTrue(descendants(content).none { it is TextView && it.text.toString() == "清空统计" })
     }
 
     @Test

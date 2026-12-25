@@ -10,6 +10,7 @@
 | `engine/AGENTS.md`、`app/AGENTS.md` | 改这个组件时要知道的规矩和坑 | 根目录已经写过的规矩 |
 | `docs/README.md` | 文档索引，每份一行 | 正文 |
 | `docs/architecture.md` | 模块归属、依赖方向、数据流 | 理由（写进决策记录） |
+| `docs/testing.md` | 测试分层、命令、每层加一条的例子 | 闸门清单（在 `docs/quality-gates.md`） |
 | `docs/spec.md` | 各项功能都要遵守的现行规则 | 单项功能的规格、理由 |
 | `docs/features/<主题>.md` | 一类功能的行为规格：输入、期望输出、边界、设置项 | 实现细节、进度 |
 | `docs/assets.md` | 资源文件的来源、许可、重建方法 | 资源本身 |

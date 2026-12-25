@@ -8,6 +8,8 @@
         <include domain="sharedpref" path="msime_settings.xml" />
         <include domain="sharedpref" path="msime_clipboard.xml" />
         <include domain="sharedpref" path="msime_recent.xml" />
+        <include domain="sharedpref" path="msime_consent.xml" />
+        <include domain="database" path="statistics.db" />
         <include domain="file" path="userdata/" />
         <include domain="file" path="user_dict.tsv" />
     </device-transfer>

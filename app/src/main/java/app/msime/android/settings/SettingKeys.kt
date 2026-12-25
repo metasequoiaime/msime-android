@@ -349,6 +349,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object GeneralDiagnosticLog {
+        const val KEY = "general.diagnostic_log"
+        const val STORAGE = "general.diagnostic_log"
+        const val DEFAULT = false
+    }
+
     object GeneralEmojiMixedInput {
         const val KEY = "general.emoji_mixed_input"
         const val STORAGE = "opt_mixed_emoji"
@@ -534,6 +540,46 @@ object SettingKeys {
             listOf(
                 "off",
                 "wildcard"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object NetworkProxyMode {
+        const val KEY = "network.proxy_mode"
+        const val STORAGE = "network.proxy_mode"
+        const val DEFAULT = "system"
+        val VALUES =
+            listOf(
+                "system",
+                "none",
+                "custom"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
+    }
+
+    object NetworkProxyServer {
+        const val KEY = "network.proxy_server"
+        const val STORAGE = "network.proxy_server"
+        const val DEFAULT = ""
+    }
+
+    object StatisticsEnabled {
+        const val KEY = "statistics.enabled"
+        const val STORAGE = "statistics.enabled"
+        const val DEFAULT = false
+    }
+
+    object StatisticsRetention {
+        const val KEY = "statistics.retention"
+        const val STORAGE = "statistics.retention"
+        const val DEFAULT = "forever"
+        val VALUES =
+            listOf(
+                "forever",
+                "30d",
+                "90d",
+                "180d",
+                "365d"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }

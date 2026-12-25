@@ -56,6 +56,13 @@ LGPL-2.1 许可证全文见 `LICENSE-fcitx5-android-LGPL-2.1.txt`（与 `LICENSE
 - **Material Icons**：Apache License 2.0（Google）。
 - **Material Color Utilities**：Apache License 2.0（Google，通过 Material Components 引入）。
 
+### OkHttp 与 Okio
+
+- 项目：https://github.com/square/okhttp 、https://github.com/square/okio
+- 协议：Apache-2.0
+- 版权：Copyright Square, Inc.
+- 使用方式：`com.squareup.okhttp3:okhttp:4.12.1` 作为依赖打进安装包，Okio 随它引入；联网只经 `net` 包使用。
+
 ## 测试依赖（不进安装包）
 
 - **JUnit 4.13.2**：Eclipse Public License 1.0。

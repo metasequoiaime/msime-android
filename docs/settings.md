@@ -46,6 +46,7 @@
 | `association.prefix_completion` | 开 |  | 长词前缀补全 | [quanpin](features/quanpin.md) |
 | `association.sentence_wordlattice` | 开 |  | 整句输入（词格） | [japanese](features/japanese.md) |
 | `general.cn_en_mixed_input` | 开 |  | 英文候选混输 | [english](features/english.md) |
+| `general.diagnostic_log` | 关 |  | 诊断日志 | [statistics](features/statistics.md) |
 | `general.emoji_mixed_input` | 开 |  | Emoji 混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `general.kaomoji_mixed_input` | 开 |  | 颜文字混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `input.character_set` | simplified | simplified, traditional | 简繁输出 | [text-output](features/text-output.md) |
@@ -69,6 +70,10 @@
 | `input.wubi_mixed_pinyin` | 关 |  | 五笔拼音混输 | [wubi](features/wubi.md) |
 | `input.wubi_schema` | wubi86 | wubi86, wubi98, wubixsj | 五笔版本 | [wubi](features/wubi.md) |
 | `input.wubi_z_mode` | off | off, wildcard | 五笔 z 键 | [wubi](features/wubi.md) |
+| `network.proxy_mode` | system | system, none, custom | 代理方式 | [network](features/network.md) |
+| `network.proxy_server` | 空 |  | HTTP 代理地址（主机:端口） | [network](features/network.md) |
+| `statistics.enabled` | 关 |  | 输入统计 | [statistics](features/statistics.md) |
+| `statistics.retention` | forever | forever, 30d, 90d, 180d, 365d | 统计保留期限 | [statistics](features/statistics.md) |
 | `utility.clipboard_history` | 开 |  | 记录剪贴板历史 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `utility.date_time_candidates` | 开 |  | 日期时间混入候选 | [mixed-candidates](features/mixed-candidates.md) |
 | `utility.quick_phrase_candidates` | 开 |  | 快捷短语混入候选 | [mixed-candidates](features/mixed-candidates.md) |

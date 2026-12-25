@@ -2,7 +2,7 @@
 
 管辖代码：`tools/checks/`、`tools/gate.py`、`tools/check.py`、`tools/check_pr.py`、`tools/org_context/`、`.github/workflows/ci.yml`、`.github/context.toml`
 
-<!-- 不在本仓：app/src/debug app/src/test/java SettingCatalog.kt tests/e2e/ tools/dictionary/ -->
+<!-- 不在本仓：app/src/test/java SettingCatalog.kt tools/dictionary/ -->
 
 规则尽量做成会失败的检查，文字只留给机器判断不了的部分。闸门误报时先修闸门，不在文档里教人绕过。同一道闸门在本地和 CI 里跑的是同一个脚本。
 

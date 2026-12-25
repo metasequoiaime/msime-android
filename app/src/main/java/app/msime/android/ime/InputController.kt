@@ -12,8 +12,8 @@ class InputController(
     private val engine: () -> MsimeEngine,
     private val editor: EditorGateway,
     private val languages: LanguageState,
-    private val privacy: PrivacyGate,
     private val settings: SettingsStore,
+    private val records: ServiceRecords,
     private val host: Host
 ) {
     interface Host {
@@ -45,7 +45,7 @@ class InputController(
     }
 
     fun letter(letter: Char) {
-        if (!privacy.sensitive) settings.recordKey()
+        records.letterKey()
         var typed = letter
         if (shiftOnce) {
             typed = typed.uppercaseChar()
@@ -91,7 +91,7 @@ class InputController(
             val cursor = editor.cursor()
             smartPunctuation.onPunctuation(ascii, text, editor.textBefore(), cursor)
         }
-        afterDrain(prefix)
+        refreshAfterDrain(prefix)
     }
 
     fun commit(text: String?) {
@@ -99,18 +99,27 @@ class InputController(
         smartPunctuation.disarm()
         val prefix = composer.drain()
         editor.commit(prefix + text)
-        afterDrain(prefix)
-        record(text)
+        refreshAfterDrain(prefix)
+    }
+
+    fun paste(text: String) {
+        if (text.isEmpty()) return
+        smartPunctuation.disarm()
+        val prefix = composer.drain()
+        editor.paste(prefix, text)
+        refreshAfterDrain(prefix)
     }
 
     fun select(index: Int) {
         smartPunctuation.disarm()
+        recordSelection(index)
         commitFromEngine(engine().select(index))
         host.refresh()
     }
 
     fun space() {
         if (engine().composing()) {
+            if (engine().candidates().isNotEmpty()) recordSelection(0)
             commitFromEngine(engine().space())
             host.refresh()
             return
@@ -158,16 +167,14 @@ class InputController(
     }
 
     private fun commitFromEngine(text: String) {
-        if (text.isNotEmpty() && editor.commit(text)) record(text)
+        if (text.isNotEmpty()) editor.commit(text)
     }
 
-    private fun afterDrain(prefix: String) {
-        if (prefix.isEmpty()) return
-        record(prefix)
-        host.refresh()
+    private fun refreshAfterDrain(prefix: String) {
+        if (prefix.isNotEmpty()) host.refresh()
     }
 
-    private fun record(text: String) {
-        if (!privacy.sensitive) settings.recordCommittedText(text)
+    private fun recordSelection(index: Int) {
+        if (languages.mode == MsimeEngine.MODE_CHINESE) records.selected(index)
     }
 }

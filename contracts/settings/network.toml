@@ -1,0 +1,18 @@
+[[setting]]
+key = "network.proxy_mode"
+storage = "network.proxy_mode"
+type = "enum"
+default = "system"
+values = ["system", "none", "custom"]
+scope = "service"
+secret = false
+title = "代理方式"
+
+[[setting]]
+key = "network.proxy_server"
+storage = "network.proxy_server"
+type = "string"
+default = ""
+scope = "service"
+secret = false
+title = "HTTP 代理地址（主机:端口）"

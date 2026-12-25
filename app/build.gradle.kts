@@ -13,6 +13,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "android.test.InstrumentationTestRunner"
         // Service label override so a debug build can coexist with another
         // installation of the release id on a test device.
         manifestPlaceholders["imeLabel"] = "@string/ime_name"
@@ -55,6 +56,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    useLibrary("android.test.base")
+    useLibrary("android.test.runner")
 
     testOptions {
         unitTests.isReturnDefaultValues = true
@@ -108,6 +112,7 @@ tasks.withType<Test>().configureEach {
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }

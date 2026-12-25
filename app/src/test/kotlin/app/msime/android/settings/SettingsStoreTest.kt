@@ -108,4 +108,20 @@ class SettingsStoreTest {
             clamped("expanded_grid_columns", { store.expandedGridColumns() }, 0, 3, 5, 6, 7)
         )
     }
+
+    @Test
+    fun theOldCountersAreReadUntilTheyAreCleared() {
+        values["keyboard_type"] = 1
+        values["stats_chars"] = 3
+        values["stats_keys"] = 2
+        values["stats_ms"] = 3_000_001_500L
+        assertEquals(3, store.statChars())
+        assertEquals(2, store.statKeys())
+        assertEquals(3_000_001_500L, store.statMillis())
+        store.clearStats()
+        assertEquals(0, store.statChars())
+        assertEquals(0, store.statKeys())
+        assertEquals(0L, store.statMillis())
+        assertEquals(mapOf<String, Any>("keyboard_type" to 1), values)
+    }
 }

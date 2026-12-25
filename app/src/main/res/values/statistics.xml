@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="statistics_title" translatable="false">输入统计</string>
+    <string name="statistics_switch" translatable="false">记录输入统计</string>
+    <string name="statistics_explanation" translatable="false">只在本机记录字数、活跃时长、按键次数和选词次数，不记录输入内容，不联网。</string>
+    <string name="statistics_off" translatable="false">统计当前已关闭</string>
+    <string name="statistics_empty" translatable="false">还没有统计数据</string>
+    <string name="statistics_carried_over" translatable="false">升级前累计：字数 %1$d · 按键 %2$d</string>
+    <string name="statistics_overview" translatable="false">概览</string>
+    <string name="statistics_speed" translatable="false">速度</string>
+    <string name="statistics_calendar" translatable="false">近 12 个月</string>
+    <string name="statistics_picked" translatable="false">%1$s：%2$d 字</string>
+    <string name="statistics_hours" translatable="false">今天的时段分布</string>
+    <string name="statistics_shares" translatable="false">字数占比</string>
+    <string name="statistics_recent" translatable="false">最近 30 天</string>
+    <string name="statistics_cleanup" translatable="false">数据清理</string>
+    <string name="statistics_retention" translatable="false">统计保留期限</string>
+    <string name="statistics_retention_note" translatable="false">过期数据在每天第一次记录后清理。改了策略，当天已经清理过时，下一天才生效。</string>
+    <string name="statistics_clear" translatable="false">清空统计数据</string>
+    <string name="statistics_clear_warning" translatable="false">删除全部记录，含今天，不可恢复。</string>
+    <string-array name="statistics_retention_names" translatable="false">
+        <item>永久保留</item>
+        <item>30 天</item>
+        <item>90 天</item>
+        <item>180 天</item>
+        <item>365 天</item>
+    </string-array>
+    <string name="diagnostic_log_title" translatable="false">诊断日志</string>
+    <string name="diagnostic_log_explanation" translatable="false">记事件名、耗时、计数、错误码、机型、系统版本和联网请求的主机名，不记录按键、输入内容和应用名。日志只存在本机，不会自动发送；导出的文件里带着这些主机名，含自建服务的。</string>
+    <string name="diagnostic_log_export" translatable="false">导出日志</string>
+    <string name="diagnostic_log_delete" translatable="false">删除日志</string>
+    <string name="diagnostic_log_exported" translatable="false">日志已导出</string>
+    <string name="diagnostic_log_export_failed" translatable="false">日志导出失败</string>
+</resources>

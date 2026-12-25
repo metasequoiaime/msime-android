@@ -5,6 +5,7 @@
 | [architecture.md](architecture.md) | 模块归属、依赖方向、数据流、线程 |
 | [settings.md](settings.md) | 全部设置项的键、默认值、范围（由契约生成） |
 | [spec.md](spec.md) | 各项功能都要遵守的行为 |
+| [testing.md](testing.md) | 测试分层、怎么跑、怎么加 |
 | [quality-gates.md](quality-gates.md) | 每道质量闸门查什么、在哪里拦 |
 | [assets.md](assets.md) | 随包资源的来源、许可、重建方法 |
 | [术语表.md](术语表.md) | 本项目用词 |

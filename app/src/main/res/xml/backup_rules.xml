@@ -3,6 +3,8 @@
     <include domain="sharedpref" path="msime_settings.xml" />
     <include domain="sharedpref" path="msime_clipboard.xml" requireFlags="deviceToDeviceTransfer" />
     <include domain="sharedpref" path="msime_recent.xml" requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="msime_consent.xml" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="statistics.db" requireFlags="deviceToDeviceTransfer" />
     <include domain="file" path="userdata/" requireFlags="deviceToDeviceTransfer" />
     <include domain="file" path="user_dict.tsv" />
 </full-backup-content>

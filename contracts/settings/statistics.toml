@@ -1,0 +1,27 @@
+[[setting]]
+key = "general.diagnostic_log"
+storage = "general.diagnostic_log"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "诊断日志"
+
+[[setting]]
+key = "statistics.enabled"
+storage = "statistics.enabled"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "输入统计"
+
+[[setting]]
+key = "statistics.retention"
+storage = "statistics.retention"
+type = "enum"
+default = "forever"
+values = ["forever", "30d", "90d", "180d", "365d"]
+scope = "service"
+secret = false
+title = "统计保留期限"

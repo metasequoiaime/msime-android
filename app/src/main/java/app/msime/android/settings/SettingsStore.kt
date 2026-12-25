@@ -106,19 +106,21 @@ class SettingsStore(context: Context) {
     fun showCandidateComment(): Boolean =
         getBool(SettingKeys.AndroidShowCandidateComment.STORAGE, SettingKeys.AndroidShowCandidateComment.DEFAULT)
 
-    fun recordCommittedText(text: String?) {
-        if (text.isNullOrEmpty()) return
-        val chars = text.codePointCount(0, text.length)
-        prefs.edit().putInt(K_STATS_CHARS, getInt(K_STATS_CHARS, 0) + chars).apply()
+    fun proxyMode(): String = SettingKeys.NetworkProxyMode.read(getString(SettingKeys.NetworkProxyMode.STORAGE, null))
+
+    fun setProxyMode(mode: String): Boolean {
+        if (mode !in SettingKeys.NetworkProxyMode.VALUES) return false
+        setString(SettingKeys.NetworkProxyMode.STORAGE, mode)
+        return true
     }
 
-    fun recordKey() {
-        prefs.edit().putInt(K_STATS_KEYS, getInt(K_STATS_KEYS, 0) + 1).apply()
-    }
+    fun proxyServer(): String =
+        getString(SettingKeys.NetworkProxyServer.STORAGE, null) ?: SettingKeys.NetworkProxyServer.DEFAULT
 
-    fun recordTypingTime(millis: Long) {
-        if (millis <= 0) return
-        prefs.edit().putLong(K_STATS_MS, prefs.getLong(K_STATS_MS, 0L) + millis).apply()
+    fun setProxyServer(text: String): Boolean {
+        val stored = if (text.isBlank()) "" else ProxyAddress.parse(text)?.toString() ?: return false
+        setString(SettingKeys.NetworkProxyServer.STORAGE, stored)
+        return true
     }
 
     fun statChars(): Int = getInt(K_STATS_CHARS, 0)

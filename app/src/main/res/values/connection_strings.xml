@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_failed_key">密钥不对，或没有权限</string>
+    <string name="connection_failed_address">接口地址不对</string>
+    <string name="connection_failed_quota">额度用完，或请求太频繁</string>
+    <string name="connection_failed_timeout">超时</string>
+    <string name="connection_failed_unreachable">连不上</string>
+    <string name="connection_failed_key_missing">还没填密钥</string>
+    <string name="connection_failed_response">回应看不懂</string>
+    <string name="connection_failed_server">服务端拒绝</string>
+    <string name="secret_other_address">地址变了，需重新填写密钥</string>
+</resources>
