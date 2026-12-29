@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
     <!-- Material 3 tonal palette seeded from metasequoia green (#2E6B4F). -->
     <color name="md_primary">#2E6B4F</color>
     <color name="md_on_primary">#FFFFFF</color>
