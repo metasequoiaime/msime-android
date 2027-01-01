@@ -13,6 +13,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Point
 import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -307,6 +308,31 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     fun showMenuAt(screenX: Int, screenY: Int, items: List<MenuItem>?, columns: Int = 1) {
+        openMenu(items, columns) { menuW, menuH, width, height ->
+            val anchorX = Math.round(toOverlayX(screenX.toFloat()))
+            val anchorY = Math.round(toOverlayY(screenY.toFloat()))
+            val gap = dp(overlay.context, 8f)
+            val above = anchorY - menuH - gap
+            val y = if (above < 0) minOf(height - menuH, anchorY + gap) else above
+            Point(minOf(width - menuW, anchorX - menuW / 2), y)
+        }
+    }
+
+    fun showMenuAtCorner(keyOnScreen: RectF, items: List<MenuItem>) {
+        openMenu(items, 1, compact = true) { menuW, menuH, width, _ ->
+            val right = Math.round(toOverlayX(keyOnScreen.right))
+            val left = Math.round(toOverlayX(keyOnScreen.left))
+            val fits = right + menuW <= width
+            Point(if (fits) right else left - menuW, Math.round(toOverlayY(keyOnScreen.top)) - menuH)
+        }
+    }
+
+    private fun openMenu(
+        items: List<MenuItem>?,
+        columns: Int,
+        compact: Boolean = false,
+        place: (Int, Int, Int, Int) -> Point
+    ) {
         if (items.isNullOrEmpty()) return
         dismissMenu()
         menuShown++
@@ -322,8 +348,18 @@ class KeyPopup(private val overlay: PopupLayer) {
         val padV = dp(ctx, 4f)
         list.setPadding(dp(ctx, 4f), padV, dp(ctx, 4f), padV)
         for (item in items) {
-            val width = dp(ctx, if (columns > 1) 44f else 132f)
-            list.addView(menuEntry(ctx, item, width))
+            val width = when {
+                compact -> COMPACT_MENU_WIDTH_DP
+                columns > 1 -> 44f
+                else -> 132f
+            }
+            val entry = menuEntry(ctx, item, dp(ctx, width))
+            if (compact) {
+                entry.includeFontPadding = false
+                entry.minHeight = dp(ctx, COMPACT_MENU_ROW_DP)
+                entry.setPadding(entry.paddingLeft, 0, entry.paddingRight, 0)
+            }
+            list.addView(entry)
         }
         val scroll = ScrollView(ctx)
         scroll.elevation = dp(ctx, 4f).toFloat()
@@ -337,12 +373,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         )
         val menuW = scroll.measuredWidth
         val menuH = minOf(scroll.measuredHeight, height)
-        val anchorX = Math.round(toOverlayX(screenX.toFloat()))
-        val anchorY = Math.round(toOverlayY(screenY.toFloat()))
-        val x = maxOf(0, minOf(width - menuW, anchorX - menuW / 2))
-        var y = anchorY - menuH - dp(ctx, 8f)
-        if (y < 0) y = maxOf(0, minOf(height - menuH, anchorY + dp(ctx, 8f)))
-        overlay.openMenu(scroll, x, y, menuH)
+        val spot = place(menuW, menuH, width, height)
+        overlay.openMenu(scroll, maxOf(0, spot.x), maxOf(0, spot.y), menuH)
     }
 
     private fun menuEntry(ctx: Context, item: MenuItem, minimumWidth: Int): TextView {
@@ -598,6 +630,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         const val ALT_CELL_DP = 42f
         const val TOOL_CELL_DP = 48f
         const val TOOL_ICON_DP = 22f
+        const val COMPACT_MENU_WIDTH_DP = 112f
+        const val COMPACT_MENU_ROW_DP = 40f
         const val CLEAR_WIDTH_DP = 112f
         const val CLEAR_HEIGHT_DP = 44f
         const val FINGER_REACH_DP = 24f

@@ -4,13 +4,15 @@
  */
 package app.msime.android.ime
 
-import android.view.View
+import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyPopup
+import app.msime.android.keyboard.KeyboardView
 
-class KeyMenus(private val popup: () -> KeyPopup?, private val anchor: () -> View?) {
+class KeyMenus(private val popup: () -> KeyPopup?, private val keyboard: () -> KeyboardView?) {
     fun languages(items: List<KeyPopup.MenuItem>) {
         val target = popup() ?: return
-        val view = anchor() ?: return
-        target.showMenu(view, ArrayList(items))
+        val view = keyboard() ?: return
+        val globe = view.faceOnScreen(KeyAction.Language) ?: return target.showMenu(view, items)
+        target.showMenuAtCorner(globe, items)
     }
 }
