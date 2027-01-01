@@ -19,6 +19,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -57,7 +58,9 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private var previewView: PreviewView? = null
-    private val hidePreview = Runnable { previewView?.visibility = View.GONE }
+    private val fadePreview = Runnable { fadePreview() }
+    private var previewShownAt = 0L
+    private var previewFades = false
     private var altView: AltKeyboardView? = null
 
     private var altItems: Array<String>? = null
@@ -94,7 +97,7 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     fun showPreview(keyRectInOverlay: RectF, main: String) {
         dismissAlt()
-        previewView?.removeCallbacks(hidePreview)
+        settlePreview()
         val ctx = overlay.context
         val preview = previewView ?: PreviewView(ctx).also {
             previewView = it
@@ -102,7 +105,8 @@ class KeyPopup(private val overlay: PopupLayer) {
         }
         preview.setContent(main)
         val overlayW = if (overlay.width > 0) overlay.width else 1080
-        val width = maxOf(dp(ctx, PREVIEW_MIN_WIDTH_DP), Math.round(keyRectInOverlay.width()) + dp(ctx, 20f))
+        val aroundKey = Math.round(keyRectInOverlay.width()) + dp(ctx, PREVIEW_WIDER_DP)
+        val width = maxOf(dp(ctx, PREVIEW_MIN_WIDTH_DP), aroundKey)
         val gap = dp(ctx, 2f)
         val bottom = Math.round(keyRectInOverlay.top) - gap
         val least = Math.round(keyRectInOverlay.height())
@@ -114,6 +118,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         lp.topMargin = maxOf(0, bottom - height)
         preview.layoutParams = lp
         preview.visibility = View.VISIBLE
+        previewShownAt = SystemClock.uptimeMillis()
         preview.invalidate()
     }
 
@@ -124,12 +129,29 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     fun releasePreview() {
-        previewView?.postDelayed(hidePreview, PREVIEW_LINGER_MS)
+        val preview = previewView ?: return
+        if (!isPreviewShowing || previewFades) return
+        preview.removeCallbacks(fadePreview)
+        val left = previewShownAt + PREVIEW_LEAST_MS - SystemClock.uptimeMillis()
+        if (left > 0) preview.postDelayed(fadePreview, left) else fadePreview()
+    }
+
+    private fun fadePreview() {
+        previewFades = true
+        previewView?.animate()?.alpha(0f)?.setDuration(PREVIEW_FADE_MS)?.withEndAction(::dismissPreview)
+    }
+
+    private fun settlePreview() {
+        val preview = previewView ?: return
+        preview.removeCallbacks(fadePreview)
+        preview.animate().cancel()
+        preview.alpha = 1f
+        previewFades = false
     }
 
     fun dismissPreview() {
-        previewView?.removeCallbacks(hidePreview)
-        hidePreview.run()
+        settlePreview()
+        previewView?.visibility = View.GONE
     }
 
     private val clearHint = SlideHint()
@@ -481,7 +503,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             if (skin != null) outline(canvas, RectF(0f, 0f, w, h), radius, RING_COLOR)
             textPaint.color = colorPopupText
             textPaint.textAlign = Paint.Align.CENTER
-            textPaint.typeface = medium ?: Typeface.DEFAULT_BOLD
+            textPaint.typeface = regular ?: Typeface.DEFAULT
             textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
             val fm = textPaint.fontMetrics
             val cy = h / 2f - (fm.ascent + fm.descent) / 2f
@@ -655,12 +677,14 @@ class KeyPopup(private val overlay: PopupLayer) {
     }
 
     private companion object {
-        private const val PREVIEW_LINGER_MS = 70L
+        private const val PREVIEW_LEAST_MS = 120L
+        private const val PREVIEW_FADE_MS = 80L
+        private const val PREVIEW_WIDER_DP = 14f
         private const val SLIDE_FROM_SCALE = 0.45f
         private const val SLIDE_FROM_SHARE = 0.34f
-        const val PREVIEW_MIN_WIDTH_DP = 56f
-        const val PREVIEW_HEIGHT_DP = 60f
-        const val PREVIEW_TEXT_DP = 34f
+        const val PREVIEW_MIN_WIDTH_DP = 50f
+        const val PREVIEW_HEIGHT_DP = 54f
+        const val PREVIEW_TEXT_DP = 30f
         const val ALT_MIN_CELL_DP = 32f
         const val ALT_CELL_DP = 42f
         const val TOOL_CELL_DP = 48f
