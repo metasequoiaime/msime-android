@@ -91,7 +91,7 @@ class ChromeToolbar(
     fun openEditor() {
         val current = views ?: return
         if (!softKeys()) return current.editor.context.startScreen(ToolbarSettingsActivity::class.java)
-        if (!host.ready()) return
+        if (!host.ready() || host.talking()) return
         if (engine().composing()) {
             current.editor.context.toast(current.editor.context.getString(R.string.toolbar_edit_composing))
             return

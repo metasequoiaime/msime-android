@@ -4,6 +4,9 @@
  */
 package app.msime.android.service
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.Bundle
 import android.os.Looper
 import android.text.InputType
@@ -14,12 +17,15 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
+import app.msime.android.R
 import app.msime.android.data.GlyphFilter
 import app.msime.android.data.RecentItems
 import app.msime.android.ime.Surface
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
+import app.msime.android.keyboard.KeyboardView
 import app.msime.android.panels.PanelTab
+import app.msime.android.settings.SettingKeys
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -108,6 +114,30 @@ class PanelSearchTest {
         assertEquals("🍁" to "枫叶", harness.search().page.items.first().let { it.text to it.name })
         harness.search().onNextScope()
         assertFalse("🍁" in harness.shown())
+    }
+
+    @Test
+    fun theSpaceBarSaysWhatItPicksEvenWithoutASchemeName() {
+        settingsPreferences().edit().putBoolean(SettingKeys.AndroidSpaceLabel.STORAGE, false).commit()
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        val keys = generateSequence(listOf(harness.search().view)) { level ->
+            level.filterIsInstance<ViewGroup>()
+                .flatMap { group -> (0 until group.childCount).map(group::getChildAt) }
+                .takeIf { it.isNotEmpty() }
+        }.flatten().filterIsInstance<KeyboardView>().single()
+        keys.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        keys.layout(0, 0, keys.measuredWidth, keys.measuredHeight)
+        val drawn = mutableListOf<String>()
+        keys.draw(object : Canvas(Bitmap.createBitmap(411, keys.measuredHeight, Bitmap.Config.ARGB_8888)) {
+            override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+                drawn.add(text)
+            }
+        })
+
+        assertTrue("$drawn", application.getString(R.string.panel_search_first) in drawn)
     }
 
     @Test

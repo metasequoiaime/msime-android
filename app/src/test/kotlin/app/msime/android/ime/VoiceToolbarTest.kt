@@ -1,5 +1,9 @@
 package app.msime.android.ime
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Looper
 import android.text.InputType
 import android.view.ContextThemeWrapper
@@ -37,6 +41,7 @@ import app.msime.android.settings.SecretKeys
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.VoiceSettings
+import app.msime.android.theme.ThemeManager
 import java.io.File
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
@@ -130,16 +135,20 @@ class VoiceToolbarTest {
 
     private fun allowMicrophone() = shadowOf(application).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
 
-    private fun startTyping() {
-        root
-        toolbar.show(emptyList(), 0, ToolStates())
-        host.toolbarBuilt(toolbar)
-        host.inputStarted(info, false)
+    private fun layOut() {
         root.measure(
             View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+    }
+
+    private fun startTyping() {
+        root
+        toolbar.show(emptyList(), 0, ToolStates())
+        host.toolbarBuilt(toolbar)
+        host.inputStarted(info, false)
+        layOut()
         root.findViewById<app.msime.android.keyboard.KeyboardView>(R.id.keyboard_view)
             .setKeyPopup(KeyPopup(root.findViewById<PopupLayer>(R.id.popup_overlay)))
     }
@@ -246,6 +255,47 @@ class VoiceToolbarTest {
 
         assertTrue(recorder.last.stopped)
         assertFalse(recognizing())
+    }
+
+    @Test
+    fun theCancelWindowFollowsAThemeChangedWhileTheKeyboardLives() {
+        switchOn()
+        allowMicrophone()
+        settings.setString(SettingKeys.AppearanceThemeMode.STORAGE, "light")
+        startTyping()
+        settings.setString(SettingKeys.AppearanceThemeMode.STORAGE, "dark")
+        host.toolbarBuilt(toolbar)
+        host.viewUpdated()
+
+        hold().send(MotionEvent.ACTION_MOVE, raised = 20f)
+        idle()
+        layOut()
+
+        val grounds = mutableListOf<Int>()
+        root.findViewById<View>(R.id.popup_overlay).draw(
+            object : Canvas(Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)) {
+                override fun drawRoundRect(rect: RectF, rx: Float, ry: Float, paint: Paint) {
+                    grounds.add(paint.color)
+                }
+            }
+        )
+        assertEquals(listOf(ThemeManager.keyboardPalette(root.context).popupBackground), grounds)
+    }
+
+    @Test
+    fun aHoldThatMovesAwayBeforeItCountsDoesNothing() {
+        switchOn()
+        allowMicrophone()
+        startTyping()
+
+        val mic = microphones().single()
+        mic.send(MotionEvent.ACTION_DOWN)
+        mic.send(MotionEvent.ACTION_MOVE, raised = 60f)
+        scheduler.advance(settings.longPressDelay().toLong())
+        mic.send(MotionEvent.ACTION_UP, raised = 60f)
+        idle()
+
+        assertTrue(recorder.captures.isEmpty())
     }
 
     @Test

@@ -373,6 +373,8 @@ class KeyboardScreen(
 
     private fun notice(): String? = load().problem?.takeIf { it.worthRetrying }?.let { service.getString(it.notice) }
 
+    override fun talking(): Boolean = features.talking
+
     override fun refresh() = update()
 
     override fun marksChanged() = panels.marksChanged()
