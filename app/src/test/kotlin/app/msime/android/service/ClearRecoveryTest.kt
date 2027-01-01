@@ -23,6 +23,7 @@ import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.keyboard.SpokenNode
+import app.msime.android.settings.ChineseScheme
 import app.msime.android.theme.ThemeManager
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
@@ -53,6 +54,13 @@ class ClearRecoveryTest {
             it.layout(0, 0, it.measuredWidth, it.measuredHeight)
         }
         private val key = cell()
+
+        val keyOnOverlay: RectF
+            get() {
+                val popup = harness.keyPopup
+                val at = IntArray(2).also(view::getLocationOnScreen)
+                return RectF(key).apply { offset(popup.toOverlayX(at[0].toFloat()), popup.toOverlayY(at[1].toFloat())) }
+            }
 
         private fun read(name: String) = KeyboardView::class.java.getDeclaredField(name)
             .also { it.isAccessible = true }
@@ -116,15 +124,20 @@ class ClearRecoveryTest {
         return (0 until group.childCount).map { group.getChildAt(it) }
     }
 
-    private fun window(finger: Finger): TextView? {
+    private fun windows(finger: Finger): List<TextView> {
         val root = generateSequence<View>(finger.harness.keyboardView) { it.parent as? View }.last()
         return views(root.findViewById(R.id.popup_overlay)).filterIsInstance<TextView>()
-            .firstOrNull { it.visibility == View.VISIBLE && (CLEAR in it.text || UNDO in it.text) }
+            .filter { it.visibility == View.VISIBLE && (CLEAR in it.text || UNDO in it.text) }
     }
 
-    private fun label(finger: Finger): String? = window(finger)?.text?.toString()
+    private fun label(finger: Finger): String? = windows(finger).joinToString("\n") { it.text }.ifEmpty { null }
 
-    private fun fill(finger: Finger): Int? = (window(finger)?.background as GradientDrawable?)?.color?.defaultColor
+    private fun fill(finger: Finger): Int? =
+        (windows(finger).firstOrNull()?.background as GradientDrawable?)?.color?.defaultColor
+
+    private fun topOf(view: View): Int = (view.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+
+    private fun bottomOf(view: View): Int = topOf(view) + view.layoutParams.height
 
     private fun accent(finger: Finger): Int =
         ThemeManager.keyboardPalette(finger.harness.keyboardView.context).activeBackground
@@ -478,6 +491,46 @@ class ClearRecoveryTest {
         assertEquals(UNDO, label(finger))
         finger.up()
         assertEquals("nihao", finger.harness.engine.raw())
+    }
+
+    @Test
+    fun theUndoWindowSitsBelowTheKeyAndTheClearWindowAboveIt() {
+        val (_, finger) = spellingClearedAfter("正文")
+        finger.down()
+        finger.hold()
+
+        val (clear, undo) = windows(finger)
+        assertEquals(CLEAR, clear.text.toString())
+        assertEquals(UNDO, undo.text.toString())
+        assertTrue(bottomOf(clear) <= finger.keyOnOverlay.top)
+        assertTrue(topOf(undo) >= finger.keyOnOverlay.bottom)
+        finger.up()
+    }
+
+    @Test
+    fun aDeleteKeyOnTheLastRowHasTheUndoWindowBesideIt() {
+        settingsPreferences().edit().putInt("chinese_scheme", ChineseScheme.ZHUYIN.stored).commit()
+        val finger = cleared(Editors.direct("abcdef"))
+        val overlay = finger.harness.rootView.findViewById<View>(R.id.popup_overlay)
+        overlay.layout(0, 0, 411, finger.keyOnOverlay.bottom.toInt() + 5)
+        finger.down()
+        finger.hold()
+
+        val spot = windows(finger).single().layoutParams as ViewGroup.MarginLayoutParams
+        assertTrue(spot.leftMargin + spot.width <= finger.keyOnOverlay.left)
+        finger.up()
+    }
+
+    @Test
+    fun theUndoWindowAloneStillSitsBelowTheKey() {
+        val finger = cleared(Editors.direct("abcdef"))
+        finger.down()
+        finger.move(14f)
+
+        assertTrue(topOf(windows(finger).single()) >= finger.keyOnOverlay.bottom)
+        finger.move(40f)
+        assertTrue(topOf(windows(finger).single()) >= finger.keyOnOverlay.bottom)
+        finger.up()
     }
 
     @Test
