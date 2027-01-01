@@ -21,7 +21,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 11 c2bf7ff058cebce2 ~ 中国/fuzzy/zhongguo/7 ~ 种过/fuzzy/zhongguo/7 ~ 重过/fuzzy/zhongguo/7 ~ 种果/fuzzy/zhongguo/7 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 2
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -45,7 +45,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 4
 si [si|si] 38 136c145887b16b64 ~ 四/quanpin/si/2 ~ 是/fuzzy/shi/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
 shi [shi|shi] 38 9e2718c15d88e5b9 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -69,7 +69,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 8
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -93,7 +93,7 @@ nih [ni_h|nih] 53 16ca5858277bd642 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 15 1f9248ea1d28a699 ~ 利好/quanpin/lihao/5 ~ 你好/fuzzy/nihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 你号/fuzzy/nihao/5 ~ 拟好/fuzzy/nihao/5
 woxiangni [wo_xiang_ni|woxiangni] 18 3f8a3bae23e2764e ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我想离/fuzzy/woxiangli/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 16
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -117,7 +117,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 32
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -141,7 +141,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 12 335f00128d1828dc ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 日豪/fuzzy/rihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 64
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -165,7 +165,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 128
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -189,7 +189,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 256
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -213,7 +213,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 512
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -237,7 +237,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 19 cd57c6326ab944f4 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我嫌你/fuzzy/woxianni/9 ~ 我限你/fuzzy/woxianni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 1024
 si [si|si] 30 a8e294c5927952ec ~ 四/quanpin/si/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2 ~ 似/quanpin/si/2
 shi [shi|shi] 30 61164fd1c101d95d ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -261,7 +261,7 @@ nih [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 7 2703dcc4c3935327 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4 ~ 踪/quanpin/zong/4 ~ 纵/quanpin/zong/4 ~ 棕/quanpin/zong/4
 lihao [li_hao|lihao] 11 a769d7084c548987 ~ 利好/quanpin/lihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 里/quanpin/li/2 ~ 离/quanpin/li/2 ~ 理/quanpin/li/2
 woxiangni [wo_xiang_ni|woxiangni] 17 faf76fb851e24772 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2 ~ 握/quanpin/wo/2 ~ 我想/quanpin/woxiang/7 ~ 沃/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy 2047
 si [si|si] 38 136c145887b16b64 ~ 四/quanpin/si/2 ~ 是/fuzzy/shi/2 ~ 肆/quanpin/si/2 ~ 司/quanpin/si/2 ~ 丝/quanpin/si/2 ~ 斯/quanpin/si/2 ~ 思/quanpin/si/2 ~ 死/quanpin/si/2
 shi [shi|shi] 38 9e2718c15d88e5b9 ~ 是/quanpin/shi/3 ~ 时/quanpin/shi/3 ~ 十/quanpin/shi/3 ~ 事/quanpin/shi/3 ~ 拾/quanpin/shi/3 ~ 使/quanpin/shi/3 ~ 市/quanpin/shi/3 ~ 式/quanpin/shi/3
@@ -285,7 +285,7 @@ nih [ni_h|nih] 53 16ca5858277bd642 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~
 zongguo [zong_guo|zongguo] 11 c2bf7ff058cebce2 ~ 中国/fuzzy/zhongguo/7 ~ 种过/fuzzy/zhongguo/7 ~ 重过/fuzzy/zhongguo/7 ~ 种果/fuzzy/zhongguo/7 ~ 总过/sentence//7 ~ 总/quanpin/zong/4 ~ 综/quanpin/zong/4 ~ 宗/quanpin/zong/4
 lihao [li_hao|lihao] 16 34d9180598b6e87a ~ 利好/quanpin/lihao/5 ~ 你好/fuzzy/nihao/5 ~ 立好/quanpin/lihao/5 ~ 李昊/quanpin/lihao/5 ~ 李浩/quanpin/lihao/5 ~ 理好/quanpin/lihao/5 ~ 你号/fuzzy/nihao/5 ~ 拟好/fuzzy/nihao/5
 woxiangni [wo_xiang_ni|woxiangni] 20 f379cad49969a720 ~ 我想你/quanpin/woxiangni/9 ~ 我向你/quanpin/woxiangni/9 ~ 我像你/quanpin/woxiangni/9 ~ 我想离/fuzzy/woxiangli/9 ~ 我嫌你/fuzzy/woxianni/9 ~ 我限你/fuzzy/woxianni/9 ~ 我先给你/jianpin//9 ~ 我/quanpin/wo/2
-s [s|s] 24 4e217d58ad23f171 ~ 是/prefix/s/1 ~ 所以/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 虽然/prefix/s/1 ~ 时间/prefix/s/1 ~ 甚至/prefix/s/1 ~ 使用/prefix/s/1
+s [s|s] 24 f90a38a8bf499c45 ~ 是/prefix/s/1 ~ 上/prefix/s/1 ~ 说/prefix/s/1 ~ 所/prefix/s/1 ~ 随/prefix/s/1 ~ 数/prefix/s/1 ~ 书/prefix/s/1 ~ 三/prefix/s/1
 ## fuzzy all scheme 1
 nihc [nihc|nihc] 19 cd29e814525ea086 ~ 你好/quanpin/nihao/4 ~ 你号/quanpin/nihao/4 ~ 拟好/quanpin/nihao/4 ~ 泥蒿/quanpin/nihao/4 ~ 利好/fuzzy/lihao/4 ~ 👋/emoji//4 ~ 立好/fuzzy/lihao/4 ~ 李昊/fuzzy/lihao/4
 vsgo [vsgo|vsgo] 11 1a8f725620fef07d ~ 中国/quanpin/zhongguo/4 ~ 种过/quanpin/zhongguo/4 ~ 重过/quanpin/zhongguo/4 ~ 种果/quanpin/zhongguo/4 ~ 中/quanpin/zhong/2 ~ 🇨🇳/emoji//4 ~ 种/quanpin/zhong/2 ~ 重/quanpin/zhong/2

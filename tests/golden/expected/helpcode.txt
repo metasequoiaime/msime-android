@@ -66,7 +66,7 @@ v [v|v] 1 8b3114d869fc5a18 ~ v/raw//1
 < [v|v] 1 8b3114d869fc5a18 ~ v/raw//1
 < [|] 0 14650fb0739d0383
 <empty 0
-n [n|n] 24 901de7907daeddc0 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 你的/prefix/n/1
+n [n|n] 24 19b948e2e18fe18a ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那/prefix/n/1 ~ 念/prefix/n/1 ~ 哪/prefix/n/1
 i [ni|ni] 27 cf68e5f612407231 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 h [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
 a [ni_ha|niha] 18 835ab366177d44a4 ~ 你好/prefix/nihao/4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4
@@ -81,7 +81,7 @@ v [v|v] 1 8b3114d869fc5a18 ~ v/raw//1
 < [v|v] 1 8b3114d869fc5a18 ~ v/raw//1
 < [|] 0 14650fb0739d0383
 <empty 0
-n [n|n] 24 901de7907daeddc0 ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那么/prefix/n/1 ~ 那/prefix/n/1 ~ 你的/prefix/n/1
+n [n|n] 24 19b948e2e18fe18a ~ 你/prefix/n/1 ~ 年/prefix/n/1 ~ 呢/prefix/n/1 ~ 能/prefix/n/1 ~ 嗯/prefix/n/1 ~ 那/prefix/n/1 ~ 念/prefix/n/1 ~ 哪/prefix/n/1
 i [ni|ni] 27 cf68e5f612407231 ~ 你/quanpin/ni/2 ~ 泥/quanpin/ni/2 ~ 拟/quanpin/ni/2 ~ 腻/quanpin/ni/2 ~ 逆/quanpin/ni/2 ~ 尼/quanpin/ni/2 ~ 妮/quanpin/ni/2 ~ 匿/quanpin/ni/2
 h [ni_h|nih] 45 847a1b11186088d5 ~ 你好/prefix/nih/3 ~ 你会/prefix/nih/3 ~ 你会发现/prefix/nih/3 ~ 你还/prefix/nih/3 ~ 你还是/prefix/nih/3 ~ 你还可以/prefix/nih/3 ~ 你会觉得/prefix/nih/3 ~ 你还要/prefix/nih/3
 a [ni_ha|niha] 18 835ab366177d44a4 ~ 你好/prefix/nihao/4 ~ 你会爱/jianpin//4 ~ 你还爱/jianpin//4 ~ 你很爱/jianpin//4 ~ 你会按/jianpin//4 ~ 你好爱/jianpin//4 ~ 腻害啊/jianpin//4 ~ 你好啊/jianpin//4

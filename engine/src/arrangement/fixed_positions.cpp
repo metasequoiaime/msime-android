@@ -1,5 +1,8 @@
 #include "arrangement/fixed_positions.h"
 
+#include "msime/syllables.h"
+#include "msime/utf8.h"
+
 #include <algorithm>
 #include <map>
 
@@ -12,6 +15,10 @@ bool names(const learning::FixRecord &record, const Candidate &candidate, const 
     const std::string &key = candidate.key.empty() ? input : candidate.key;
     const std::string &text = candidate.word.empty() ? candidate.text : candidate.word;
     return record.key == key && record.text == text;
+}
+
+bool begins_a_syllable(const std::string &input) {
+    return pinyin_prefix_set().count(input) != 0 && !is_complete_syllable(input);
 }
 
 Candidate missing_word(const learning::FixRecord &record, const std::string &input) {
@@ -47,6 +54,16 @@ void mark_fixed(std::vector<Candidate> &list, const UserDictionary *user, const 
         const bool listed = std::any_of(list.begin(), list.end(), [&](const Candidate &candidate) {
             return dictionary_kind_of(candidate) == own && names(record, candidate, input);
         });
+        if (!listed) list.push_back(missing_word(record, input));
+    }
+}
+
+void restore_fixed_words(std::vector<Candidate> &list, const UserDictionary *user, const std::string &input) {
+    if (!user || input.size() < 2 || !begins_a_syllable(input)) return;
+    for (const auto &record : user->fixed({DictionaryKind::Pinyin, input})) {
+        if (!starts_with(record.key, input) || user->deleted(DictionaryKind::Pinyin, record.key, record.text)) continue;
+        const bool listed = std::any_of(list.begin(), list.end(),
+                                        [&](const Candidate &candidate) { return names(record, candidate, input); });
         if (!listed) list.push_back(missing_word(record, input));
     }
 }

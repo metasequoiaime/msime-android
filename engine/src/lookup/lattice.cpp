@@ -14,6 +14,7 @@
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -24,6 +25,8 @@ namespace {
 constexpr size_t kShortWordSyllables = 3;
 constexpr size_t kExhaustiveLimit = 512;
 constexpr size_t kZeroInitialWords = 8;
+constexpr double kUnfinishedSyllableBonus = 25.2;
+constexpr size_t kCharactersBeginning = 24;
 
 struct CandidateSink {
     std::vector<Candidate> &out;
@@ -239,6 +242,31 @@ void add_prefix_candidates(CandidateSink &sink, const std::string &prefix_key, i
                      limit, KeyOf::Word);
 }
 
+void add_characters_beginning(CandidateSink &sink, const std::string &typed, int consumed, const Dictionary &dict) {
+    std::set<std::string> keys{typed};
+    for (const auto &syllable : intact_syllables()) {
+        if (starts_with(syllable, typed)) keys.insert(canonical_umlaut(syllable));
+    }
+    std::vector<const WordItem *> words;
+    for (const auto &key : keys) {
+        for (const auto *item : dict.lookup(key)) {
+            if (utf8_char_count(item->value) == 1) words.push_back(item);
+        }
+    }
+    for (const auto *item : dict.lookup_raw_prefix(typed, kCharactersBeginning)) {
+        if (utf8_char_count(item->value) == 1) continue;
+        const bool own = item->added && (consumed > 1 || item->key == typed);
+        if (own || item->sentence.pinned()) words.push_back(item);
+    }
+    std::stable_sort(words.begin(), words.end(),
+                     [](const WordItem *a, const WordItem *b) { return a->score_weight() > b->score_weight(); });
+    std::set<std::string> listed;
+    const auto repeated = [&](const WordItem *item) { return !listed.insert(item->value).second; };
+    words.erase(std::remove_if(words.begin(), words.end(), repeated), words.end());
+    add_dict_matches(sink, words, typed, Source::Prefix, kUnfinishedSyllableBonus, consumed, true, kCharactersBeginning,
+                     KeyOf::Word);
+}
+
 void add_exact_and_fuzzy(CandidateSink &sink, const Segmentation &seg, int raw_length, const Dictionary &dict,
                          const DecodeOptions &options) {
     std::string key = canonical_join(seg.syllables);
@@ -409,8 +437,12 @@ std::vector<Candidate> decode_quanpin(const std::string &input, const Dictionary
         Segments head = split_partial_input(input, &tail);
         if (!tail.empty()) {
             std::string head_key = canonical_join(head);
-            std::string prefix = head_key.empty() ? tail : head_key + "'" + tail;
-            add_prefix_candidates(sink, prefix, raw_length, true, dict, Source::Prefix, 23.2, 24);
+            std::string prefix = head_key + "'" + tail;
+            if (head.empty()) {
+                add_characters_beginning(sink, tail, raw_length, dict);
+            } else {
+                add_prefix_candidates(sink, prefix, raw_length, true, dict, Source::Prefix, 23.2, 24);
+            }
             // Fuzzy variants of the completed head.
             if (options.fuzzy_rules != 0 && !head.empty()) {
                 auto variants = fuzzy_segment_variants(head, options.fuzzy_rules, 8);
@@ -593,9 +625,7 @@ std::vector<Candidate> decode_readings(const std::vector<std::vector<std::string
     }
 
     if (!any_reading && !partial_tail.empty()) {
-        // Single key typed: look up by that key as an initial.
-        add_prefix_candidates(sink, partial_tail, static_cast<int>(partial_tail.size()), true, dict, Source::Prefix,
-                              23.2, 24);
+        add_characters_beginning(sink, partial_tail, static_cast<int>(partial_tail.size()), dict);
     }
 
     if (out.empty()) {

@@ -249,6 +249,9 @@ MixedInput gather_mixed(const Query &query, const Scheme &scheme, Lookup &lookup
     arrangement::MixedSources &sources = mixed.sources;
     sources.ordinary = std::move(words);
     arrangement::mark_fixed(sources.ordinary, query.resources.user, keys, DictionaryKind::Pinyin);
+    if (query.traits.full_pinyin && !helpcode.active()) {
+        arrangement::restore_fixed_words(sources.ordinary, query.resources.user, keys);
+    }
     const auto codes_of = [&](const std::string &syllable) { return scheme.codes_of(syllable, query.options); };
     const std::vector<LatinWord> mine =
         query.resources.user ? providers::user_latin_words(*query.resources.user) : std::vector<LatinWord>{};
