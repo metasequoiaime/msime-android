@@ -59,6 +59,7 @@ android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
 android.space_label true
+android.swipe_symbol_feedback 2
 android.symbol_number_keys combined separate,combined
 android.toolbar_layout fixed fixed,free
 android.toolbar_order [settings, translate, skin, clipboard]

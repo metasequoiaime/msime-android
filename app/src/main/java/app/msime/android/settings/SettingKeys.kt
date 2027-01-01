@@ -811,6 +811,14 @@ object SettingKeys {
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
+    object AndroidSwipeSymbolFeedback : IntSetting("android.swipe_symbol_feedback", 2) {
+        const val KEY = "android.swipe_symbol_feedback"
+        const val STORAGE = "android.swipe_symbol_feedback"
+        const val DEFAULT = 2
+        const val MIN = 0
+        const val MAX = 3
+    }
+
     object AndroidSymbolNumberKeys :
         ChoiceSetting("android.symbol_number_keys", "combined", listOf("separate", "combined")) {
         const val KEY = "android.symbol_number_keys"

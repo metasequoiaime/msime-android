@@ -67,7 +67,12 @@ internal class SkinDrawing(val design: SkinDesign, private val density: Float) {
     }
 
     fun corner(canvas: Canvas, symbol: String, x: Float, baseline: Float, ink: Paint) {
-        val shape = outline ?: return
+        val inward = cornerInset(symbol, x, baseline, ink) ?: return
+        canvas.drawText(symbol, x - inward, baseline + inward, ink)
+    }
+
+    fun cornerInset(symbol: String, x: Float, baseline: Float, ink: Paint): Float? {
+        val shape = outline ?: return null
         ink.getTextBounds(symbol, 0, symbol.length, bounds)
         val start = x - ink.measureText(symbol) / 2f - face.left
         val limit = minOf(face.width(), face.height()) / 2f
@@ -76,12 +81,15 @@ internal class SkinDrawing(val design: SkinDesign, private val density: Float) {
             val left = start - moved + bounds.left
             val right = start - moved + bounds.right
             val down = baseline + moved - face.top
-            if (shape.fits(left, down + bounds.top, right, down + bounds.bottom, art.inkMargin)) {
-                canvas.drawText(symbol, x - moved, baseline + moved, ink)
-                return
-            }
+            if (shape.fits(left, down + bounds.top, right, down + bounds.bottom, art.inkMargin)) return moved
             moved += density
         }
+        return null
+    }
+
+    fun clip(canvas: Canvas) {
+        val shape = outline ?: return
+        canvas.clipPath(shape.path().apply { offset(face.left, face.top) })
     }
 
     fun halos(canvas: Canvas, now: Long, ink: Paint, accent: Int, keyRect: (KeyboardLayouts.Key) -> RectF?) {

@@ -117,6 +117,12 @@ class KeyPopup(private val overlay: PopupLayer) {
         preview.invalidate()
     }
 
+    val isPreviewShowing: Boolean get() = previewView?.visibility == View.VISIBLE
+
+    fun slidePreview(symbol: String, progress: Float, direction: Int) {
+        if (isPreviewShowing) previewView?.slide(symbol, progress, direction)
+    }
+
     fun releasePreview() {
         previewView?.postDelayed(hidePreview, PREVIEW_LINGER_MS)
     }
@@ -434,8 +440,33 @@ class KeyPopup(private val overlay: PopupLayer) {
             setLayerType(LAYER_TYPE_SOFTWARE, null)
         }
 
+        private val slideFace = SlideFace()
+        private val smallPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var symbol = ""
+        private var progress = 0f
+        private var direction = 1
+
         fun setContent(main: String) {
             this.main = main
+            progress = 0f
+        }
+
+        fun slide(symbol: String, progress: Float, direction: Int) {
+            if (this.symbol == symbol && this.progress == progress) return
+            this.symbol = symbol
+            this.progress = progress
+            this.direction = direction
+            invalidate()
+        }
+
+        private fun drawSlide(canvas: Canvas, baseline: Float) {
+            val face = RectF(0f, 0f, width.toFloat(), height.toFloat())
+            val letter = slideFace.centreOf(main, face.centerX(), baseline, textPaint)
+            smallPaint.set(textPaint)
+            smallPaint.textSize = textPaint.textSize * SLIDE_FROM_SCALE
+            val start = PointF(face.centerX(), face.centerY() - direction * face.height() * SLIDE_FROM_SHARE)
+            slideFace.drawLetter(canvas, SlideGlyph(main, textPaint, letter), face, progress, direction)
+            slideFace.drawSymbol(canvas, SlideGlyph(symbol, smallPaint, start), face, progress, textPaint, false)
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -454,7 +485,9 @@ class KeyPopup(private val overlay: PopupLayer) {
             textPaint.textSize = minOf(dp(context, PREVIEW_TEXT_DP).toFloat(), h * 0.62f)
             val fm = textPaint.fontMetrics
             val cy = h / 2f - (fm.ascent + fm.descent) / 2f
-            if (InkCentred.applies(main)) {
+            if (progress > 0f) {
+                drawSlide(canvas, cy)
+            } else if (InkCentred.applies(main)) {
                 val at = InkCentred.place(textPaint, main, w / 2f, h / 2f)
                 canvas.drawText(main, at.x, at.y, textPaint)
             } else {
@@ -623,6 +656,8 @@ class KeyPopup(private val overlay: PopupLayer) {
 
     private companion object {
         private const val PREVIEW_LINGER_MS = 70L
+        private const val SLIDE_FROM_SCALE = 0.45f
+        private const val SLIDE_FROM_SHARE = 0.34f
         const val PREVIEW_MIN_WIDTH_DP = 56f
         const val PREVIEW_HEIGHT_DP = 60f
         const val PREVIEW_TEXT_DP = 34f

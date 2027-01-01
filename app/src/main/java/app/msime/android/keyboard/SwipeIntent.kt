@@ -7,9 +7,9 @@ package app.msime.android.keyboard
 import kotlin.math.abs
 
 internal const val SWIPE_SLOP_DP = 16f
-private const val LETTER_REACH_DP = 28f
+internal const val LETTER_REACH_DP = 28f
 private const val DELETE_LEFT_REACH_DP = 40f
-private const val STEEPNESS = 2f
+internal const val STEEPNESS = 2f
 
 internal fun swipeIntent(action: KeyAction, dxDp: Float, dyDp: Float): Int? {
     val across = abs(dxDp)

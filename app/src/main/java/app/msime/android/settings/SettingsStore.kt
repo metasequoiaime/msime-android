@@ -194,6 +194,10 @@ class SettingsStore(context: Context) {
 
     fun swipeSymbolDirection(): Int = read(SettingKeys.AndroidSwipeSymbolDirection)
 
+    fun swipeShowsBubble(): Boolean = read(SettingKeys.AndroidSwipeSymbolFeedback) and SWIPE_BUBBLE != 0
+
+    fun swipeTurnsKey(): Boolean = read(SettingKeys.AndroidSwipeSymbolFeedback) and SWIPE_KEY_FACE != 0
+
     fun spaceSwipeCursor(): Boolean = read(SettingKeys.AndroidSpaceSwipeCursor)
 
     fun keepUppercase(): Boolean = read(SettingKeys.AndroidKeepUppercase)
@@ -237,6 +241,8 @@ class SettingsStore(context: Context) {
     companion object {
         private const val PERCENT = 100f
         private const val UPPER = "upper"
+        const val SWIPE_BUBBLE = 1
+        const val SWIPE_KEY_FACE = 2
         private const val UPPER_CHINESE = "upper_chinese"
         private const val TOOLBAR = "toolbar"
         const val PREFS = "msime_settings"
