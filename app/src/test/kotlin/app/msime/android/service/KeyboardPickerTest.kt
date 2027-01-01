@@ -15,6 +15,7 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import app.msime.android.core.MsimeEngine
 import app.msime.android.home.PickerRecorder
@@ -80,9 +81,67 @@ class KeyboardPickerTest {
         assertEquals(64, dialog.row("另一个").minimumHeight)
         val spot = dialog.surroundings().getChildAt(0).layoutParams as FrameLayout.LayoutParams
         assertEquals(Gravity.CENTER, spot.gravity)
+        assertEquals(300, spot.width)
         val place = dialog.window!!.attributes
+        assertEquals(0, place.fitInsetsTypes)
+        assertEquals(
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS,
+            place.layoutInDisplayCutoutMode
+        )
+        assertTrue(place.flags and WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN != 0)
         assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG, place.type)
         assertTrue(place.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE != 0)
+    }
+
+    private fun laidOut(others: Int, screen: Int = 891, ownLast: Boolean = false): ScrollView {
+        val manager = application.getSystemService(InputMethodManager::class.java)
+        val methods = listOf(InputMethodInfo(application.packageName, "Service", "水杉", null)) +
+            (1..others).map { InputMethodInfo("$OTHER$it", "Service", "另一个$it", null) }
+        shadowOf(manager).setEnabledInputMethodInfoList(if (ownLast) methods.reversed() else methods)
+        val dialog = open()
+        val whole = dialog.surroundings()
+        whole.measure(
+            View.MeasureSpec.makeMeasureSpec(411, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(screen, View.MeasureSpec.EXACTLY)
+        )
+        whole.layout(0, 0, 411, screen)
+        val list = views(whole).filterIsInstance<ScrollView>().single()
+        assertTrue("管理输入法" in dialog.words())
+        val card = whole.getChildAt(0)
+        assertTrue(card.top >= 48 && card.bottom <= screen - 48)
+        return list
+    }
+
+    private fun listHeight(others: Int, screen: Int = 891): Pair<Int, Int> {
+        val list = laidOut(others, screen)
+        return list.height to list.getChildAt(0).height
+    }
+
+    @Test
+    fun theKeyboardInUseIsInSightEvenWhenItComesLast() {
+        val list = laidOut(others = 6, ownLast = true)
+        val own = views(list).single { it.isSelected && it.hasOnClickListeners() }
+
+        assertTrue(own.top >= list.scrollY && own.bottom <= list.scrollY + list.height)
+        assertEquals(0, laidOut(others = 6).scrollY)
+    }
+
+    @Test
+    fun atMostFourKeyboardsShowAndTheRestScroll() {
+        val (two, allOfTwo) = listHeight(others = 1)
+        assertEquals(allOfTwo, two)
+        val (four, allOfFour) = listHeight(others = 3)
+        assertEquals(allOfFour, four)
+        val (seen, all) = listHeight(others = 6)
+        assertEquals(four, seen)
+        assertTrue(all > seen)
+    }
+
+    @Test
+    fun aShortScreenShrinksTheListInsteadOfPushingTheCardOut() {
+        val (seen, all) = listHeight(others = 3, screen = 360)
+
+        assertTrue(seen in 1 until all)
     }
 
     @Test
