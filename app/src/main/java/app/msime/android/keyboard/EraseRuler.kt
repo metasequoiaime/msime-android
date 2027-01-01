@@ -44,7 +44,7 @@ class EraseRuler(private val density: Float, private val timer: Handler, private
     private val key = RectF()
     private val shape = RectF()
     private val ease = PathInterpolator(0.2f, 0f, 0f, 1f)
-    private var stops = EraseStops.even(1)
+    private var stops = EraseStops(1)
     private var anchor = 0f
     private var slid = 0f
     private var beyond = 0f

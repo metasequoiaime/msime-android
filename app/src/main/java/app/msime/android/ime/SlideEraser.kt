@@ -49,7 +49,7 @@ class SpellingEraser private constructor(
     keys: Int,
     private val refresh: () -> Unit
 ) : SlideEraser(editor) {
-    override val stops = EraseStops.even(keys)
+    override val stops = EraseStops(keys)
 
     override fun mark(count: Int): Boolean {
         if (!engine.peel(count)) return false
@@ -68,12 +68,12 @@ class SpellingEraser private constructor(
 class TextEraser private constructor(
     private val editor: EditorGateway,
     private val before: CharSequence,
-    pieces: List<ErasePiece>
+    characters: List<Int>
 ) : SlideEraser(editor) {
-    private val lengths = pieces.runningFold(0) { sum, piece -> sum + piece.length }
+    private val lengths = characters.runningFold(0, Int::plus)
     private var erased = 0
 
-    override val stops = EraseStops.of(pieces.map { it.weight })
+    override val stops = EraseStops(characters.size)
 
     override fun mark(count: Int): Boolean {
         val wanted = lengths[count.coerceIn(lengths.indices)]
@@ -102,8 +102,8 @@ class TextEraser private constructor(
             val text = before.toString()
             val plain = text.substringAfterLast(EMBEDDED_OBJECT)
             val whole = plain.length < text.length || text.length < WINDOW
-            val pieces = erasePieces(plain).let { if (whole) it else it.dropLast(1) }
-            return if (pieces.isEmpty()) null else TextEraser(editor, before, pieces)
+            val characters = characterLengthsFromEnd(plain).let { if (whole) it else it.dropLast(1) }
+            return if (characters.isEmpty()) null else TextEraser(editor, before, characters)
         }
     }
 }
