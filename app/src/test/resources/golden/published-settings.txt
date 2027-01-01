@@ -53,6 +53,7 @@ android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
 android.letter_key_case lower lower,upper,upper_chinese
+android.next_words true
 android.nine_key_letter_case upper upper,lower
 android.nine_key_marks 
 android.one_handed off off,left,right

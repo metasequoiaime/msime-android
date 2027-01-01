@@ -33,6 +33,7 @@ class RegisteredFeaturesTest {
             "EngineConfigurator",
             "WubiTableHint",
             "OnlineSuggestions",
+            "NextWords",
             "InputController",
             "GridKeyboard",
             "SingleCharacterToggle",

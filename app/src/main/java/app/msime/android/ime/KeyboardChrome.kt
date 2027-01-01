@@ -116,6 +116,7 @@ class KeyboardChrome(
             swipePaging = styleSettings.swipePaging()
         )
         root.findViewById<CandidateView>(R.id.candidate_view).style = style
+        root.findViewById<CandidateView>(R.id.next_words).style = style
         root.findViewById<ExpandedCandidateView>(R.id.expanded_container).style = style
     }
 }

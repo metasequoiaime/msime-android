@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <limits>
 #include <queue>
 
 #include <fcntl.h>
@@ -396,6 +397,28 @@ int64_t PackedDictionary::weight_at_rank(size_t rank) const {
     const auto found = weights.begin() + static_cast<std::ptrdiff_t>(rank);
     std::nth_element(weights.begin(), found, weights.end(), std::greater<int64_t>());
     return *found;
+}
+
+std::vector<std::string> PackedDictionary::heaviest_texts(size_t limit) const {
+    std::vector<std::string> texts;
+    if (!is_open() || limit == 0) return texts;
+    const int64_t lightest = limit < entry_count_ ? weight_at_rank(limit - 1) : std::numeric_limits<int64_t>::min();
+    std::vector<uint32_t> ids;
+    for (size_t i = 0; i < entry_count_; ++i) {
+        const uint32_t weight_id = weight_id_of(i);
+        if (weight_id >= weight_count_) continue;
+        if (static_cast<int64_t>(read_u64(weights_.data + size_t{weight_id} * 8)) >= lightest) {
+            ids.push_back(text_id_of(i));
+        }
+    }
+    std::sort(ids.begin(), ids.end());
+    ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+    texts.reserve(ids.size());
+    std::string text;
+    for (const uint32_t id : ids) {
+        if (text_at(id, text)) texts.push_back(text);
+    }
+    return texts;
 }
 
 std::vector<PackedEntry> PackedDictionary::lookup(std::string_view code, size_t limit) const {

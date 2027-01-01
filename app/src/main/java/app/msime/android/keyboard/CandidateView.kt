@@ -59,7 +59,7 @@ class CandidateView : View {
 
     private var regularTypeface: Typeface = Typeface.DEFAULT
     private var mediumTypeface: Typeface = Typeface.DEFAULT_BOLD
-    private var iconExpandMore: Drawable? = null
+    private var endIcon: Drawable? = null
 
     var candidates: List<MsimeEngine.Candidate> = ArrayList()
         private set
@@ -122,6 +122,12 @@ class CandidateView : View {
             field = value
             remeasure()
         }
+    var suggesting = false
+        set(value) {
+            field = value
+            endIcon = ContextCompat.getDrawable(context, if (value) R.drawable.ic_close else EXPAND_ICON)
+            remeasure()
+        }
     private var listener: Listener? = null
     private var held: PressedCandidate? = null
     private val pressedIndex: Int
@@ -168,7 +174,7 @@ class CandidateView : View {
         commentPaint.textAlign = Paint.Align.CENTER
         dividerPaint.color = colorDivider
         loadFonts(context)
-        iconExpandMore = ContextCompat.getDrawable(context, R.drawable.ic_material_expand_more)
+        endIcon = ContextCompat.getDrawable(context, EXPAND_ICON)
     }
 
     private var chosenLook: ChosenLook? = null
@@ -267,7 +273,7 @@ class CandidateView : View {
 
     private fun prepareText(index: Int): Float {
         val label = candidates[index].label
-        textPaint.typeface = if (index == 0) mediumTypeface else regularTypeface
+        textPaint.typeface = if (index == 0 && !suggesting) mediumTypeface else regularTypeface
         textPaint.textSize = minOf(sp(style.textSizeSp), height * MAX_TEXT_ROW_SHARE)
         val usual = dp(CandidateStyle().textSizeSp)
         val baseline = commentBaseline()
@@ -428,17 +434,17 @@ class CandidateView : View {
     }
 
     private fun drawExpand(canvas: Canvas, middle: Float) {
-        val expandMore = iconExpandMore ?: return
+        val icon = endIcon ?: return
         val half = dp(12f)
         val cx = width - dp(22f)
-        expandMore.setTint(colorArrow)
-        expandMore.setBounds(
+        icon.setTint(colorArrow)
+        icon.setBounds(
             Math.round(cx - half),
             Math.round(middle - half),
             Math.round(cx + half),
             Math.round(middle + half)
         )
-        expandMore.draw(canvas)
+        icon.draw(canvas)
     }
 
     private fun drawCell(canvas: Canvas, index: Int, middle: Float) {
@@ -450,7 +456,7 @@ class CandidateView : View {
         val cellWidth = right - left
         val reach = if (index == candidates.lastIndex && right < viewport) viewport else right
         slots.add(index to RectF(if (index == 0) 0f else left, 0f, reach, h))
-        val chosen = index == pages.selected(highlighted)
+        val chosen = !suggesting && index == pages.selected(highlighted)
         val note = if (cellWidth > dp(48f)) comment(candidate) else ""
         val hasComment = note.isNotEmpty()
         val look = chosenLook
@@ -512,6 +518,9 @@ class CandidateView : View {
         )
     }
 
+    private val endLabel: Int
+        get() = if (suggesting) R.string.clip_offer_close else R.string.candidates_spoken_expand
+
     private fun spokenSlots(): List<SpokenNode> {
         val hidden = withheldFromSpeech(context, secretField)
         val turns = turns()
@@ -525,12 +534,12 @@ class CandidateView : View {
                 name = if (hidden) context.getString(R.string.key_spoken_hidden) else said,
                 click = { listener?.onCandidateSelected(index) },
                 longClick = if (hidden) null else ({ pressLong(index, bounds) }),
-                selected = index == (highlighted.takeIf { it >= 0 } ?: 0),
+                selected = !suggesting && index == (highlighted.takeIf { it >= 0 } ?: 0),
                 actions = turns,
                 content = listOf(candidate.text, said)
             )
         }
-        val expand = SpokenNode(expandRect, context.getString(R.string.candidates_spoken_expand), {
+        val expand = SpokenNode(expandRect, context.getString(endLabel), {
             listener?.onExpand()
         }).takeIf { !expandRect.isEmpty }
         val typing = SpokenNode(
@@ -659,6 +668,7 @@ class CandidateView : View {
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     private companion object {
+        val EXPAND_ICON = R.drawable.ic_material_expand_more
         const val ROW_DP = TopRowHeight.BASE_DP
         const val MAX_TEXT_ROW_SHARE = 0.8f
         const val START_INSET_DP = 3.5f

@@ -16,6 +16,7 @@ import android.widget.TextView
 import app.msime.android.R
 import app.msime.android.editor.Editors
 import app.msime.android.editor.TextEditorModel
+import app.msime.android.engine.prepareNextWords
 import app.msime.android.ime.VoiceEditorTarget
 import app.msime.android.ime.VoiceHost
 import app.msime.android.keyboard.KeyAction
@@ -139,6 +140,17 @@ class TranslateBoxServiceTest {
         assertEquals("你好世界", keyboard.boxed)
         assertEquals("你好世界", requests.last().getString("text"))
         assertEquals("ZH" to "EN", requests.last().let { it.getString("source_lang") to it.getString("target_lang") })
+    }
+
+    @Test
+    fun wordsSuggestedInTheBoxDoNotStayBehindWhenItCloses() {
+        val keyboard = opened()
+        val suggested = keyboard.rootView.findViewById<View>(R.id.next_words)
+        waitFor { keyboard.engine.prepareNextWords("")?.close() != null }
+        keyboard.pick("shengri")
+        waitFor { suggested.visibility == View.VISIBLE }
+        keyboard.tap("关闭翻译")
+        assertEquals(View.GONE, suggested.visibility)
     }
 
     @Test

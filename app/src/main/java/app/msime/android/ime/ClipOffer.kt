@@ -16,6 +16,7 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import app.msime.android.R
+import app.msime.android.keyboard.TopStripFrame
 import app.msime.android.privacy.DeviceLock
 import app.msime.android.privacy.PrivacyGate
 import app.msime.android.theme.ThemeManager
@@ -34,7 +35,7 @@ class ClipOffer(
     private class Offer(val text: String, val until: Long)
 
     private class Views(root: View) {
-        val toolbar: View = root.findViewById(R.id.toolbar)
+        val strip: TopStripFrame = root.findViewById(R.id.top_strip)
         val row: View = root.findViewById(R.id.clip_offer)
         val text: TextView = root.findViewById(R.id.clip_offer_text)
         val close: ImageButton = root.findViewById(R.id.clip_offer_close)
@@ -119,17 +120,15 @@ class ClipOffer(
     private fun render() {
         if (offer?.let { SystemClock.elapsedRealtime() >= it.until || lock.locked || !enabled() } == true) offer = null
         val views = views ?: return
-        val shown = offer?.takeIf { privacy.showsContent && views.toolbar.visibility != View.GONE }
+        val shown = offer?.takeIf { privacy.showsContent && !views.strip.composing }
         if (shown == null) {
-            if (views.toolbar.visibility == View.INVISIBLE) views.toolbar.visibility = View.VISIBLE
-            views.row.visibility = View.GONE
+            views.strip.cover(views.row, false)
             return
         }
         val palette = ThemeManager.keyboardPalette(views.row.context)
         views.text.text = shown.text.take(SHOWN_CHARACTERS).replace('\n', ' ')
         views.text.setTextColor(palette.candidateText)
         views.close.imageTintList = ColorStateList.valueOf(palette.icon)
-        views.toolbar.visibility = View.INVISIBLE
-        views.row.visibility = View.VISIBLE
+        views.strip.cover(views.row, true)
     }
 }

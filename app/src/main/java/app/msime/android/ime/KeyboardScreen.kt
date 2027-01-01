@@ -391,6 +391,8 @@ class KeyboardScreen(
 
     override fun committed(text: String) = quickModes.committed(text)
 
+    override fun chosen(text: String) = features.chosen(text)
+
     override fun toolbarBuilt(toolbar: ViewGroup) = features.toolbarBuilt(toolbar)
 
     override fun openMenu() {

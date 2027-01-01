@@ -27,6 +27,8 @@ interface KeyboardFeature {
 
     fun wrote(text: String) {}
 
+    fun chosen(text: String) {}
+
     fun key(event: KeyEvent): Boolean = false
 
     fun keyUp(event: KeyEvent): Boolean = false
@@ -82,6 +84,8 @@ class KeyboardFeatures {
     fun viewUpdated() = features.forEach { it.viewUpdated() }
 
     fun wrote(text: String) = features.forEach { it.wrote(text) }
+
+    fun chosen(text: String) = features.forEach { it.chosen(text) }
 
     fun key(event: KeyEvent): Boolean = features.any { it.key(event) }
 

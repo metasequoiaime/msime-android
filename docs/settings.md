@@ -98,6 +98,7 @@
 | `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
 | `android.letter_key_case` | lower | lower, upper, upper_chinese | 字母键显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.next_words` | 开 |  | 联想下一个词 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
 | `android.nine_key_letter_case` | upper | upper, lower | 九宫格字母显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_marks` | 空 |  | 九宫格左侧符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

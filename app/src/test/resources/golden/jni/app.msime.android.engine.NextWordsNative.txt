@@ -1,0 +1,6 @@
+nativeFinish (JJ)[Ljava/lang/String; static=true
+nativeFree (J)V static=true
+nativeJobFree (J)V static=true
+nativeOpen (Ljava/lang/String;)J static=true
+nativePrepare (JLjava/lang/String;)J static=true
+nativeRun (JJ)V static=true

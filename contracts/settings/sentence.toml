@@ -1,4 +1,23 @@
 [[setting]]
+key = "android.next_words"
+storage = "android.next_words"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "联想下一个词"
+title_en = "Suggest the next word"
+page = "candidates"
+section = "整句与补全"
+section_en = "Sentences and completion"
+order = 105
+summary = "上屏后在工具栏的位置列出接下来可能要打的词，只在手机上算"
+summary_en = "After a word is entered, likely next words take the toolbar's place. Worked out on the phone"
+synonyms = ["预测", "联想"]
+synonyms_en = ["prediction"]
+level = "basic"
+
+[[setting]]
 key = "association.sentence_show_next_on_duplicate"
 storage = "association.sentence_show_next_on_duplicate"
 type = "bool"
