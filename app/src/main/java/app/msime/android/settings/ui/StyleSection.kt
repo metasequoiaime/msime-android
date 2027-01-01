@@ -38,7 +38,7 @@ class StyleSection(
         val undo = styles.apply(style) ?: return
         reread()
         val said = context.getString(R.string.keyboard_style_applied, context.getString(style.title))
-        offer = Snackbar.make(anchor, written(said), UNDO_MILLIS)
+        offer = NoticeBar.make(anchor, written(said), UNDO_MILLIS)
             .setAction(written(context.getString(R.string.keyboard_style_undo))) {
                 undo.undo()
                 reread()

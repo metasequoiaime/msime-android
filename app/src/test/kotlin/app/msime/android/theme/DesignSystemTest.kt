@@ -6,6 +6,7 @@ package app.msime.android.theme
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
@@ -281,6 +282,17 @@ class DesignSystemTest {
             HomeActivity::class.java.name,
             shadowOf(screen).nextStartedActivity?.component?.className
         )
+    }
+
+    @Test
+    fun theSearchAndTrialFieldsShareAThinCursorInTheThemeColour() {
+        val home = open()
+        val trial = Robolectric.buildActivity(HomeActivity::class.java).setup().get()
+        for (field in listOf<EditText>(home.findViewById(R.id.settings_search), trial.findViewById(R.id.test_input))) {
+            val cursor = checkNotNull(field.textCursorDrawable) as GradientDrawable
+            assertEquals(Ui.dp(field.context, 2f), cursor.intrinsicWidth)
+            assertEquals(Design.colors(field.context).primary, checkNotNull(cursor.color).defaultColor)
+        }
     }
 
     @Test
