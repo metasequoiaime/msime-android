@@ -59,7 +59,7 @@ class ToolbarOrder private constructor(private val kept: List<ToolbarTool>, priv
         val target = index.coerceIn(0, others.size)
         if (from < 0 || target == from) return this
         val moved = (kept - tool).toMutableList()
-        val at = others.getOrNull(target)?.let(moved::indexOf) ?: moved.size
+        val at = if (target < others.size) moved.indexOf(others[target]) else moved.indexOf(others.last()) + 1
         moved.add(at, tool)
         return ToolbarOrder(moved, rules)
     }

@@ -49,6 +49,15 @@ class ToolbarOrderTest {
     }
 
     @Test
+    fun aToolDraggedToTheEndUnderFixedEndsStaysBeforeTheClosingButtons() {
+        val arranged = order("menu", "clipboard", "emoji", "phrases", "trad", "mic", "hide")
+        assertEquals(
+            listOf("menu", "emoji", "phrases", "trad", "clipboard", "mic", "hide"),
+            arranged.move(ToolbarTool.CLIPBOARD, 99).saved
+        )
+    }
+
+    @Test
     fun togglingRemovesOrAppends() {
         assertEquals(listOf("settings", "clipboard", "skin"), factory.toggle(ToolbarTool.TRAD)!!.ids)
         assertEquals(rules.factory + "one_handed", factory.toggle(ToolbarTool.ONE_HANDED)!!.ids)
