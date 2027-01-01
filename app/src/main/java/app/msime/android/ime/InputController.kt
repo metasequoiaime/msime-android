@@ -535,7 +535,11 @@ class InputController(
         commit(engine().space())
     }
 
+    var cursorMoved = true
+        private set
+
     fun swipeSpace(right: Boolean) {
+        cursorMoved = true
         when {
             engine().composing() && languages.mode == MsimeEngine.MODE_JAPANESE -> {
                 engine().moveCaret(if (right) 1 else -1)
@@ -544,9 +548,7 @@ class InputController(
 
             engine().composing() -> host.turnCandidatePage(right)
 
-            right -> editor.moveRight()
-
-            else -> editor.moveLeft()
+            else -> cursorMoved = editor.moveCursor(right)
         }
     }
 

@@ -18,7 +18,7 @@ import org.robolectric.Robolectric
 
 private const val ASCII_END = 128
 
-class TerminalModel :
+class TerminalModel(inputType: Int = InputType.TYPE_NULL) :
     EditorModel(
         Framework(
             name = "terminal",
@@ -37,7 +37,7 @@ class TerminalModel :
     private val typed = StringBuilder()
     private val view = Screen(Robolectric.buildActivity(Activity::class.java).setup().get())
     override val info = EditorInfo().also {
-        it.inputType = InputType.TYPE_NULL
+        it.inputType = inputType
         it.imeOptions = EditorInfo.IME_ACTION_NONE
     }
     private val target = object : BaseInputConnection(view, false) {

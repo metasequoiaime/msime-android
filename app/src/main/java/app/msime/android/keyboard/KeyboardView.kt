@@ -61,6 +61,7 @@ class KeyboardView : View {
         fun onKey(key: KeyboardLayouts.Key, action: Int)
 
         fun holdWasFelt(): Boolean = false
+        fun cursorMoved(): Boolean = true
         fun onHeightChanged()
         fun onSymbolSwiped() {}
         fun onLanding(landing: Landing) {}
@@ -1735,7 +1736,7 @@ class KeyboardView : View {
 
     private fun stepCursor(key: KeyboardLayouts.Key, direction: Int) {
         listener?.onKey(key, direction)
-        tickCursor()
+        if (listener?.cursorMoved() != false) tickCursor()
     }
 
     private fun tickCursor() {

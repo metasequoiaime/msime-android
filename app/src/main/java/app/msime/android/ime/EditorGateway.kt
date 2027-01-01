@@ -389,7 +389,8 @@ class EditorGateway(
     fun cursor(): Int? {
         val target = connection() ?: return null
         return placedCursor(target)
-            ?: target.getExtractedText(ExtractedTextRequest(), 0)?.let { it.startOffset + it.selectionStart }
+            ?: target.getExtractedText(ExtractedTextRequest(), 0)
+                ?.let { it.startOffset + minOf(it.selectionStart, it.selectionEnd) }
     }
 
     private fun placedCursor(target: InputConnection): Int? {
@@ -398,9 +399,27 @@ class EditorGateway(
         return if (around.offset < 0) null else around.offset + around.selectionStart
     }
 
-    fun moveLeft() = tap(KeyEvent.KEYCODE_DPAD_LEFT)
+    private fun hidesItsText(): Boolean = inputType == InputType.TYPE_NULL ||
+        (blank() && connection()?.getExtractedText(ExtractedTextRequest(), 0) == null)
 
-    fun moveRight() = tap(KeyEvent.KEYCODE_DPAD_RIGHT)
+    fun moveCursor(right: Boolean): Boolean {
+        val beside = (if (right) textAfter(CHARACTER_WINDOW) else textBefore(CHARACTER_WINDOW))
+            ?.takeUnless { hidesItsText() }
+        val selected = selected().length
+        if (beside?.isEmpty() == true && selected == 0) return false
+        val start = beside?.let { cursor() }?.takeIf { it >= 0 }
+        if (beside == null || start == null) {
+            tap(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+            return true
+        }
+        val to = when {
+            selected > 0 -> if (right) start + selected else start
+            right -> start + firstCharacterLength(beside)
+            else -> start - lastCharacterLength(beside)
+        }
+        written = null
+        return writing()?.setSelection(to, to) == true
+    }
 
     fun enter() {
         written = null

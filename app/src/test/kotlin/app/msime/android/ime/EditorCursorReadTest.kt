@@ -29,7 +29,8 @@ class EditorCursorReadTest {
                     wholeReads++
                     return ExtractedText().also {
                         it.startOffset = 100
-                        it.selectionStart = 7
+                        it.selectionStart = 9
+                        it.selectionEnd = 7
                     }
                 }
             }

@@ -6,6 +6,11 @@ package app.msime.android.ime
 
 import android.icu.text.BreakIterator
 
+fun firstCharacterLength(text: String): Int {
+    val characters = BreakIterator.getCharacterInstance().apply { setText(text) }
+    return if (text.isEmpty()) 0 else characters.following(0)
+}
+
 fun characterLengthsFromEnd(text: String): List<Int> {
     val characters = BreakIterator.getCharacterInstance().apply { setText(text) }
     val lengths = ArrayList<Int>()
