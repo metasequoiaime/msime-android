@@ -90,6 +90,10 @@ class ChromeTools(
 
             ToolbarTool.HIDE -> host.hideKeyboard()
 
+            ToolbarTool.MENU -> host.openMenu()
+
+            ToolbarTool.MIC -> Unit
+
             ToolbarTool.ONE_HANDED -> oneHanded.toggle()
 
             ToolbarTool.KEYBOARD -> host.openKeyboardSwitcher()

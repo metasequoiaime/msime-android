@@ -394,4 +394,14 @@ class KeyboardPreviewTest {
         )
         assertNotNull(info)
     }
+
+    @Test
+    fun theLargePreviewTalksOnItsSpaceBarAsTheKeyboardDoes() {
+        open()
+        assertTrue(inPreview<KeyboardView>().talksOnSpace)
+
+        SettingsStore(application).setBool(SettingKeys.VoiceInputVoiceInput.STORAGE, false)
+        open()
+        assertFalse(inPreview<KeyboardView>().talksOnSpace)
+    }
 }

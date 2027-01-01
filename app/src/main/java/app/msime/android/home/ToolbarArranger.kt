@@ -16,12 +16,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import app.msime.android.R
-import app.msime.android.panels.ToolDrawable
 import app.msime.android.panels.ToolStates
 import app.msime.android.panels.ToolbarOrder
 import app.msime.android.panels.ToolbarTool
 import app.msime.android.panels.ToolbarView
-import app.msime.android.panels.face
+import app.msime.android.panels.picture
+import app.msime.android.panels.toolbarMicrophone
 import app.msime.android.theme.Design
 import app.msime.android.theme.DesignRows
 import app.msime.android.theme.ThemeManager
@@ -45,6 +45,7 @@ class ToolbarArranger(
     private val context: Context,
     private var order: ToolbarOrder,
     private var states: ToolStates,
+    private var microphone: Boolean,
     private val changed: (ToolbarOrder) -> Unit,
     private val full: () -> Unit
 ) {
@@ -87,9 +88,11 @@ class ToolbarArranger(
         show()
     }
 
-    fun update(latest: ToolbarOrder, current: ToolStates) {
-        if (current == states && latest.ids == order.ids) return
+    fun update(latest: ToolbarOrder, current: ToolStates, onToolbar: Boolean) {
+        val same = latest.saved == order.saved && latest.layout == order.layout && latest.tools == order.tools
+        if (same && current == states && onToolbar == microphone) return
         states = current
+        microphone = onToolbar
         if (dragging) return
         order = latest
         show()
@@ -101,7 +104,7 @@ class ToolbarArranger(
     }
 
     private fun keep(next: ToolbarOrder) {
-        val differs = next.ids != order.ids
+        val differs = next.saved != order.saved
         order = next
         if (differs) changed(next)
     }
@@ -116,7 +119,7 @@ class ToolbarArranger(
         list.removeAllViews()
         order.tools.forEach { list.addView(row(it)) }
         spare.removeAllViews()
-        ToolbarTool.arrangeable.filterNot { it in order.tools }.forEach { spare.addView(chip(it)) }
+        order.arrangeable.filterNot { it in order.tools }.forEach { spare.addView(chip(it)) }
         val changed = order.ids != order.restored().ids
         restore.visibility = if (changed) View.VISIBLE else View.GONE
         spare.setPadding(
@@ -130,7 +133,8 @@ class ToolbarArranger(
     private fun showPreview() {
         val palette = ThemeManager.keyboardPalette(context)
         val bar = ToolbarView(context)
-        bar.show(order.tools, palette.candidateText, states)
+        bar.show(order.placed, palette.candidateText, states, order.layout)
+        if (microphone) bar.microphone(toolbarMicrophone(context))
         val cover = View(context)
         cover.isClickable = true
         cover.isFocusable = false
@@ -168,7 +172,7 @@ class ToolbarArranger(
         handle.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         row.addView(handle, square(HANDLE_DP))
         val icon = ImageView(context)
-        icon.setImageDrawable(ToolDrawable(context, tool.face(states).icon))
+        icon.setImageDrawable(tool.picture(context, states))
         icon.setColorFilter(colors.primary)
         icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         row.addView(icon, square(TOOL_GLYPH_DP).apply { marginEnd = Ui.dp(context, 14f) })
@@ -180,13 +184,17 @@ class ToolbarArranger(
         title.includeFontPadding = false
         title.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         row.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(if (order.removable(tool)) remover(tool, name) else View(context), square(HANDLE_DP))
+        drag(row, handle, tool)
+        return row
+    }
+
+    private fun remover(tool: ToolbarTool, name: String): View {
         val remove = glyph(R.drawable.ic_design_close, HANDLE_GLYPH_DP)
         remove.contentDescription = context.getString(R.string.toolbar_remove_named, name)
         remove.background = Design.ripple(context, DesignRows.pressedTint(context), HANDLE_DP / 2f)
         remove.setOnClickListener { order.toggle(tool)?.let(::commit) }
-        row.addView(remove, square(HANDLE_DP))
-        drag(row, handle, tool)
-        return row
+        return remove
     }
 
     private fun glyph(icon: Int, sizeDp: Float): ImageView {

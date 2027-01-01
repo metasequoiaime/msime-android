@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_style_section">键盘样式</string>
+    <string name="keyboard_style_classic">经典</string>
+    <string name="keyboard_style_metasequoia">水杉</string>
+    <string name="keyboard_style_custom">自定义</string>
+    <string name="keyboard_style_applied">已换成%1$s样式</string>
+    <string name="keyboard_style_undo">撤销</string>
+</resources>

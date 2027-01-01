@@ -8,38 +8,54 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import app.msime.android.R
-import app.msime.android.panels.ToolbarOrder
-import app.msime.android.panels.ToolbarRules
+import app.msime.android.settings.LocalizedCatalog
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.settings.pageToast
+import app.msime.android.settings.ui.SettingRows
+import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.theme.Design
 import app.msime.android.theme.DesignRows
 import app.msime.android.theme.Ui
 
+private val PLACES = listOf(SettingKeys.AndroidVoiceKey.KEY, SettingKeys.AndroidToolbarLayout.KEY)
+
 class ToolbarSettingsActivity : SubPageActivity() {
     override val showLargeTitle = true
     private var shown: ToolbarArranger? = null
+    private var rows: SettingRows? = null
 
     override fun onResume() {
         super.onResume()
-        val settings = ToolbarSettings(SettingsStore(this))
-        shown?.update(stored(settings), settings.toolStates())
+        rows?.refresh()
+        follow()
     }
 
-    private fun stored(settings: ToolbarSettings): ToolbarOrder = ToolbarOrder.of(
-        settings.toolbarItems(),
-        ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
-    )
+    private fun follow() {
+        val settings = ToolbarSettings(SettingsStore(this))
+        shown?.update(storedToolbar(settings), settings.toolStates(), settings.microphoneOnToolbar())
+    }
+
+    private fun placement(): View {
+        val entries = LocalizedCatalog.entries(this).associateBy { it.key }
+        val placed = SettingRows(this, TraditionalDisplay(this), emptyMap(), {}, { follow() })
+        rows = placed
+        val card = Ui.card(this)
+        val inner = card.getChildAt(0) as LinearLayout
+        PLACES.forEach { placed.add(inner, entries.getValue(it)) }
+        (card.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dp(this, Design.CHIP_GAP_DP)
+        return card
+    }
 
     override fun content(): View {
         val settings = ToolbarSettings(SettingsStore(this))
         val arranger = ToolbarArranger(
             this,
-            stored(settings),
+            storedToolbar(settings),
             settings.toolStates(),
-            changed = { settings.setToolbarItems(it.ids) },
+            settings.microphoneOnToolbar(),
+            changed = { settings.setToolbarItems(it.saved) },
             full = { pageToast(R.string.toolbar_full) }
         )
         shown = arranger
@@ -48,6 +64,7 @@ class ToolbarSettingsActivity : SubPageActivity() {
         val side = Ui.dp(this, Design.PAGE_INSET_DP)
         page.setPadding(side, 0, side, Ui.dp(this, Design.PAGE_BOTTOM_DP))
         page.addView(arranger.view)
+        page.addView(placement())
         val note = DesignRows.bodyText(this, getString(R.string.one_handed_entry_note))
         DesignRows.lineHeight(note, Design.SUPPORTING_SP, 1.45f)
         val inset = Ui.dp(this, Design.SECTION_SIDE_DP)

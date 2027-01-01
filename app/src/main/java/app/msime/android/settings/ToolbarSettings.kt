@@ -17,6 +17,10 @@ class ToolbarSettings(private val store: SettingsStore) {
     fun setCandidateBarHeightPercent(percent: Int) =
         store.setInt(SettingKeys.AndroidCandidateBarHeight.STORAGE, percent)
 
+    fun freeOrder(): Boolean = store.choose(SettingKeys.AndroidToolbarLayout) == FREE
+
+    fun microphoneOnToolbar(): Boolean = store.voiceKeyOnToolbar()
+
     fun oneHanded(): String = store.choose(SettingKeys.AndroidOneHanded)
 
     fun setOneHanded(value: String) = store.setString(SettingKeys.AndroidOneHanded.STORAGE, value)
@@ -31,6 +35,8 @@ class ToolbarSettings(private val store: SettingsStore) {
     fun watch(changed: () -> Unit): AutoCloseable {
         val shown = setOf(
             SettingKeys.AndroidToolbarItems.STORAGE,
+            SettingKeys.AndroidToolbarLayout.STORAGE,
+            SettingKeys.AndroidVoiceKey.STORAGE,
             SettingKeys.InputCharacterSet.STORAGE,
             SettingKeys.AndroidChinesePunctuation.STORAGE,
             SettingKeys.InputPunctuationLock.STORAGE,
@@ -44,8 +50,10 @@ class ToolbarSettings(private val store: SettingsStore) {
         return AutoCloseable { store.raw().unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    fun placedTools(): Int = toolbarItems().toSet()
-        .intersect(SettingKeys.AndroidToolbarItems.ITEMS.toSet() - ALWAYS_SHOWN).size
+    fun placedTools(): Int {
+        val uncounted = if (freeOrder()) ALWAYS_SHOWN - "emoji" else ALWAYS_SHOWN
+        return toolbarItems().toSet().intersect(SettingKeys.AndroidToolbarItems.ITEMS.toSet() - uncounted).size
+    }
 
     fun toolbarItems(): List<String> {
         val value = store.getString(SettingKeys.AndroidToolbarItems.STORAGE, null)
@@ -78,6 +86,8 @@ class ToolbarSettings(private val store: SettingsStore) {
     )
 
     companion object {
-        val ALWAYS_SHOWN = setOf("emoji", "hide")
+        private const val FREE = "free"
+        val ALWAYS_SHOWN = setOf("emoji", "hide", "menu", "mic")
+        val FREE_DEFAULT = listOf("menu", "clipboard", "emoji", "phrases", "trad", "mic", "hide")
     }
 }

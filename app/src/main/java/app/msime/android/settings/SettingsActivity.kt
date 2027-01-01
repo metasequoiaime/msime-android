@@ -60,6 +60,7 @@ import app.msime.android.settings.ui.SettingsPageModel
 import app.msime.android.settings.ui.SettingsPreview
 import app.msime.android.settings.ui.SettingsSearch
 import app.msime.android.settings.ui.StoredSettings
+import app.msime.android.settings.ui.StyleSection
 import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.settings.ui.WriteRule
 import app.msime.android.theme.Design
@@ -87,6 +88,7 @@ class SettingsActivity : RestylingActivity() {
     private var preview: SettingsPreview? = null
     private var keySounds: KeySoundChooser? = null
     private var searchAgain: (() -> Unit)? = null
+    private var styleChoice: StyleSection? = null
     private var voice: VoiceReadiness? = null
     private var fab: View? = null
     private var searchClear: View? = null
@@ -190,6 +192,16 @@ class SettingsActivity : RestylingActivity() {
     override fun onPause() {
         upgrade?.stop()
         super.onPause()
+    }
+
+    override fun onStop() {
+        styleChoice?.leave()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        styleChoice?.close()
+        super.onDestroy()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -697,6 +709,10 @@ class SettingsActivity : RestylingActivity() {
         val extras = external.associateBy { it.item.anchor }
         var target: View? = null
         var leading = true
+        if (design.id == "appearance") {
+            styleSection(rows, collapsing)
+            leading = false
+        }
         for (section in design.sections) {
             val sectionEntries = section.keys.mapNotNull { entries[it] }
             val title = when {
@@ -758,6 +774,29 @@ class SettingsActivity : RestylingActivity() {
         }
         voice?.let { collapsing.add(0, it::render) }
         return target
+    }
+
+    private fun styleSection(rows: SettingRows, collapsing: MutableList<() -> Unit>) {
+        val header = Ui.sectionHeader(this, getString(R.string.keyboard_style_section))
+        (header.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dp(this, Design.SECTION_FIRST_TOP_DP)
+        content.addView(header)
+        val outer = Ui.card(this)
+        content.addView(outer)
+        styleChoice?.close()
+        val choice = StyleSection(
+            this,
+            KeyboardStyles(SettingsStore(this)),
+            findViewById(R.id.settings_root),
+            display::text
+        ) {
+            rows.refresh()
+            preview?.show(emptyMap())
+            display.apply(content)
+        }
+        styleChoice = choice
+        (outer.getChildAt(0) as LinearLayout).addView(choice.view)
+        collapsing.add(choice::show)
+        choice.show()
     }
 
     private fun helpcodeUse(key: String): HelpcodeUse? = when (key) {

@@ -96,7 +96,7 @@
 | `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark, shuishan, light, paper, night, ink | 键盘主题 | [android-shell](features/android-shell.md) |
 | `android.keyboard_type` | full | full, nine, fourteen, eighteen | 键盘布局 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
-| `android.letter_key_case` | lower | lower, upper | 字母键显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.letter_key_case` | lower | lower, upper, upper_chinese | 字母键显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.nine_key_english` | 开 |  | 九键英文 | [english](features/english.md) |
 | `android.nine_key_letter_case` | upper | upper, lower | 九宫格字母显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
@@ -110,12 +110,14 @@
 | `android.shuangpin_custom` | 空 |  | 自定义双拼方案 | [shuangpin](features/shuangpin.md) |
 | `android.sound_mode` | follow_system | follow_system, enabled, disabled | 按键音效 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.sound_volume` | 0 | 0 到 100 | 按键音量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.space_label` | 开 |  | 空格键显示方案名 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_swipe_cursor` | 开 |  | 空格滑动移动光标 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.symbol_number_keys` | combined | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.theme_auto` | 开 |  | 跟随壁纸取色 | [android-shell](features/android-shell.md) |
 | `android.theme_seed` | -13735089 | -2147483648 到 2147483647 | 手选主题色 | [android-shell](features/android-shell.md) |
-| `android.toolbar_items` | settings, translate, skin, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize, translate, skin | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_items` | settings, translate, skin, clipboard | settings, trad, clipboard, emoji, phrases, symbols, punct, width, one_handed, dictionary, hide, ai, keyboard, resize, translate, skin, menu, mic | 工具栏项 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.toolbar_layout` | fixed | fixed, free | 工具栏排列 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.translate_box` | 关 |  | 边打边译 | [translation](features/translation.md) |
 | `android.translate_box_provider` | bilibili | bilibili, tencent, aliyun, niutrans, custom, ai | 翻译框用的服务 | [translation](features/translation.md) |
 | `android.translate_box_source` | auto | auto, zh, en, ja, ko, fr, de, es, ru, it, th, vi | 翻译框源语言 | [translation](features/translation.md) |
@@ -124,6 +126,7 @@
 | `android.vibrate_amplitude` | 0 | 0 到 255 | 震动强度 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_long_ms` | 0 | 0 到 100 | 长按震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.vibrate_ms` | 0 | 0 到 100 | 按键震动时长 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.voice_key` | space | space, toolbar | 麦克风位置 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.voice_start_vibration` | 开 |  | 开始录音时震动 | [voice](features/voice.md) |
 | `appearance.cand_text_color` | auto |  | 候选文字颜色 | [android-shell](features/android-shell.md) |
 | `appearance.candidate_ai_badge_style` | robot | robot, whale | AI 候选徽标 | [cloud-and-ai](features/cloud-and-ai.md) |

@@ -10,6 +10,8 @@ import app.msime.android.skin.Look
 interface SettingsPreview {
     fun show(pending: Map<String, Int>)
 
+    fun showStyle(values: Map<String, Any>)
+
     fun showSkin(dark: Boolean, selected: Look.Design?)
 
     fun reserve(tallest: Map<String, Int>)

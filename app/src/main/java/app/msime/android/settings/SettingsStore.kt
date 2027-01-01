@@ -3,6 +3,8 @@ package app.msime.android.settings
 import android.content.Context
 import android.content.SharedPreferences
 
+enum class LetterKeyCase { LOWER, UPPER, UPPER_IN_CHINESE }
+
 class SettingsStore(context: Context) {
     private val prefs: SharedPreferences =
         DefaultingPreferences(context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
@@ -96,6 +98,23 @@ class SettingsStore(context: Context) {
         prefs.edit().putString(key, value).apply()
     }
 
+    fun writeStyleValues(values: Map<String, Any?>) {
+        val edit = prefs.edit()
+        for ((key, value) in values) {
+            when (value) {
+                null -> edit.remove(key)
+                is Boolean -> edit.putBoolean(key, value)
+                is Int -> edit.putInt(key, value)
+                is Long -> edit.putLong(key, value)
+                is Float -> edit.putFloat(key, value)
+                is String -> edit.putString(key, value)
+                is Set<*> -> edit.putStringSet(key, value.filterIsInstance<String>().toSet())
+                else -> throw IllegalArgumentException("no storage for $key")
+            }
+        }
+        edit.apply()
+    }
+
     fun keyboardType(): Int = read(SettingKeys.AndroidKeyboardType)
 
     fun setKeyboardType(value: Int) = setInt(SettingKeys.AndroidKeyboardType.STORAGE, value)
@@ -135,7 +154,15 @@ class SettingsStore(context: Context) {
 
     fun keyCornerHints(): Boolean = read(SettingKeys.AndroidKeyCornerHints)
 
-    fun letterKeysUpper(): Boolean = choose(SettingKeys.AndroidLetterKeyCase) == UPPER
+    fun letterKeyCase(): LetterKeyCase = when (choose(SettingKeys.AndroidLetterKeyCase)) {
+        UPPER -> LetterKeyCase.UPPER
+        UPPER_CHINESE -> LetterKeyCase.UPPER_IN_CHINESE
+        else -> LetterKeyCase.LOWER
+    }
+
+    fun spaceLabelShown(): Boolean = read(SettingKeys.AndroidSpaceLabel)
+
+    fun voiceKeyOnToolbar(): Boolean = choose(SettingKeys.AndroidVoiceKey) == TOOLBAR
 
     fun nineKeyLettersUpper(): Boolean = choose(SettingKeys.AndroidNineKeyLetterCase) == UPPER
 
@@ -210,6 +237,8 @@ class SettingsStore(context: Context) {
     companion object {
         private const val PERCENT = 100f
         private const val UPPER = "upper"
+        private const val UPPER_CHINESE = "upper_chinese"
+        private const val TOOLBAR = "toolbar"
         const val PREFS = "msime_settings"
 
         const val KEYBOARD_26 = 0

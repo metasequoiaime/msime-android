@@ -13,7 +13,7 @@ import app.msime.android.keyboard.KeyboardView
 fun KeyboardView.showLanguage(mode: Int, space: String = spaceLabel(mode)) = setLanguage(
     space,
     languageBadge(mode),
-    false,
+    mode == MsimeEngine.MODE_CHINESE,
     otherLanguageBadge(mode)
 )
 

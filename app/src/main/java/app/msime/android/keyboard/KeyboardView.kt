@@ -34,6 +34,7 @@ import androidx.core.graphics.ColorUtils
 import app.msime.android.R
 import app.msime.android.input.InputFeedbacks
 import app.msime.android.panels.ToolbarTool
+import app.msime.android.settings.LetterKeyCase
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.choose
@@ -171,7 +172,7 @@ class KeyboardView : View {
     private var swiped = false
     private var swipeAction = -1
     private var shiftActive = false
-    private var capitalLetters = false
+    private var chineseState = true
     private var standsIn = false
     var symbolsLocked = false
         set(value) {
@@ -241,7 +242,11 @@ class KeyboardView : View {
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
     private var keyCornerHints = false
-    private var lettersUpper = false
+    private var letterCase = LetterKeyCase.LOWER
+    private val lettersUpper: Boolean
+        get() = letterCase == LetterKeyCase.UPPER || (letterCase == LetterKeyCase.UPPER_IN_CHINESE && chineseState)
+    private var spaceNamed = true
+    private var microphoneOnSpace = true
     private var nineLettersUpper = true
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
     private var spaceSwipeCursor = true
@@ -358,7 +363,9 @@ class KeyboardView : View {
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
         keyCornerHints = settings.keyCornerHints()
-        lettersUpper = settings.letterKeysUpper()
+        letterCase = settings.letterKeyCase()
+        spaceNamed = settings.spaceLabelShown()
+        microphoneOnSpace = !settings.voiceKeyOnToolbar()
         nineLettersUpper = settings.nineKeyLettersUpper()
         swipeSymbolDirection = settings.swipeSymbolDirection()
         spaceSwipeCursor = settings.spaceSwipeCursor()
@@ -376,7 +383,7 @@ class KeyboardView : View {
         chinesePunctuation = source.chinesePunctuation
         fullWidth = source.fullWidth
         swipeTable = source.swipeTable
-        capitalLetters = source.capitalLetters
+        chineseState = source.chineseState
         languageLabel = source.languageLabel
         languageBadge = source.languageBadge
         otherLanguageBadge = source.otherLanguageBadge
@@ -464,11 +471,11 @@ class KeyboardView : View {
         popup?.refreshColors()
     }
 
-    fun setLanguage(space: String, badge: String, capitals: Boolean = false, other: String? = null) {
-        if (space != languageLabel || badge != languageBadge || capitals != capitalLetters ||
+    fun setLanguage(space: String, badge: String, chinese: Boolean = false, other: String? = null) {
+        if (space != languageLabel || badge != languageBadge || chinese != chineseState ||
             other != otherLanguageBadge
         ) {
-            capitalLetters = capitals
+            chineseState = chinese
             languageLabel = space
             if (badge != languageBadge) languagePair.changed(otherLanguageBadge, badge)
             languageBadge = badge
@@ -968,14 +975,16 @@ class KeyboardView : View {
     }
 
     private fun drawSpace(canvas: Canvas, rect: RectF, skinInk: Int?) {
-        val label = if (skin == null) languageLabel else ""
+        val label = if (skin == null && spaceNamed) languageLabel else ""
         textPaint.typeface = regularTypeface
         textPaint.textSize = labelSp(SPACE_NAME_SP)
         val name = textPaint.measureText(label)
         val icon = dp(SPACE_MIC_DP * labelScale)
         val gap = if (label.isEmpty()) 0f else dp(SPACE_MIC_GAP_DP)
         val group = icon + gap + name
-        val mic = iconMic?.takeIf { talksOnSpace && group + 2 * dp(SPACE_INSET_DP) <= rect.width() }
+        val mic = iconMic?.takeIf {
+            talksOnSpace && microphoneOnSpace && group + 2 * dp(SPACE_INSET_DP) <= rect.width()
+        }
         if (label.isNotEmpty()) {
             val shift = if (mic == null) 0f else icon + gap
             textPaint.color = colorText
@@ -1232,7 +1241,7 @@ class KeyboardView : View {
         shownWord() ?: R.string.key_face_confirm.takeIf { spelling.confirms && spelling.chinese }
 
     private fun capitalised(action: KeyAction): Boolean = shiftActive || when (action) {
-        is KeyAction.Letter -> capitalLetters || lettersUpper
+        is KeyAction.Letter -> lettersUpper
         is KeyAction.Group -> lettersUpper
         else -> false
     }
@@ -1803,10 +1812,13 @@ class KeyboardView : View {
 
     private fun shifted(action: KeyAction, label: String): String = when {
         action is KeyAction.Letter -> label.uppercase(Locale.ROOT)
-        action is KeyAction.Group && lettersUpper -> label.uppercase(Locale.ROOT)
+        action is KeyAction.Group && (lettersUpper || shiftCapitalisesGroups) -> label.uppercase(Locale.ROOT)
         action is KeyAction.Kana && action.tap.code >= ASCII_END -> action.held.toString()
         else -> label
     }
+
+    private val shiftCapitalisesGroups: Boolean
+        get() = shiftActive && letterCase == LetterKeyCase.UPPER_IN_CHINESE
 
     private fun marksBesideLanguage(): Boolean = rows.lastOrNull()?.any { it.action is KeyAction.Punctuation } == true
 

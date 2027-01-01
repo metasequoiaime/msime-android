@@ -9,11 +9,18 @@ import kotlin.math.abs
 private const val EDGE_CENTER_DP = 23f
 private const val SLOT_DP = 58f
 
-class ToolbarGeometry(private val width: Float, private val count: Int, density: Float, private val trailing: Int = 0) {
+class ToolbarGeometry(
+    private val width: Float,
+    private val count: Int,
+    density: Float,
+    private val trailing: Int = 0,
+    private val spread: Boolean = false
+) {
     private val scale = minOf(1f, width / (411f * density)) * density
     private val aligned = trailing == 2 && count == REFERENCE.size
     private val edge = EDGE_CENTER_DP * density
-    private val step = if (count > 1) minOf(SLOT_DP * density, (width - 2 * edge) / (count - 1)) else 2 * edge
+    private val widest = if (spread) width else SLOT_DP * density
+    private val step = if (count > 1) minOf(widest, (width - 2 * edge) / (count - 1)) else 2 * edge
     private val leading = count - trailing
 
     fun center(slot: Int): Float = when {
@@ -38,7 +45,7 @@ class ToolbarGeometry(private val width: Float, private val count: Int, density:
 
     fun right(slot: Int): Float = when {
         count == 1 -> 2 * edge
-        trailing > 0 && slot == count - 1 -> width
+        (spread || trailing > 0) && slot == count - 1 -> width
         aligned && slot == leading - 1 -> minOf(separator(), center(slot) + 37f * scale)
         aligned -> left(slot + 1)
         else -> center(slot) + step / 2f
@@ -48,5 +55,8 @@ class ToolbarGeometry(private val width: Float, private val count: Int, density:
         val REFERENCE = floatArrayOf(32.3f, 87.9f, 143.1f, 197.7f, 253.5f, 322.2f, 378.4f)
     }
 
-    fun dropSlot(x: Float): Int = (1 until leading).minByOrNull { abs(center(it) - x) } ?: 0
+    fun dropSlot(x: Float): Int {
+        val first = if (spread) 0 else 1
+        return (first until leading).minByOrNull { abs(center(it) - x) } ?: 0
+    }
 }

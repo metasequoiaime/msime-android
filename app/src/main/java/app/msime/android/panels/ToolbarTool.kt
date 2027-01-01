@@ -22,9 +22,13 @@ enum class ToolbarTool(val id: String, val title: Int) {
     KEYBOARD("keyboard", R.string.tool_keyboards),
     RESIZE("resize", R.string.tool_resize),
     TRANSLATE("translate", R.string.tool_translate),
-    SKIN("skin", R.string.design_page_skin);
+    SKIN("skin", R.string.design_page_skin),
+    MENU("menu", R.string.tool_menu),
+    MIC("mic", R.string.voice_mic);
 
-    val fixed: Boolean get() = this == EMOJI || this == HIDE
+    val anchor: Boolean get() = this == MENU || this == MIC || this == HIDE
+
+    val fixed: Boolean get() = this == EMOJI || anchor
 
     companion object {
         val arrangeable = entries.filterNot { it.fixed }

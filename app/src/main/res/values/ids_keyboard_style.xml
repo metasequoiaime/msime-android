@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="keyboard_style_classic" type="id" />
+    <item name="keyboard_style_metasequoia" type="id" />
+    <item name="keyboard_style_custom" type="id" />
+</resources>

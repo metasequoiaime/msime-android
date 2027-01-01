@@ -32,6 +32,9 @@ class VoiceInput(
     val spaceTalks: Boolean
         get() = microphoneOffered(settings.enabled || settings.undecided, editor().password)
 
+    val toolbarOffers: Boolean
+        get() = spaceTalks && !editor().composing
+
     fun micTapped() = toggle(::explain)
 
     fun micHeld() = hold(::explain)

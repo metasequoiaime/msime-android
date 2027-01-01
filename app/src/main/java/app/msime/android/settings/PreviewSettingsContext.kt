@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
 
-class PreviewSettingsContext(base: Context, private val pending: Map<String, Int>, private val dark: Boolean? = null) :
+class PreviewSettingsContext(base: Context, private val pending: Map<String, Any>, private val dark: Boolean? = null) :
     ContextWrapper(base) {
     override fun getApplicationContext(): Context = this
 
@@ -20,7 +20,7 @@ class PreviewSettingsContext(base: Context, private val pending: Map<String, Int
 
     private class Unsaved(
         private val stored: SharedPreferences,
-        private val pending: Map<String, Int>,
+        private val pending: Map<String, Any>,
         private val dark: Boolean?
     ) : SharedPreferences by stored {
         override fun getAll(): Map<String, *> = stored.all + pending
@@ -31,10 +31,13 @@ class PreviewSettingsContext(base: Context, private val pending: Map<String, Int
             if (key == SettingKeys.AppearanceThemeMode.STORAGE && dark != null) {
                 if (dark) "dark" else "light"
             } else {
-                stored.getString(key, defValue)
+                pending[key] as? String ?: stored.getString(key, defValue)
             }
 
-        override fun getInt(key: String, defValue: Int): Int = pending[key] ?: stored.getInt(key, defValue)
+        override fun getInt(key: String, defValue: Int): Int = pending[key] as? Int ?: stored.getInt(key, defValue)
+
+        override fun getBoolean(key: String, defValue: Boolean): Boolean =
+            pending[key] as? Boolean ?: stored.getBoolean(key, defValue)
 
         override fun edit(): SharedPreferences.Editor = Discarded
     }

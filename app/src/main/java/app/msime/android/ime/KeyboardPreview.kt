@@ -28,10 +28,12 @@ import app.msime.android.keyboard.PreeditChip
 import app.msime.android.keyboard.SoundEffect
 import app.msime.android.keyboard.SwipeTable
 import app.msime.android.panels.ToolbarView
+import app.msime.android.panels.toolbarMicrophone
 import app.msime.android.settings.PreviewSettingsContext
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
+import app.msime.android.settings.VoiceSettings
 import app.msime.android.settings.read
 import app.msime.android.settings.ui.SettingsPreview
 import app.msime.android.skin.Look
@@ -51,7 +53,8 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
     SettingsPreview {
     private class Drawn(val root: View, val settings: SettingsStore, val chrome: KeyboardChrome)
 
-    private val pending = HashMap<String, Int>()
+    private val pending = HashMap<String, Any>()
+    private var style = false
     private var drawn: Drawn? = null
     private var reserved = 0
     private val inset = Ui.dp(context, INSET_DP)
@@ -69,9 +72,16 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
-    override fun show(pending: Map<String, Int>) {
-        this.pending.clear()
-        this.pending.putAll(pending)
+    override fun show(pending: Map<String, Int>) = redraw(pending)
+
+    override fun showStyle(values: Map<String, Any>) {
+        style = true
+        redraw(values)
+    }
+
+    private fun redraw(values: Map<String, Any>) {
+        pending.clear()
+        pending.putAll(values)
         val current = drawn ?: build().also { drawn = it }
         restyle(current)
         requestLayout()
@@ -136,8 +146,15 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         current.chrome.apply()
         swipeSymbols(settings, keyboard)
         SkinSurfaces().apply(root, null)
-        root.findViewById<ToolbarView>(R.id.toolbar).visibility = GONE
-        sample(settings, chip, candidates)
+        val voice = VoiceSettings(settings).let { it.enabled || it.undecided }
+        keyboard.talksOnSpace = voice
+        val toolbar: ToolbarView = root.findViewById(R.id.toolbar)
+        if (style) {
+            idle(settings, toolbar, candidates, voice)
+        } else {
+            toolbar.visibility = GONE
+            sample(settings, chip, candidates)
+        }
         evenOutTheEdge(root, keyboard)
     }
 
@@ -151,6 +168,11 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
         val lacking = (edge.side - edge.below) / resources.displayMetrics.density
         root.findViewById<LiftSpace>(R.id.lift_space).liftDp += maxOf(0, lacking.roundToInt())
         corner = edge.keyRadius + edge.side
+    }
+
+    private fun idle(settings: SettingsStore, toolbar: ToolbarView, candidates: CandidateView, voice: Boolean) {
+        candidates.visibility = INVISIBLE
+        toolbar.microphone(toolbarMicrophone(toolbar.context).takeIf { voice && settings.voiceKeyOnToolbar() })
     }
 
     private fun swipeSymbols(settings: SettingsStore, keyboard: KeyboardView) {
@@ -183,14 +205,15 @@ class KeyboardPreview(context: Context, attrs: AttributeSet?) :
             MeasureSpec.makeMeasureSpec(screen.widthPixels, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         )
+        val tallest = if (reserved > 0) reserved else root.measuredHeight
+        val wanted = ceil(tallest * widestScale(width, root)).toInt() + 2 * inset
+        if (style) return setMeasuredDimension(width, wanted)
         val room = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
             screen.heightPixels
         } else {
             MeasureSpec.getSize(heightMeasureSpec)
         }
         val allowed = minOf(screen.heightPixels * SCREEN_SHARE, room * ROOM_SHARE).toInt()
-        val tallest = if (reserved > 0) reserved else root.measuredHeight
-        val wanted = ceil(tallest * widestScale(width, root)).toInt() + 2 * inset
         val folded = allowed < SMALLEST_DP * screen.density
         setMeasuredDimension(width, if (folded) 0 else minOf(allowed, wanted))
     }

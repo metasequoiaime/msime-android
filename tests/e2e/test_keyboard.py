@@ -15,8 +15,8 @@ def bottom_row(prefs):
 
 
 class BottomRowTest(unittest.TestCase):
-    def test_the_default_row_has_the_language_key_after_the_comma(self):
-        self.assertEqual(bottom_row({}), ["numpage", ",", "lang", "space", ".", "enter"])
+    def test_the_default_row_has_the_language_key_before_the_comma(self):
+        self.assertEqual(bottom_row({}), ["numpage", "lang", ",", "space", ".", "enter"])
 
     def test_separate_symbol_keys_put_the_language_key_after_the_period(self):
         self.assertEqual(bottom_row({"android.symbol_number_keys": "separate"}),

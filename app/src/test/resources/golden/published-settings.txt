@@ -52,18 +52,21 @@ android.key_size 100
 android.keyboard_bottom_lift 0
 android.keyboard_skin_dark 
 android.keyboard_skin_light 
-android.letter_key_case lower lower,upper
+android.letter_key_case lower lower,upper,upper_chinese
 android.nine_key_letter_case upper upper,lower
 android.nine_key_marks 
 android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
 android.shuangpin_custom 
+android.space_label true
 android.symbol_number_keys combined separate,combined
+android.toolbar_layout fixed fixed,free
 android.toolbar_order [settings, translate, skin, clipboard]
 android.translate_box false
 android.translate_box_provider bilibili bilibili,tencent,aliyun,niutrans,custom,ai
 android.translate_box_source auto auto,zh,en,ja,ko,fr,de,es,ru,it,th,vi
 android.translate_box_target en zh,en,ja,ko,fr,de,es,ru,it,th,vi
+android.voice_key space space,toolbar
 android.voice_start_vibration true
 appearance.cand_text_color auto
 appearance.candidate_ai_badge_style robot robot,whale

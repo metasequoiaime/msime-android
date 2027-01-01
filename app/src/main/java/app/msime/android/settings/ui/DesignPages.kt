@@ -432,6 +432,7 @@ object DesignPages {
                             SettingKeys.AppearanceCandidateAiBadgeStyle.KEY,
                             SettingKeys.AppearanceFontSize.KEY,
                             SettingKeys.AndroidCandidateBarHeight.KEY,
+                            SettingKeys.AndroidToolbarLayout.KEY,
                             SettingKeys.AppearanceFont.KEY,
                             SettingKeys.AppearanceEnglishFont.KEY
                         )
@@ -474,6 +475,8 @@ object DesignPages {
                         listOf(
                             SettingKeys.AndroidLetterKeyCase.KEY,
                             SettingKeys.AndroidNineKeyLetterCase.KEY,
+                            SettingKeys.AndroidSpaceLabel.KEY,
+                            SettingKeys.AndroidVoiceKey.KEY,
                             SettingKeys.AndroidPopupOnKeyPress.KEY,
                             SettingKeys.AndroidSymbolNumberKeys.KEY,
                             SettingKeys.AndroidKeyCornerHints.KEY,

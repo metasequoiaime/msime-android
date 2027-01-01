@@ -9,6 +9,7 @@ spreading = [
   "importWords",
   "importPhrases",
   "mergeUserData",
+  "writeStyleValues",
 ]
 gates = ["core/MsimeInputService", "ime/VoiceHost"]
 holders = ["data/statistics/StatisticsRecorder", "ime/LanguageState"]
@@ -195,9 +196,14 @@ functions = ["<顶层>"]
 why = "设置页写设置项"
 
 [[exempt]]
+file = "settings/KeyboardStyles"
+functions = ["apply", "undo"]
+why = "键盘样式的套用与撤销：写样式表里固定的值，撤销时写回套用前读出的同一批设置项，不含输入框里打的内容"
+
+[[exempt]]
 file = "settings/SettingsStore"
-functions = ["setInt", "setBool", "setString", "setKeyboardType", "setChineseScheme", "setShuangpinScheme", "setFuzzyRules", "setProxyMode", "setProxyServer", "clearStats", "<顶层>"]
-why = "设置项；能存文字的 setString 另列在 spreading。<顶层> 是构造时把旧存储键的值搬到新键"
+functions = ["setInt", "setBool", "setString", "setKeyboardType", "setChineseScheme", "setShuangpinScheme", "setFuzzyRules", "setProxyMode", "setProxyServer", "clearStats", "writeStyleValues", "<顶层>"]
+why = "设置项；能存文字的 setString 与 writeStyleValues 另列在 spreading。<顶层> 是构造时把旧存储键的值搬到新键"
 
 [[exempt]]
 file = "settings/SettingsTransfer"

@@ -277,6 +277,7 @@ class SettingRows(
         }
         val note = notes[entry.key]?.invoke()
         if (!note.isNullOrEmpty()) holder.addView(caption(note))
+        followers.add(refresh)
         return holder
     }
 

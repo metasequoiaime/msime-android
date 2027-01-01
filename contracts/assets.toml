@@ -525,3 +525,9 @@ path = "docs/features/images/translate-box.png"
 sha256 = "c26c803d3cb7d0ef0f854e56bfc72e286e8839f95c079d17d7c37c28f4da730d"
 source = "本项目界面在 Android 模拟器上的截图，仅用于界面对照"
 license = "GPL-3.0-only"
+
+[[asset]]
+path = "docs/features/images/keyboard-styles.png"
+sha256 = "198bec26f897649cf5fcdcd421ee1961897e6e15a6fc12f8c18ed52feb84c143"
+source = "本项目界面在单元测试里渲染的图，仅用于界面对照"
+license = "GPL-3.0-only"

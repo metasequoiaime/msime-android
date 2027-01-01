@@ -8,13 +8,12 @@ import android.view.View
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.home.ToolbarSettingsActivity
+import app.msime.android.home.storedToolbar
 import app.msime.android.home.toolStates
 import app.msime.android.panels.ToolbarEditorView
-import app.msime.android.panels.ToolbarOrder
-import app.msime.android.panels.ToolbarRules
+import app.msime.android.panels.ToolbarLayout
 import app.msime.android.panels.ToolbarTool
 import app.msime.android.panels.ToolbarView
-import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.ToolbarSettings
 import app.msime.android.theme.ThemeManager
 
@@ -31,8 +30,7 @@ class ChromeToolbar(
         val editor: ToolbarEditorView = root.findViewById(R.id.toolbar_editor)
     }
 
-    private val rules =
-        ToolbarRules(SettingKeys.AndroidToolbarItems.DEFAULT, SettingKeys.AndroidToolbarItems.MAX_ITEMS)
+    private var shownLayout = ToolbarLayout.FIXED
     private var views: Views? = null
     private var watching: AutoCloseable? = null
 
@@ -66,10 +64,13 @@ class ChromeToolbar(
 
     fun show() {
         val current = views ?: return
+        val order = order()
+        shownLayout = order.layout
         current.toolbar.show(
-            tools(),
+            order.placed,
             ThemeManager.keyboardPalette(current.toolbar.context).icon,
-            settings.toolStates()
+            settings.toolStates(),
+            order.layout
         )
     }
 
@@ -80,7 +81,8 @@ class ChromeToolbar(
 
     fun follow() {
         val current = views ?: return
-        if (tools() != current.toolbar.tools) return show()
+        val order = order()
+        if (order.placed != current.toolbar.tools || order.layout != shownLayout) return show()
         val states = settings.toolStates()
         current.toolbar.update(states)
         current.editor.update(states)
@@ -108,7 +110,5 @@ class ChromeToolbar(
         return true
     }
 
-    private fun tools(): List<ToolbarTool> = order().tools.filterNot { it.fixed }
-
-    private fun order() = ToolbarOrder.of(settings.toolbarItems(), rules)
+    private fun order() = storedToolbar(settings)
 }

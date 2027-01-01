@@ -56,7 +56,19 @@ internal class ToolbarPreviewRow(
         setWillNotDraw(false)
     }
 
-    fun show(shown: List<ToolbarTool>, current: ToolStates) {
+    private var layout = ToolbarLayout.FIXED
+    private var removable: (ToolbarTool) -> Boolean = { true }
+
+    private val first: Int get() = if (layout == ToolbarLayout.FIXED) 1 else 0
+
+    fun show(
+        shown: List<ToolbarTool>,
+        current: ToolStates,
+        arrangement: ToolbarLayout = layout,
+        canRemove: (ToolbarTool) -> Boolean = removable
+    ) {
+        layout = arrangement
+        removable = canRemove
         press = null
         tools = shown
         states = current
@@ -64,11 +76,13 @@ internal class ToolbarPreviewRow(
         val palette = ThemeManager.keyboardPalette(context)
         accent = palette.accentKeyBackground
         onAccent = palette.accentKeyText
-        val face = ToolDrawable(context, ToolbarTool.EMOJI.face(states).icon)
-        addView(cell(face, context.getString(R.string.tool_emoji), palette.candidateText))
+        if (layout == ToolbarLayout.FIXED) {
+            val face = ToolDrawable(context, ToolbarTool.EMOJI.face(states).icon)
+            addView(cell(face, context.getString(R.string.tool_emoji), palette.candidateText))
+        }
         shown.forEach { tool ->
             val name = context.getString(tool.title)
-            val icon = ToolDrawable(context, tool.face(states).icon)
+            val icon = tool.picture(context, states)
             val view = cell(icon, context.getString(R.string.toolbar_item_on_bar, name), palette.candidateText)
             view.accessibilityDelegate = actions(tool)
             addView(view)
@@ -88,10 +102,10 @@ internal class ToolbarPreviewRow(
     private fun actions(tool: ToolbarTool) = object : AccessibilityDelegate() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
             super.onInitializeAccessibilityNodeInfo(host, info)
-            listOf(
+            listOfNotNull(
                 R.id.toolbar_move_left to R.string.toolbar_move_left,
                 R.id.toolbar_move_right to R.string.toolbar_move_right,
-                R.id.toolbar_remove to R.string.toolbar_remove
+                (R.id.toolbar_remove to R.string.toolbar_remove).takeIf { removable(tool) }
             ).forEach { (id, label) ->
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction(id, context.getString(label)))
             }
@@ -108,7 +122,12 @@ internal class ToolbarPreviewRow(
         }
     }
 
-    private fun geometry() = ToolbarGeometry(width.toFloat(), childCount, resources.displayMetrics.density)
+    private fun geometry(span: Int = width) = ToolbarGeometry(
+        span.toFloat(),
+        childCount,
+        resources.displayMetrics.density,
+        spread = layout == ToolbarLayout.FREE
+    )
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val size = MeasureSpec.makeMeasureSpec(Ui.dp(context, ICON_DP), MeasureSpec.EXACTLY)
@@ -117,7 +136,7 @@ internal class ToolbarPreviewRow(
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        val cells = ToolbarGeometry((r - l).toFloat(), childCount, resources.displayMetrics.density)
+        val cells = geometry(r - l)
         for (slot in 0 until childCount) {
             val child = getChildAt(slot)
             val left = (cells.center(slot) - child.measuredWidth / 2f).roundToInt()
@@ -148,7 +167,7 @@ internal class ToolbarPreviewRow(
 
     private fun pressAt(x: Float, y: Float): Press? {
         val cells = geometry()
-        val slot = (1 until childCount).firstOrNull { x >= cells.left(it) && x < cells.right(it) } ?: return null
+        val slot = (first until childCount).firstOrNull { x >= cells.left(it) && x < cells.right(it) } ?: return null
         return Press(slot, x, y, onBadge(slot, x, y))
     }
 
@@ -171,7 +190,7 @@ internal class ToolbarPreviewRow(
         }
         val cells = geometry()
         val child = getChildAt(current.slot)
-        child.translationX = x.coerceIn(cells.center(1), cells.center(childCount - 1)) - cells.center(current.slot)
+        child.translationX = x.coerceIn(cells.center(first), cells.center(childCount - 1)) - cells.center(current.slot)
         val target = cells.dropSlot(x)
         if (target != current.target) {
             current.target = target
@@ -193,7 +212,7 @@ internal class ToolbarPreviewRow(
 
     private fun makeRoom(from: Int, to: Int) {
         val cells = geometry()
-        for (slot in 1 until childCount) {
+        for (slot in first until childCount) {
             if (slot == from) continue
             val shifted = when {
                 slot in (from + 1)..to -> slot - 1
@@ -205,19 +224,20 @@ internal class ToolbarPreviewRow(
     }
 
     private fun release(released: Press, x: Float, y: Float) {
-        val tool = tools[released.slot - 1]
+        val tool = tools[released.slot - first]
         if (released.dragging) {
             val from = geometry().center(released.slot) + getChildAt(released.slot).translationX
-            onReorder(tool, released.target - 1)
+            onReorder(tool, released.target - first)
             settle(tool, from)
-        } else if (!released.moved && released.onBadge && onBadge(released.slot, x, y)) {
+        } else if (!released.moved && released.onBadge && removable(tool) && onBadge(released.slot, x, y)) {
             onRemove(tool)
         }
     }
 
     private fun settle(tool: ToolbarTool, from: Float) {
-        val slot = tools.indexOf(tool) + 1
-        if (slot == 0) return
+        val index = tools.indexOf(tool)
+        if (index < 0) return
+        val slot = index + first
         val child = getChildAt(slot)
         child.translationX = from - geometry().center(slot)
         child.animate().translationX(0f)
@@ -242,7 +262,8 @@ internal class ToolbarPreviewRow(
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val radius = Ui.dp(context, BADGE_RADIUS_DP).toFloat()
-        for (slot in 1 until childCount) {
+        for (slot in first until childCount) {
+            if (!removable(tools[slot - first])) continue
             if (press?.dragging == true && press?.slot == slot) continue
             val x = badgeX(slot) + getChildAt(slot).translationX
             badgePaint.color = accent

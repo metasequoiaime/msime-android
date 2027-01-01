@@ -13,7 +13,7 @@ QWERTY = [
     _chars("qwertyuiop"),
     _chars("asdfghjkl"),
     [("shift", WIDE)] + _chars("zxcvbnm") + [("delete", WIDE)],
-    _row(("numpage", WIDE), (",", 1.0), ("lang", 1.0), ("space", 10.63 - WIDE * 2 - 3), (".", 1.0), ("enter", WIDE)),
+    _row(("numpage", WIDE), ("lang", 1.0), (",", 1.0), ("space", 10.63 - WIDE * 2 - 3), (".", 1.0), ("enter", WIDE)),
 ]
 
 QWERTY_SEPARATE = QWERTY[:3] + [

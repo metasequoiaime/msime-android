@@ -5,6 +5,7 @@
 package app.msime.android.panels
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import app.msime.android.R
 import app.msime.android.keyboard.OneHanded
 
@@ -64,13 +65,23 @@ fun ToolbarTool.face(states: ToolStates): ToolFace = when (this) {
 
     ToolbarTool.DICTIONARY -> image(R.drawable.ic_tool_dictionary)
 
-    ToolbarTool.HIDE -> image(R.drawable.ic_tool_hide)
+    ToolbarTool.HIDE -> image(R.drawable.ic_material_expand_more)
 
     ToolbarTool.AI -> image(R.drawable.ic_tool_ai)
 
     ToolbarTool.KEYBOARD -> image(R.drawable.ic_tool_keyboard)
 
     ToolbarTool.RESIZE -> image(R.drawable.ic_tool_resize)
+
+    ToolbarTool.MENU -> image(R.drawable.ic_grid_4)
+
+    ToolbarTool.MIC -> image(R.drawable.ic_mic)
+}
+
+fun ToolbarTool.picture(context: Context, states: ToolStates): Drawable {
+    val icon = face(states).icon
+    if (anchor && icon is ToolIcon.Image) return checkNotNull(context.getDrawable(icon.drawable)).mutate()
+    return ToolDrawable(context, icon)
 }
 
 fun ToolbarTool.spoken(context: Context, states: ToolStates): String {

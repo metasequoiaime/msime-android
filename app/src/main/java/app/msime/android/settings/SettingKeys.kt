@@ -639,14 +639,16 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
-    object AndroidLetterKeyCase : ChoiceSetting("android.letter_key_case", "lower", listOf("lower", "upper")) {
+    object AndroidLetterKeyCase :
+        ChoiceSetting("android.letter_key_case", "lower", listOf("lower", "upper", "upper_chinese")) {
         const val KEY = "android.letter_key_case"
         const val STORAGE = "android.letter_key_case"
         const val DEFAULT = "lower"
         val VALUES =
             listOf(
                 "lower",
-                "upper"
+                "upper",
+                "upper_chinese"
             )
         fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
@@ -784,6 +786,12 @@ object SettingKeys {
         const val MAX = 100
     }
 
+    object AndroidSpaceLabel : BooleanSetting("android.space_label", true) {
+        const val KEY = "android.space_label"
+        const val STORAGE = "android.space_label"
+        const val DEFAULT = true
+    }
+
     object AndroidSpaceSwipeCursor : BooleanSetting("space_swipe_cursor", true) {
         const val KEY = "android.space_swipe_cursor"
         const val STORAGE = "space_swipe_cursor"
@@ -859,9 +867,23 @@ object SettingKeys {
                 "keyboard",
                 "resize",
                 "translate",
-                "skin"
+                "skin",
+                "menu",
+                "mic"
             )
-        const val MAX_ITEMS = 6
+        const val MAX_ITEMS = 10
+    }
+
+    object AndroidToolbarLayout : ChoiceSetting("android.toolbar_layout", "fixed", listOf("fixed", "free")) {
+        const val KEY = "android.toolbar_layout"
+        const val STORAGE = "android.toolbar_layout"
+        const val DEFAULT = "fixed"
+        val VALUES =
+            listOf(
+                "fixed",
+                "free"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object AndroidTranslateBox : BooleanSetting("android.translate_box", false) {
@@ -972,6 +994,18 @@ object SettingKeys {
         const val DEFAULT = 0
         const val MIN = 0
         const val MAX = 100
+    }
+
+    object AndroidVoiceKey : ChoiceSetting("android.voice_key", "space", listOf("space", "toolbar")) {
+        const val KEY = "android.voice_key"
+        const val STORAGE = "android.voice_key"
+        const val DEFAULT = "space"
+        val VALUES =
+            listOf(
+                "space",
+                "toolbar"
+            )
+        fun read(stored: String?): String = if (stored != null && stored in VALUES) stored else DEFAULT
     }
 
     object AndroidVoiceStartVibration : BooleanSetting("android.voice_start_vibration", true) {

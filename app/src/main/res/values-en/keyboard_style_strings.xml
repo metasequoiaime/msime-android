@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_style_section">Keyboard style</string>
+    <string name="keyboard_style_classic">Classic</string>
+    <string name="keyboard_style_metasequoia">Metasequoia</string>
+    <string name="keyboard_style_custom">Custom</string>
+    <string name="keyboard_style_applied">Switched to %1$s</string>
+    <string name="keyboard_style_undo">Undo</string>
+</resources>

@@ -87,18 +87,18 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
         paintSurface(palette.keyboardColor)
         val tint = palette.candidateText
         listOf(heading, restore, done).forEach { it.setTextColor(tint) }
-        preview.show(shown.tools, states)
+        preview.show(shown.tools, states, shown.layout, shown::removable)
         grid.removeAllViews()
-        ToolbarTool.arrangeable.forEach { grid.addView(gridCell(it, shown, tint)) }
+        shown.arrangeable.forEach { grid.addView(gridCell(it, shown, tint)) }
     }
 
     private fun commit(changed: ToolbarOrder) {
-        if (changed.ids == order?.ids) {
+        if (changed.saved == order?.saved) {
             order?.let { show(it) }
             return
         }
         show(changed)
-        listener?.onChanged(changed.ids)
+        listener?.onChanged(changed.saved)
     }
 
     private fun action(label: Int, onClick: () -> Unit): TextView {
@@ -142,7 +142,7 @@ class ToolbarEditorView @JvmOverloads constructor(context: Context, attrs: Attri
             gravity = Gravity.CENTER
             contentDescription = name
             isSelected = onBar
-            alpha = if (!onBar && shown.full) DIMMED else 1f
+            alpha = if (!onBar && shown.full && tool != ToolbarTool.EMOJI) DIMMED else 1f
             if (onBar) background = onBarBlock()
             addView(icon)
             addView(label)
