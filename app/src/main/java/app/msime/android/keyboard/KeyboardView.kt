@@ -174,6 +174,7 @@ class KeyboardView : View {
     private var shiftActive = false
     private var chineseState = true
     private var standsIn = false
+    var spaceTellsWhatItPicks = false
     var symbolsLocked = false
         set(value) {
             if (field == value) return
@@ -975,7 +976,7 @@ class KeyboardView : View {
     }
 
     private fun drawSpace(canvas: Canvas, rect: RectF, skinInk: Int?) {
-        val label = if (skin == null && spaceNamed) languageLabel else ""
+        val label = if (skin == null && (spaceNamed || spaceTellsWhatItPicks)) languageLabel else ""
         textPaint.typeface = regularTypeface
         textPaint.textSize = labelSp(SPACE_NAME_SP)
         val name = textPaint.measureText(label)

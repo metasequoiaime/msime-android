@@ -108,6 +108,7 @@ class PanelSearch(
     private fun createKeys() = KeyboardView(environment.context).apply {
         setLayout(searchLayout(SearchKeyboardRows.letters(environment.takesSemicolon)))
         setLanguage(context.getString(R.string.panel_search_first), "")
+        spaceTellsWhatItPicks = true
         environment.keys?.height?.takeIf { it > 0 }?.let { draggedHeight = it }
         setKeyPopup(environment.popup)
         setListener(this@PanelSearch)
