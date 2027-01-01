@@ -152,6 +152,7 @@ class VoiceHost(
     private var spaceHint = false
     private var toolbarView: ToolbarView? = null
     private var button: ImageButton? = null
+    private var micPopup: KeyPopup? = null
     private var micSlide: CancelSlide? = null
     private var micPress: MicPress? = null
     private var micDownX = 0f
@@ -188,8 +189,8 @@ class VoiceHost(
         column.addView(hintView, 1)
         hint = hintView
         keyboard = root.findViewById(R.id.keyboard_view)
-        val popup = KeyPopup(root.findViewById(R.id.popup_overlay))
-        micSlide = CancelSlide(root) { popup }
+        micPopup = KeyPopup(root.findViewById(R.id.popup_overlay))
+        micSlide = CancelSlide(root) { micPopup }
         panel = panelView
         card = cardView
         panelShown = false
@@ -199,6 +200,7 @@ class VoiceHost(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun toolbarBuilt(toolbar: ViewGroup) {
+        micPopup?.refreshColors()
         val themed = toolbar.context
         val mic = toolbarMicrophone(themed)
         mic.setOnClickListener { tapMicrophone() }
