@@ -33,6 +33,8 @@ interface KeyboardFeature {
 
     fun softKey() {}
 
+    val talking: Boolean get() = false
+
     val hearingSpace: Boolean get() = false
 
     val spaceHoldFelt: Boolean get() = false
@@ -86,6 +88,8 @@ class KeyboardFeatures {
     fun keyUp(event: KeyEvent): Boolean = features.any { it.keyUp(event) }
 
     fun softKey() = features.forEach { it.softKey() }
+
+    val talking: Boolean get() = features.any { it.talking }
 
     val hearingSpace: Boolean get() = features.any { it.hearingSpace }
 

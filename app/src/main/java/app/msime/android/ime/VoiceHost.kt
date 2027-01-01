@@ -266,6 +266,9 @@ class VoiceHost(
         if (target.cursorLeft(start, end, composingStart, composingEnd)) session.cursorLeftPreedit()
     }
 
+    override val talking: Boolean
+        get() = session.state.phase != VoicePhase.IDLE
+
     override val hearingSpace: Boolean
         get() = fromSpace && spaceTaken && session.state.phase != VoicePhase.IDLE
 

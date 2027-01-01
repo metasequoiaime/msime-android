@@ -28,6 +28,8 @@ class KeyboardChrome(
     interface Host {
         fun ready(): Boolean
 
+        fun talking(): Boolean = false
+
         fun refresh()
 
         fun toolbarBuilt(toolbar: ViewGroup)

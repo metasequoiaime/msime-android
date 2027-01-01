@@ -8,7 +8,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import app.msime.android.R
+import app.msime.android.ime.VoiceHost
 import app.msime.android.panels.ToolbarView
+import app.msime.android.services.voice.FakeRecognizer
+import app.msime.android.services.voice.RecordingPlan
+import app.msime.android.services.voice.VoicePhase
+import app.msime.android.services.voice.VoiceSession
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import app.msime.android.settings.ToolbarSettings
@@ -147,10 +152,55 @@ class ToolbarLayoutServiceTest {
         assertEquals("trad,menu,clipboard,mic,hide", stored())
     }
 
+    private fun ServiceHarness.longPressATool() = toolbar().all().first { it.named() == "剪贴板" }.performLongClick()
+
     private fun ServiceHarness.openEditor() {
         layOut()
-        toolbar().all().first { it.named() == "剪贴板" }.performLongClick()
+        longPressATool()
         layOut()
+    }
+
+    private fun Any.hidden(name: String): Any =
+        javaClass.getDeclaredField(name).also { it.isAccessible = true }.get(this)!!
+
+    private fun ServiceHarness.startTalking(): VoiceSession {
+        val features = service.featureRegistry.hidden("features") as List<*>
+        val session = features.filterIsInstance<VoiceHost>().single().hidden("session") as VoiceSession
+        session.start(
+            RecordingPlan(
+                recognizer = FakeRecognizer(),
+                polisher = null,
+                streaming = false,
+                inlinePreedit = false,
+                maxBytes = null,
+                startCue = false,
+                endCue = false,
+                startVibration = false
+            )
+        )
+        return session
+    }
+
+    @Test
+    fun theEditorStaysClosedWhileSpeechIsBeingHeard() {
+        set("free", "toolbar", CLASSIC_ROW)
+        settingsPreferences().edit().putBoolean(SettingKeys.VoiceInputVoiceInput.STORAGE, true).commit()
+        val harness = ServiceHarness()
+        harness.layOut()
+        val session = harness.startTalking()
+
+        harness.longPressATool()
+        assertEquals(View.GONE, harness.editor().visibility)
+        assertEquals(VoicePhase.RECORDING, session.state.phase)
+
+        session.finish()
+        harness.longPressATool()
+        assertEquals(View.GONE, harness.editor().visibility)
+        assertEquals(VoicePhase.RECOGNIZING, session.state.phase)
+
+        session.cancel()
+        harness.openEditor()
+        assertEquals(View.VISIBLE, harness.editor().visibility)
     }
 
     private fun ServiceHarness.gridTap(name: String) {
