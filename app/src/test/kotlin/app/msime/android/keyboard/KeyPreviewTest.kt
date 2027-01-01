@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.FrameLayout
 import app.msime.android.R
 import app.msime.android.panels.PopupLayer
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-mdpi")
@@ -66,6 +68,7 @@ class KeyPreviewTest {
         val press = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 20f, 20f, 0)
         keyboard.onTouchEvent(press)
         press.recycle()
+        ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS)
         assertEquals(before + 1, overlay.childCount)
 
         val drawn = ArrayList<String>()

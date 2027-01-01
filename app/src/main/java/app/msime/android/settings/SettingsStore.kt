@@ -198,6 +198,8 @@ class SettingsStore(context: Context) {
 
     fun swipeTurnsKey(): Boolean = read(SettingKeys.AndroidSwipeSymbolFeedback) and SWIPE_KEY_FACE != 0
 
+    fun swipeHidesKeyPopup(): Boolean = read(SettingKeys.AndroidSwipeHidesKeyPopup)
+
     fun spaceSwipeCursor(): Boolean = read(SettingKeys.AndroidSpaceSwipeCursor)
 
     fun keepUppercase(): Boolean = read(SettingKeys.AndroidKeepUppercase)

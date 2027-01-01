@@ -798,6 +798,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AndroidSwipeHidesKeyPopup : BooleanSetting("android.swipe_hides_key_popup", true) {
+        const val KEY = "android.swipe_hides_key_popup"
+        const val STORAGE = "android.swipe_hides_key_popup"
+        const val DEFAULT = true
+    }
+
     object AndroidSwipeSymbolDirection : IntSetting("swipe_symbol_direction", 1) {
         const val KEY = "android.swipe_symbol_direction"
         const val STORAGE = "swipe_symbol_direction"

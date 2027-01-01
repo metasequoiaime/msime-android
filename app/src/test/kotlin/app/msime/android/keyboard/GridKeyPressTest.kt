@@ -20,6 +20,7 @@ import app.msime.android.skin.SkinChoice
 import app.msime.android.skin.SkinDesign
 import app.msime.android.skin.SkinLibrary
 import app.msime.android.skin.paint.KeyFace
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -29,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h891dp-420dpi")
@@ -74,6 +76,7 @@ class GridKeyPressTest {
         val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, cell.centerX(), cell.centerY(), 0)
         keyboard.dispatchTouchEvent(down)
         down.recycle()
+        ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS)
         val bubble = (0 until overlay.childCount).map(overlay::getChildAt)
             .any { it.javaClass.simpleName == "PreviewView" && it.visibility == View.VISIBLE }
         return Pressed(bubble, rest, faces(keyboard, cell), keyboard.skinDesign)

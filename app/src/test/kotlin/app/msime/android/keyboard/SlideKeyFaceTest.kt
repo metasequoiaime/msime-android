@@ -38,6 +38,11 @@ class SlideKeyFaceTest {
     private fun feedback(chosen: Int) =
         SettingsStore(context).raw().edit().putInt("android.swipe_symbol_feedback", chosen).commit()
 
+    private fun keepsBubbleFromSlides(kept: Boolean) =
+        SettingsStore(context).raw().edit().putBoolean("android.swipe_hides_key_popup", kept).commit()
+
+    private fun pass(millis: Long) = ShadowLooper.idleMainLooper(millis, TimeUnit.MILLISECONDS)
+
     private fun keyboard(prepare: KeyboardView.() -> Unit = {}) = KeyboardView(context).apply {
         setLayout(KeyboardLayout.QWERTY)
         bubbleLayer = PopupLayer(this@SlideKeyFaceTest.context)
@@ -127,6 +132,7 @@ class SlideKeyFaceTest {
     private fun slideShows(chosen: Int, pressBubble: Boolean): Pair<List<String>, List<String>> {
         feedback(chosen)
         bubbles(pressBubble)
+        keepsBubbleFromSlides(false)
         val view = keyboard()
         view.touch(MotionEvent.ACTION_DOWN, 'w')
         assertEquals(if (pressBubble) listOf("w") else emptyList<String>(), bubble())
@@ -147,6 +153,101 @@ class SlideKeyFaceTest {
             assertEquals(emptyList<String>() to emptyList<String>(), slideShows(2, pressBubble))
             assertEquals(emptyList<String>() to listOf("2"), slideShows(3, pressBubble))
         }
+    }
+
+    @Test
+    fun aSlideNeverShowsTheLetterBubbleAndATapStillDoes() {
+        val view = keyboard()
+        view.touch(MotionEvent.ACTION_DOWN, 'w')
+        assertEquals(emptyList<String>(), bubble())
+        for (down in listOf(5f, 12f, 40f)) {
+            view.touch(MotionEvent.ACTION_MOVE, 'w', down)
+            pass(30)
+            assertEquals("$down", emptyList<String>(), bubble())
+        }
+        view.touch(MotionEvent.ACTION_UP, 'w', 40f)
+        assertEquals(emptyList<String>(), bubble())
+        assertEquals(KeyAction.Literal("2"), typed.last())
+        pass(200)
+
+        view.touch(MotionEvent.ACTION_DOWN, 'w')
+        view.touch(MotionEvent.ACTION_UP, 'w')
+        assertEquals(listOf("w"), bubble())
+        assertEquals(KeyAction.Letter('w'), typed.last())
+    }
+
+    @Test
+    fun aLetterHeldStillShowsItsBubbleUntilTheSlideBegins() {
+        val view = keyboard()
+        view.touch(MotionEvent.ACTION_DOWN, 'w')
+        pass(60)
+        assertEquals(listOf("w"), bubble())
+        view.touch(MotionEvent.ACTION_MOVE, 'w', 5f)
+        assertEquals(emptyList<String>(), bubble())
+    }
+
+    @Test
+    fun aTapWhoseFingerRollsDownALittleStillShowsItsBubble() {
+        for (wait in listOf(10L, 60L)) {
+            val view = keyboard()
+            view.touch(MotionEvent.ACTION_DOWN, 'w')
+            pass(wait)
+            view.touch(MotionEvent.ACTION_MOVE, 'w', 5f)
+            view.touch(MotionEvent.ACTION_UP, 'w', 5f)
+            assertEquals("$wait", listOf("w"), bubble())
+            assertEquals(KeyAction.Letter('w'), typed.last())
+        }
+    }
+
+    @Test
+    fun aSlideGivenUpPastTheStartShowsNoLetterBubble() {
+        val view = keyboard()
+        view.slide('w', 18f)
+        view.touch(MotionEvent.ACTION_UP, 'w', 18f)
+        assertEquals(emptyList<String>(), bubble())
+        assertEquals(KeyAction.Letter('w'), typed.last())
+    }
+
+    @Test
+    fun tappingOnKeepsTheLastBubbleUntilTheNextOne() {
+        val view = keyboard()
+        view.touch(MotionEvent.ACTION_DOWN, 'w')
+        view.touch(MotionEvent.ACTION_DOWN, 'i')
+        assertEquals(listOf("w"), bubble())
+        pass(60)
+        assertEquals(listOf("i"), bubble())
+    }
+
+    @Test
+    fun aHeldBubbleStaysToBecomeTheSymbolWhenThatIsChosen() {
+        feedback(1)
+        val view = keyboard()
+        view.touch(MotionEvent.ACTION_DOWN, 'w')
+        pass(60)
+        view.touch(MotionEvent.ACTION_MOVE, 'w', 5f)
+        assertEquals(listOf("w"), bubble())
+        view.touch(MotionEvent.ACTION_MOVE, 'w', 40f)
+        view.after(200)
+        assertEquals(listOf("2"), bubble())
+    }
+
+    @Test
+    fun theSymbolBubbleStillComesWithoutTheLetterBubbleBeforeIt() {
+        feedback(1)
+        val view = keyboard()
+        view.slide('w', 6f)
+        pass(60)
+        assertEquals(emptyList<String>(), bubble())
+        view.touch(MotionEvent.ACTION_MOVE, 'w', 40f)
+        view.after(200)
+        assertEquals(listOf("2"), bubble())
+    }
+
+    @Test
+    fun aKeyThatCannotSlideShowsItsBubbleAtOnce() {
+        val composing = keyboard { setSpelling(KeySpelling(composing = true, chinese = true)) }
+        composing.touch(MotionEvent.ACTION_DOWN, 'w')
+        assertEquals(listOf("w"), bubble())
     }
 
     @Test

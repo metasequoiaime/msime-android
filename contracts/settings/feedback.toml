@@ -249,6 +249,25 @@ summary_en = "Choose both, one or neither"
 level = "basic"
 
 [[setting]]
+key = "android.swipe_hides_key_popup"
+storage = "android.swipe_hides_key_popup"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "滑动时不弹按键气泡"
+title_en = "No key popup while swiping"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 101
+synonyms = ["下滑", "轻扫", "弹出标签", "iPad"]
+synonyms_en = ["slide", "flick", "bubble", "iPad"]
+summary = "点按时照常弹出，滑动输入符号时不出现字母"
+summary_en = "Taps still show it; swiping for a symbol never shows the letter"
+level = "basic"
+
+[[setting]]
 key = "android.symbol_number_keys"
 storage = "android.symbol_number_keys"
 type = "enum"

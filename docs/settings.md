@@ -112,6 +112,7 @@
 | `android.sound_volume` | 0 | 0 到 100 | 按键音量 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_label` | 开 |  | 空格键显示方案名 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.space_swipe_cursor` | 开 |  | 空格滑动移动光标 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.swipe_hides_key_popup` | 开 |  | 滑动时不弹按键气泡 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_direction` | down | off, down, up | 字母键滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.swipe_symbol_feedback` | 2 | 0 到 3 | 滑动输入符号时 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.symbol_number_keys` | combined | separate, combined | 符号和数字键 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

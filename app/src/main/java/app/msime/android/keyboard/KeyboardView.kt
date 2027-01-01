@@ -255,6 +255,9 @@ class KeyboardView : View {
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
     private var swipeTurnsKey = true
     private var swipeShowsBubble = false
+    private var swipeHidesKeyPopup = true
+    private var bubbleWaits = false
+    private var bubbleOwed = false
     private var bubbled: KeyboardLayouts.Key? = null
     private var spaceSwipeCursor = true
     private var longPressDelay = 300
@@ -273,9 +276,11 @@ class KeyboardView : View {
 
     private val ruler = EraseRuler(resources.displayMetrics.density, mainHandler, RulerHost())
 
+    private val bubbleRunnable = Runnable { showWaitingBubble() }
     private val longPressRunnable = Runnable {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
+        dropWaitingBubble()
         letSlideGo(key, typed = false)
         val answersLater = key.action == KeyAction.Space
         if (!answersLater) InputFeedbacks.haptic(this@KeyboardView, true)
@@ -378,6 +383,7 @@ class KeyboardView : View {
         swipeSymbolDirection = settings.swipeSymbolDirection()
         swipeTurnsKey = settings.swipeTurnsKey()
         swipeShowsBubble = settings.swipeShowsBubble()
+        swipeHidesKeyPopup = settings.swipeHidesKeyPopup()
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
         keyboardHeightPercent = ThemeManager.keyboardHeightPercent(context)
@@ -1440,6 +1446,7 @@ class KeyboardView : View {
         swiped = false
         slidOnPopup = false
         bubbled = null
+        dropWaitingBubble()
         swipeAction = -1
         slidUp = false
         slideReach = SlideReach.HELD
@@ -1460,15 +1467,8 @@ class KeyboardView : View {
         skin?.press(key, SystemClock.uptimeMillis(), ValueAnimator.areAnimatorsEnabled())
         InputFeedbacks.haptic(this, false)
         InputFeedbacks.sound(context, soundEffectFor(key))
-        val popup = keyPopup
-        val rect = pressedRect
-        if (popup != null && rect != null && popupOnKeyPress) {
-            if (popsPreview(key)) {
-                popup.showPreview(
-                    overlayRect(popup, rect),
-                    if (namesLetters(key)) letterFace(key) else previewLabel(key)
-                )
-            }
+        if (popupOnKeyPress && popsPreview(key)) {
+            if (swipeHidesKeyPopup && turnsIntoSymbol(key)) waitWithBubble() else showPressBubble(key)
         }
         if (key.action == KeyAction.Delete) {
             clearsSpelling = listener?.spellingHeld() == true
@@ -1477,6 +1477,38 @@ class KeyboardView : View {
             mainHandler.postDelayed(longPressRunnable, longPressDelay.toLong())
         }
         invalidate()
+    }
+
+    private fun showPressBubble(key: KeyboardLayouts.Key) {
+        val popup = keyPopup ?: return
+        val rect = pressedRect ?: return
+        popup.showPreview(overlayRect(popup, rect), if (namesLetters(key)) letterFace(key) else previewLabel(key))
+    }
+
+    private fun waitWithBubble() {
+        bubbleWaits = true
+        mainHandler.postDelayed(bubbleRunnable, TAP_BUBBLE_DELAY)
+    }
+
+    private fun showWaitingBubble() {
+        if (!bubbleWaits && !bubbleOwed) return
+        dropWaitingBubble()
+        pressedKey?.let(::showPressBubble)
+    }
+
+    private fun dropWaitingBubble() {
+        bubbleWaits = false
+        bubbleOwed = false
+        mainHandler.removeCallbacks(bubbleRunnable)
+    }
+
+    private fun keepBubbleFromSlide(along: Float) {
+        if (!popupOnKeyPress || !swipeHidesKeyPopup || along < SLIDE_BEGINS_DP) return
+        val stands = swipeShowsBubble && !bubbleWaits && !bubbleOwed
+        dropWaitingBubble()
+        if (stands) return
+        keyPopup?.dismissPreview()
+        bubbleOwed = along < SLIDE_FACE_START_DP
     }
 
     private fun drag(x: Float, y: Float, rawX: Float, rawY: Float) {
@@ -1525,6 +1557,7 @@ class KeyboardView : View {
         if (!swiped) {
             if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
                 mainHandler.removeCallbacks(longPressRunnable)
+                dropWaitingBubble()
                 if (!sliding || !swipeShowsBubble) popup?.dismissPreview()
             }
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
@@ -1537,6 +1570,7 @@ class KeyboardView : View {
     private fun slideSymbol(key: KeyboardLayouts.Key, across: Float, down: Float): Boolean {
         if (longPressFired || !turnsIntoSymbol(key)) return false
         val along = down * slideDirection
+        keepBubbleFromSlide(along)
         if (swiped) {
             if (along >= SLIDE_BACK_DP) return true
             swiped = false
@@ -1750,6 +1784,7 @@ class KeyboardView : View {
         strays.committed()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
+        showWaitingBubble()
         val key = pressedKey
         val swipe = swipeAction
         val longPress = longPressFired
@@ -1813,6 +1848,7 @@ class KeyboardView : View {
 
     private fun cancelPress() {
         pointer = NO_POINTER
+        dropWaitingBubble()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
         if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }
@@ -2019,6 +2055,8 @@ class KeyboardView : View {
 
     companion object {
         private const val LETTER_SP = 26f
+        private const val TAP_BUBBLE_DELAY = 50L
+        private const val SLIDE_BEGINS_DP = 4f
         private const val CORNER_INSET_DP = 5f
         private const val CORNER_BASELINE_DP = 14.5f
         private const val CORNER_TOP_DP = 6.5f

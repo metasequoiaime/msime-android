@@ -349,6 +349,7 @@ object DesignPages {
                             SettingKeys.AndroidDoubleSpacePeriod.KEY,
                             SettingKeys.AndroidSwipeSymbolDirection.KEY,
                             SettingKeys.AndroidSwipeSymbolFeedback.KEY,
+                            SettingKeys.AndroidSwipeHidesKeyPopup.KEY,
                             SettingKeys.AndroidSpaceSwipeCursor.KEY
                         )
                     ),
