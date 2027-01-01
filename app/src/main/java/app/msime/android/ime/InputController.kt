@@ -544,9 +544,7 @@ class InputController(
 
             engine().composing() -> host.turnCandidatePage(right)
 
-            right -> editor.moveRight()
-
-            else -> editor.moveLeft()
+            else -> editor.moveCursor(right)
         }
     }
 
