@@ -41,6 +41,7 @@ class PackedDictionary {
     bool has_prefix(std::string_view prefix) const;
     std::vector<PackedEntry> lookup_text(std::string_view text, size_t limit) const;
     int64_t weight_at_rank(size_t rank) const;
+    std::vector<std::string> heaviest_texts(size_t limit) const;
 
   private:
     struct Span {

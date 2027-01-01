@@ -54,6 +54,7 @@ import app.msime.android.ime.clipboardHistory
 import app.msime.android.ime.clipboardPanel
 import app.msime.android.ime.handwritingFeature
 import app.msime.android.ime.install
+import app.msime.android.ime.nextWords
 import app.msime.android.ime.rememberRecent
 import app.msime.android.ime.toast
 import app.msime.android.ime.unifiedPanel
@@ -146,6 +147,7 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         )
         input = InputController({ liveEngine }, editor, languages, settings, records, privacy, screen)
         features.add(OnlineSuggestions(this, { liveEngine }, privacy, settings, screen::update) { languages.mode })
+        features.add(nextWords(this, { liveEngine }, editor, privacy, settings, { languages.mode }, input::commit))
         features.add(input, input.gridKeyboard)
         features.add(input.singleCharacterToggle)
         features.add(quickModes, screen.fieldKeypad)

@@ -206,6 +206,13 @@ ZhuyinNative = [
     "nativeZhuyinActive",
     "nativeZhuyinKey",
 ]
+NextWordsNative = [
+    "nativeFree",
+    "nativePrepare",
+    "nativeRun",
+    "nativeFinish",
+    "nativeJobFree",
+]
 NeuralNative = [
     "nativeFree",
     "nativePrepare",

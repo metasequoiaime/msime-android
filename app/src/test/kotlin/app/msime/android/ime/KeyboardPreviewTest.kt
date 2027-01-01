@@ -65,7 +65,8 @@ class KeyboardPreviewTest {
         if (view is ViewGroup) for (i in 0 until view.childCount) yieldAll(descendants(view.getChildAt(i)))
     }
 
-    private inline fun <reified T : View> inPreview() = descendants(preview()).filterIsInstance<T>().single()
+    private inline fun <reified T : View> inPreview() =
+        descendants(preview()).filterIsInstance<T>().single { it.id != R.id.next_words }
 
     private fun settle(width: Int = 1080, height: Int = 2000) {
         idle()

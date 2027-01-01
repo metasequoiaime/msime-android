@@ -59,6 +59,12 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />
 
+                    <app.msime.android.keyboard.CandidateView
+                        android:id="@+id/next_words"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:visibility="gone" />
+
                     <LinearLayout
                         android:id="@+id/clip_offer"
                         android:layout_width="match_parent"

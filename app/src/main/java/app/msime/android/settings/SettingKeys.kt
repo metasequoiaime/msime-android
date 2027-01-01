@@ -661,6 +661,12 @@ object SettingKeys {
         const val MAX = 700
     }
 
+    object AndroidNextWords : BooleanSetting("android.next_words", true) {
+        const val KEY = "android.next_words"
+        const val STORAGE = "android.next_words"
+        const val DEFAULT = true
+    }
+
     object AndroidNineKeyEnglish : BooleanSetting("opt_nine_key_english", true) {
         const val KEY = "android.nine_key_english"
         const val STORAGE = "opt_nine_key_english"

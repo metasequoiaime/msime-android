@@ -54,6 +54,7 @@ class Dictionary {
     virtual uint64_t contents() const { return contents_; }
     void use_language_model(std::shared_ptr<const LanguageModel> model) { language_model_ = std::move(model); }
     const LanguageModel *language_model() const { return language_model_.get(); }
+    std::shared_ptr<const LanguageModel> shared_language_model() const { return language_model_; }
     void use_phrases(std::shared_ptr<const EnglishPhrases> phrases) { phrases_ = std::move(phrases); }
     const EnglishPhrases *phrases() const { return phrases_.get(); }
     void use_pack_commands(std::shared_ptr<const PackCommands> commands) { pack_commands_ = std::move(commands); }

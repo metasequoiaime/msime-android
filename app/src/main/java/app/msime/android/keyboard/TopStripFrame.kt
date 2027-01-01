@@ -23,6 +23,20 @@ class TopStripFrame @JvmOverloads constructor(context: Context, attrs: Attribute
     private var touchedDown: Contact? = null
     private var swallowing = false
 
+    private val toolbar: View? get() = findViewById(R.id.toolbar)
+    private val covers: List<View> get() = listOfNotNull(findViewById(R.id.clip_offer), findViewById(R.id.next_words))
+
+    val composing: Boolean get() = toolbar?.visibility == GONE
+
+    fun coveredByAnother(row: View): Boolean = covers.any { it !== row && it.visibility == VISIBLE }
+
+    fun cover(row: View, shown: Boolean) {
+        if (shown) covers.forEach { it.visibility = GONE }
+        row.visibility = if (shown) VISIBLE else GONE
+        val toolbar = toolbar?.takeUnless { it.visibility == GONE } ?: return
+        toolbar.visibility = if (covers.any { it.visibility == VISIBLE }) INVISIBLE else VISIBLE
+    }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val target = below ?: return super.dispatchTouchEvent(event)
         val starting = event.actionMasked == MotionEvent.ACTION_DOWN

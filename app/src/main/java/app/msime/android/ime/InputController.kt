@@ -70,6 +70,8 @@ class InputController(
         fun turnCandidatePage(right: Boolean)
 
         fun committed(text: String)
+
+        fun chosen(text: String)
     }
 
     private val shift = ShiftState(settings::keepUppercase, ::wantsCapital)
@@ -250,7 +252,7 @@ class InputController(
     }
 
     fun chooseReading(index: Int) {
-        commitFromEngine(engine().chooseGridReading(index))
+        choose(engine().chooseGridReading(index))
         host.refresh()
     }
 
@@ -465,20 +467,23 @@ class InputController(
 
     private fun keepPicked(picked: String) {
         if (editor.takenAway(picked)) return
-        if (!editor.holds(picked)) return commitFromEngine(picked)
+        if (!editor.holds(picked)) {
+            commitFromEngine(picked)
+            return
+        }
         editor.kept(picked)
         host.committed(picked)
     }
 
     fun selectHan(index: Int, last: Boolean) {
         disarm()
-        commitFromEngine(engine().selectHan(index, last))
+        choose(engine().selectHan(index, last))
         recordCommittedSelection(index)
         host.refresh()
     }
 
     fun select(index: Int) {
-        commitFromEngine(engine().select(index))
+        choose(engine().select(index))
         recordCommittedSelection(index)
         host.refresh()
     }
@@ -516,7 +521,7 @@ class InputController(
 
     private fun typeSpace() {
         if (engine().composing()) {
-            commitFromEngine(engine().spaceChoosing { recordSelection(0) })
+            choose(engine().spaceChoosing { recordSelection(0) })
             host.refresh()
             return
         }
@@ -847,7 +852,7 @@ class InputController(
         engine().interruptPunctuation()
     }
 
-    override fun composed(text: String) = commitFromEngine(text)
+    override fun composed(text: String) = choose(text)
 
     override fun keyed() = records.letterKey()
 
@@ -876,14 +881,19 @@ class InputController(
     }
 
     private fun take(result: MsimeEngine.KeyResult) {
-        commitFromEngine(result.commit)
+        choose(result.commit)
         host.refresh()
     }
 
-    private fun commitFromEngine(text: String) {
-        if (text.isEmpty() || !editor.commit(spaced(text))) return
+    private fun choose(text: String) {
+        if (commitFromEngine(text)) host.chosen(text)
+    }
+
+    private fun commitFromEngine(text: String): Boolean {
+        if (text.isEmpty() || !editor.commit(spaced(text))) return false
         written()
         host.committed(text)
+        return true
     }
 
     private fun refreshAfterDrain(composing: Boolean, prefix: String) {

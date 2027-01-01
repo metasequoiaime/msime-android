@@ -243,7 +243,8 @@ object DesignPages {
                         R.string.design_section_sentence,
                         listOf(
                             SettingKeys.AssociationSentenceWordlattice.KEY,
-                            SettingKeys.AssociationSentenceNeuralKeyboard.KEY
+                            SettingKeys.AssociationSentenceNeuralKeyboard.KEY,
+                            SettingKeys.AndroidNextWords.KEY
                         ),
                         listOf(OPTIONAL_RESOURCES)
                     ),

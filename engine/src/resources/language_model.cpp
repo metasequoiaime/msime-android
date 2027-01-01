@@ -93,6 +93,21 @@ bool LanguageModel::knows(const std::string &word) const {
     return vocabulary.Index(word) != vocabulary.NotFound();
 }
 
+std::optional<LanguageModel::WordId> LanguageModel::id_of(const std::string &word) const {
+    if (!impl_->model) return std::nullopt;
+    const auto &vocabulary = impl_->model->BaseVocabulary();
+    const lm::WordIndex index = vocabulary.Index(word);
+    if (index == vocabulary.NotFound()) return std::nullopt;
+    return index;
+}
+
+LanguageStep LanguageModel::follow(const LanguageState &state, WordId word) const {
+    if (!impl_->model) return {};
+    LanguageState next;
+    const auto step = impl_->model->BaseFullScore(state.bytes.data(), word, next.bytes.data());
+    return {step.prob, step.ngram_length > 1};
+}
+
 double LanguageModel::continuation(const std::vector<std::string> &context_words, const std::string &next_word) const {
     LanguageState state = sentence_start();
     LanguageState next;
@@ -165,6 +180,14 @@ double LanguageModel::advance(const LanguageState &, const std::string &, Langua
 
 bool LanguageModel::knows(const std::string &) const {
     return false;
+}
+
+std::optional<LanguageModel::WordId> LanguageModel::id_of(const std::string &) const {
+    return std::nullopt;
+}
+
+LanguageStep LanguageModel::follow(const LanguageState &, WordId) const {
+    return {};
 }
 
 double LanguageModel::continuation(const std::vector<std::string> &, const std::string &) const {
