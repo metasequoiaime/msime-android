@@ -44,14 +44,15 @@ class ConsentPrompts(
     fun addRows(
         parent: ViewGroup,
         features: List<OnlineFeature> = OnlineFeature.values().toList(),
-        granted: () -> Unit = {}
+        granted: () -> Unit = {},
+        gapBelow: Int = 0
     ) {
         val holder = LinearLayout(context)
         holder.orientation = LinearLayout.VERTICAL
         parent.addView(holder)
         redraw = {
             holder.removeAllViews()
-            fill(holder, features.filter(notices::pending), granted)
+            fill(holder, features.filter(notices::pending), gapBelow, granted)
             decorate(holder)
         }
         redraw()
@@ -59,7 +60,7 @@ class ConsentPrompts(
 
     fun refresh() = redraw()
 
-    private fun fill(holder: LinearLayout, waiting: List<OnlineFeature>, granted: () -> Unit) {
+    private fun fill(holder: LinearLayout, waiting: List<OnlineFeature>, gapBelow: Int, granted: () -> Unit) {
         if (waiting.isEmpty()) return
         val card = Ui.card(context)
         val rows = card.getChildAt(0) as LinearLayout
@@ -74,7 +75,12 @@ class ConsentPrompts(
             row.tag = feature
             rows.addView(row)
         }
-        holder.addView(card)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.bottomMargin = gapBelow
+        holder.addView(card, params)
     }
 
     fun ask(

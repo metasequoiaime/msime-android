@@ -3,8 +3,12 @@ package app.msime.android.home
 import android.app.Activity
 import android.content.Context
 import android.provider.Settings
+import android.view.View
 import android.view.inputmethod.InputMethodManager
+import app.msime.android.R
+import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsActivity
+import app.msime.android.settings.SettingsStore
 import com.google.common.collect.ImmutableList
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -66,6 +70,32 @@ class SetupStatusTest {
         }
 
         assertEquals(pages.size, PickerRecorder.shown)
+    }
+
+    private fun Activity.search() = findViewById<View>(R.id.settings_search).parent as View
+
+    @Test
+    fun theStatusStandsApartFromTheSearchBelowIt() {
+        for (words in listOf(OFF, ELSEWHERE)) {
+            each { page ->
+                assertEquals(page.groupGap(), page.search().topOnPage - page.cardAround(words).bottomOnPage)
+            }
+            enableThisKeyboard()
+        }
+    }
+
+    @Test
+    fun aQuestionAboutTheNetworkStandsApartFromTheSearchToo() {
+        val settings = SettingsStore(application)
+        settings.setBool(SettingKeys.GeneralCandidateTranslations.STORAGE, true)
+        settings.setString(SettingKeys.TranslationProvider.STORAGE, "custom")
+        settings.setString(SettingKeys.CustomTranslationEndpoint.STORAGE, "https://translate.invalid/")
+
+        each { page ->
+            val question = page.cardAround(page.getString(R.string.consent_needed))
+            assertEquals(page.groupGap(), page.search().topOnPage - question.bottomOnPage)
+            assertEquals(page.groupGap(), question.topOnPage - page.cardAround(OFF).bottomOnPage)
+        }
     }
 
     @Test

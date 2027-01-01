@@ -265,11 +265,16 @@ class SettingsActivity : RestylingActivity() {
         val slot = LinearLayout(this)
         slot.orientation = LinearLayout.VERTICAL
         content.addView(slot)
-        status = SetupStatus(this, slot, display::apply).also { it.refresh() }
-        val notices = UpgradeNotices(this, display::apply)
+        val setup = SetupStatus(this, slot) {
+            display.apply(it)
+            upgrade?.spaceFromGroups()
+        }
+        status = setup
+        setup.refresh()
+        val notices = UpgradeNotices(this, setup, display::apply)
         upgrade = notices
         content.addView(notices.top)
-        prompts.addRows(content)
+        prompts.addRows(content, gapBelow = Ui.dp(this, Design.SECTION_TOP_DP))
         val field = EditText(this)
         field.id = R.id.settings_search
         field.hint = display.text(getString(R.string.search_settings))

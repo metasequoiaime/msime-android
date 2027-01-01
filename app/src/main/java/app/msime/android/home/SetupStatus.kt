@@ -38,6 +38,8 @@ internal class SetupStatus(
     private val slot: LinearLayout,
     private val decorate: (View) -> Unit
 ) {
+    val takesRoom: Boolean get() = slot.visibility == View.VISIBLE
+
     var shown: SetupState? = null
         private set
 
@@ -64,6 +66,7 @@ internal class SetupStatus(
     private fun show(message: Int, label: Int, action: () -> Unit) {
         val card = Ui.card(activity)
         val column = card.getChildAt(0) as LinearLayout
+        column.showDividers = LinearLayout.SHOW_DIVIDER_NONE
         column.setPadding(
             Ui.dp(activity, Design.ROW_INSET_DP),
             Ui.dp(activity, 14f),
@@ -79,6 +82,11 @@ internal class SetupStatus(
         val button = Ui.button(activity, activity.getString(label), false)
         button.setOnClickListener { action() }
         column.addView(button)
-        slot.addView(card)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        params.bottomMargin = Ui.dp(activity, Design.SECTION_TOP_DP)
+        slot.addView(card, params)
     }
 }
