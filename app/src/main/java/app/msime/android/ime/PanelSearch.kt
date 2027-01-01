@@ -55,6 +55,8 @@ class PanelSearch(
     private var keys: KeyboardView? = null
     private var capitals = false
     private var locked = false
+    private var cursor = 0
+    private var focusedBefore: View? = null
 
     var tab = PanelTab.EMOJI
         private set
@@ -86,16 +88,21 @@ class PanelSearch(
         holder.removeAllViews()
         holder.addView(view, FrameLayout.LayoutParams(MATCH, MATCH))
         show("")
+        focusedBefore = environment.keys?.rootView?.findFocus()
+        view.takeCursor()
     }
 
     override fun closed() {
         actions = null
         typed = ""
+        cursor = 0
         page = PanelSearchPage("", "", "")
         shown = null
         keys = null
         capitals = false
         holder.removeAllViews()
+        focusedBefore?.requestFocus()
+        focusedBefore = null
     }
 
     private fun createKeys() = KeyboardView(environment.context).apply {
@@ -106,10 +113,11 @@ class PanelSearch(
         setListener(this@PanelSearch)
     }
 
-    private fun show(text: String) {
+    private fun show(text: String, at: Int = text.length) {
         typed = text
+        cursor = at
         page = if (text.isEmpty()) beginning() else found(text)
-        shown?.show(page)
+        shown?.show(page, cursor)
     }
 
     private fun beginning(): PanelSearchPage {
@@ -170,12 +178,26 @@ class PanelSearch(
 
     private fun search(next: PanelTab) {
         tab = next
-        show(typed)
+        show(typed, cursor)
     }
 
     override fun onBack() = environment.back(tab, locked)
 
     override fun onClear() = show("")
+
+    override fun onEdited(text: String, at: Int) {
+        if (shown == null || at < 0) return
+        if (text == typed) {
+            cursor = at
+            return
+        }
+        val kept = text.take(LONGEST).lowercase()
+        show(kept, at.coerceAtMost(kept.length))
+    }
+
+    private fun moveCursor(at: Int) {
+        shown?.moveCursor(at.coerceIn(0, typed.length))
+    }
 
     override fun onNextScope() = search(SEARCHED[(SEARCHED.indexOf(tab) + 1) % SEARCHED.size])
 
@@ -189,12 +211,16 @@ class PanelSearch(
     }
 
     override fun backspace(): Boolean {
-        if (typed.isEmpty()) onBack() else show(typed.dropLast(1))
+        when {
+            typed.isEmpty() -> onBack()
+            cursor > 0 -> show(typed.removeRange(cursor - 1, cursor), cursor - 1)
+        }
         return true
     }
 
     private fun type(text: String) {
-        if (typed.length + text.length <= LONGEST) show(typed + text.lowercase())
+        if (typed.length + text.length > LONGEST) return
+        show(typed.replaceRange(cursor, cursor, text.lowercase()), cursor + text.length)
     }
 
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
@@ -225,9 +251,9 @@ class PanelSearch(
     }
 
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
-        if (typed.isEmpty()) return false
+        if (cursor == 0) return false
         backspace()
-        return typed.isNotEmpty()
+        return cursor > 0
     }
 
     override fun onHeightChanged() = Unit
@@ -238,6 +264,14 @@ class PanelSearch(
             KeyEvent.KEYCODE_ESCAPE -> onBack()
 
             KeyEvent.KEYCODE_DEL -> if (typed.isNotEmpty() || event.repeatCount == 0) backspace()
+
+            KeyEvent.KEYCODE_DPAD_LEFT -> moveCursor(cursor - 1)
+
+            KeyEvent.KEYCODE_DPAD_RIGHT -> moveCursor(cursor + 1)
+
+            KeyEvent.KEYCODE_MOVE_HOME -> moveCursor(0)
+
+            KeyEvent.KEYCODE_MOVE_END -> moveCursor(typed.length)
 
             KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER -> pickFirst()
 

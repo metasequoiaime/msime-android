@@ -235,7 +235,7 @@ class TranslateBoxView(context: Context, private val listener: Listener) : Linea
 
         init {
             filters = arrayOf(InputFilter.LengthFilter(LONGEST))
-            hint = context.getString(R.string.translate_hint)
+            hintBesideCursor(context.getString(R.string.translate_hint))
             setPadding(dp(BOX_INSET), 0, dp(GAP), 0)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) = Unit
