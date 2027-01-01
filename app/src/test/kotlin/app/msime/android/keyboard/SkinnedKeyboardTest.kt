@@ -7,12 +7,16 @@ package app.msime.android.keyboard
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.os.SystemClock
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -125,6 +129,63 @@ class SkinnedKeyboardTest {
         val rows = (field("rows") as List<*>).flatMap { it as List<*> }
         val rects = (field("keyRects") as List<*>).flatMap { it as List<*> }
         return rows.zip(rects) { key, rect -> key as KeyboardLayouts.Key to rect as RectF }
+    }
+
+    private fun KeyboardView.cornerMark(symbol: String): PointF {
+        var found = PointF()
+        draw(object : Canvas(Bitmap.createBitmap(411, height, Bitmap.Config.ARGB_8888)) {
+            private val kept = ArrayDeque(listOf(Matrix()))
+
+            override fun save(): Int = super.save().also { kept.addLast(Matrix(kept.last())) }
+
+            override fun restoreToCount(count: Int) {
+                while (kept.size > count) kept.removeLast()
+                super.restoreToCount(count)
+            }
+
+            override fun translate(dx: Float, dy: Float) {
+                kept.last().preTranslate(dx, dy)
+            }
+
+            override fun scale(sx: Float, sy: Float) {
+                kept.last().preScale(sx, sy)
+            }
+
+            override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+                if (text != symbol) return
+                val ink = Rect().also { paint.getTextBounds(text, 0, text.length, it) }
+                val centre = floatArrayOf(x - paint.measureText(text) / 2f + ink.exactCenterX(), y + ink.exactCenterY())
+                kept.last().mapPoints(centre)
+                found = PointF(centre[0], centre[1])
+            }
+        })
+        return found
+    }
+
+    @Test
+    @Config(shadows = [InkOfItsOwnWidth::class])
+    fun aSlideStartsFromWhereAThickBorderMovesTheCorner() {
+        choose(design)
+        val unmoved = keyboard().cornerMark("2")
+        choose(design.copy(borderWidth = 4.0))
+        val keys = keyboard()
+        val printed = keys.cornerMark("2")
+        assertTrue("$unmoved $printed", printed.x <= unmoved.x - 1f)
+        val cell = keys.cell("w")
+        fun touch(action: Int, down: Float) {
+            val now = SystemClock.uptimeMillis()
+            keys.onTouchEvent(MotionEvent.obtain(0, now, action, cell.centerX(), cell.top + 10f + down, 0))
+        }
+        touch(MotionEvent.ACTION_DOWN, 0f)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(500))
+        val pressed = keys.cornerMark("2")
+        touch(MotionEvent.ACTION_MOVE, 10.2f)
+        repeat(20) {
+            ShadowSystemClock.advanceBy(Duration.ofMillis(8))
+            keys.drawn()
+        }
+        val started = keys.cornerMark("2")
+        assertTrue("$printed $pressed $started", abs(started.x - pressed.x) < 0.5f && abs(started.y - pressed.y) < 0.5f)
     }
 
     private fun KeyboardView.cell(label: String) = cells().first { it.first.label == label }.second

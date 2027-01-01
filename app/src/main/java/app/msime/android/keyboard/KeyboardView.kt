@@ -29,6 +29,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeProvider
+import android.view.animation.AnimationUtils
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import app.msime.android.R
@@ -194,6 +195,8 @@ class KeyboardView : View {
         private set
     private var otherLanguageBadge: String? = null
     private var spelling = KeySpelling()
+    private val symbolSlide = SymbolSlide()
+    private val slideFace = SlideFace()
     private val languagePair = LanguagePair { invalidate() }
     private val composingChinese get() = spelling.chinese
     private val shiftSeparates get() = spelling.separates && !shiftActive
@@ -250,6 +253,9 @@ class KeyboardView : View {
     private var microphoneOnSpace = true
     private var nineLettersUpper = true
     private var swipeSymbolDirection = SettingsStore.SWIPE_SYMBOL_DOWN
+    private var swipeTurnsKey = true
+    private var swipeShowsBubble = false
+    private var bubbled: KeyboardLayouts.Key? = null
     private var spaceSwipeCursor = true
     private var longPressDelay = 300
     private var cursorQuietUntil = 0L
@@ -270,6 +276,7 @@ class KeyboardView : View {
     private val longPressRunnable = Runnable {
         val key = pressedKey ?: return@Runnable
         longPressFired = true
+        letSlideGo(key, typed = false)
         val answersLater = key.action == KeyAction.Space
         if (!answersLater) InputFeedbacks.haptic(this@KeyboardView, true)
         val offered = offeredBy(key)
@@ -369,6 +376,8 @@ class KeyboardView : View {
         microphoneOnSpace = !settings.voiceKeyOnToolbar()
         nineLettersUpper = settings.nineKeyLettersUpper()
         swipeSymbolDirection = settings.swipeSymbolDirection()
+        swipeTurnsKey = settings.swipeTurnsKey()
+        swipeShowsBubble = settings.swipeShowsBubble()
         spaceSwipeCursor = settings.spaceSwipeCursor()
         longPressDelay = settings.longPressDelay()
         keyboardHeightPercent = ThemeManager.keyboardHeightPercent(context)
@@ -568,6 +577,7 @@ class KeyboardView : View {
         abandonClear()
         this.layout = layout
         skin?.forgetMotions()
+        symbolSlide.clear()
         val given = layout.rows()
         val joins = !standsIn && layout != KeyboardLayout.NINE_KEY
         rows = if (joins && settings.choose(SettingKeys.AndroidSymbolNumberKeys) == "combined") {
@@ -723,6 +733,10 @@ class KeyboardView : View {
         letterFit = lettersFit()
         val drawRect = RectF()
         val now = SystemClock.uptimeMillis()
+        val sliding = symbolSlide.advance(
+            AnimationUtils.currentAnimationTimeMillis(),
+            ValueAnimator.areAnimatorsEnabled()
+        )
         for (r in rows.indices) {
             for (c in rows[r].indices) {
                 val key = rows[r][c]
@@ -734,6 +748,8 @@ class KeyboardView : View {
             }
         }
         drawRuler(canvas, now)
+        slideBubble()
+        if (sliding) postInvalidateOnAnimation()
         val skin = skin ?: return
         skin.halos(canvas, now, strokePaint, colorAccent, ::findRect)
         if (skin.moving(now)) postInvalidateOnAnimation()
@@ -877,8 +893,10 @@ class KeyboardView : View {
             subPaint.color = colorSub
             subPaint.typeface = regularTypeface
             subPaint.textSize = labelSp(11f)
-            if (keyCornerHints) drawCorner(canvas, cornerSymbol(key), drawRect)
             textPaint.textSize = letterSp(LETTER_SP) * letterFit
+            val progress = if (swipeTurnsKey) symbolSlide.progress(key) else 0f
+            if (progress > 0f) return drawSlide(canvas, label, cornerSymbol(key), drawRect, progress)
+            if (keyCornerHints) drawCorner(canvas, cornerSymbol(key), drawRect)
             val fm = textPaint.fontMetrics
             drawLabel(canvas, label, cx, cy - (fm.ascent + fm.descent) / 2f, textPaint)
         } else if (!cornerHints && key.subLabel.isNotEmpty() && !key.function) {
@@ -1094,10 +1112,33 @@ class KeyboardView : View {
         skin?.label(canvas, label, across, baseline, ink) ?: canvas.drawText(label, across, baseline, ink)
     }
 
-    private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
+    private fun drawSlide(canvas: Canvas, label: String, symbol: String, rect: RectF, progress: Float) {
+        val fm = textPaint.fontMetrics
+        val middle = rect.centerY() - (fm.ascent + fm.descent) / 2f
+        val letter = SlideGlyph(label, textPaint, slideFace.centreOf(label, rect.centerX(), middle, textPaint))
+        val across = cornerMiddle(symbol, rect)
+        val baseline = cornerBaseline(rect)
+        val inward = skin?.let { it.cornerInset(symbol, across, baseline, subPaint) }
+        val printed = keyCornerHints && (skin == null || inward != null)
+        val corner = slideFace.centreOf(symbol, across - (inward ?: 0f), baseline + (inward ?: 0f), subPaint)
+        val saved = canvas.save()
+        skin?.clip(canvas) ?: canvas.clipRect(rect)
+        slideFace.drawLetter(canvas, letter, rect, progress, slideDirection)
+        slideFace.drawSymbol(canvas, SlideGlyph(symbol, subPaint, corner), rect, progress, textPaint, printed)
+        canvas.restoreToCount(saved)
+    }
+
+    private fun cornerMiddle(symbol: String, rect: RectF): Float {
         subPaint.getTextBounds(symbol, 0, symbol.length, ink)
-        val x = rect.right - dp(CORNER_INSET_DP) - ink.right + subPaint.measureText(symbol) / 2f
-        val baseline = rect.top + dp(CORNER_TOP_DP + (CORNER_BASELINE_DP - CORNER_TOP_DP) * labelScale)
+        return rect.right - dp(CORNER_INSET_DP) - ink.right + subPaint.measureText(symbol) / 2f
+    }
+
+    private fun cornerBaseline(rect: RectF): Float =
+        rect.top + dp(CORNER_TOP_DP + (CORNER_BASELINE_DP - CORNER_TOP_DP) * labelScale)
+
+    private fun drawCorner(canvas: Canvas, symbol: String, rect: RectF) {
+        val x = cornerMiddle(symbol, rect)
+        val baseline = cornerBaseline(rect)
         skin?.corner(canvas, symbol, x, baseline, subPaint) ?: canvas.drawText(symbol, x, baseline, subPaint)
     }
 
@@ -1398,6 +1439,7 @@ class KeyboardView : View {
         repeating = false
         swiped = false
         slidOnPopup = false
+        bubbled = null
         swipeAction = -1
         slidUp = false
         slideReach = SlideReach.HELD
@@ -1479,14 +1521,62 @@ class KeyboardView : View {
             }
             return
         }
+        val sliding = slideSymbol(key, dx / dp(1f), dy / dp(1f))
         if (!swiped) {
             if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
                 mainHandler.removeCallbacks(longPressRunnable)
-                popup?.dismissPreview()
+                if (!sliding || !swipeShowsBubble) popup?.dismissPreview()
             }
             swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
         }
         if (clearShowing) aimSlide()
+    }
+
+    private val slideDirection: Int get() = if (symbolSwipe() == KeyboardLayouts.ACTION_SWIPE_UP) -1 else 1
+
+    private fun slideSymbol(key: KeyboardLayouts.Key, across: Float, down: Float): Boolean {
+        if (longPressFired || !turnsIntoSymbol(key)) return false
+        val along = down * slideDirection
+        if (swiped) {
+            if (along >= SLIDE_BACK_DP) return true
+            swiped = false
+            swipeAction = -1
+        }
+        val progress = slideProgress(across, along)
+        showSlideBubble(key, progress)
+        symbolSlide.follow(key, progress, AnimationUtils.currentAnimationTimeMillis())
+        invalidate()
+        return progress > 0f
+    }
+
+    private fun showSlideBubble(key: KeyboardLayouts.Key, progress: Float) {
+        val popup = keyPopup ?: return
+        if (progress == 0f) {
+            if (!popupOnKeyPress) popup.dismissPreview()
+        } else if (!swipeShowsBubble) {
+            popup.dismissPreview()
+        } else {
+            val rect = pressedRect
+            val stands = popup.isPreviewShowing && bubbled === key
+            if (!stands && rect != null) popup.showPreview(overlayRect(popup, rect), previewLabel(key))
+            bubbled = key
+        }
+    }
+
+    private fun slideBubble() {
+        val key = bubbled ?: return
+        keyPopup?.slidePreview(cornerSymbol(key), symbolSlide.progress(key), slideDirection)
+    }
+
+    private fun turnsIntoSymbol(key: KeyboardLayouts.Key): Boolean {
+        val swipe = symbolSwipe() ?: return false
+        if (composingChinese || !layout.cornerHints) return false
+        return SwipeSymbols.symbolFor(key, swipe, swipe) != null && cornerSymbol(key).isNotEmpty()
+    }
+
+    private fun letSlideGo(key: KeyboardLayouts.Key, typed: Boolean) {
+        symbolSlide.letGo(key, typed, AnimationUtils.currentAnimationTimeMillis())
+        invalidate()
     }
 
     private fun aimCancel(across: Float) {
@@ -1672,7 +1762,10 @@ class KeyboardView : View {
         if (!clears) listener?.onClearArmed(false)
         val brushed = brushed
         val erased = closeRuler(cancelled = brushed) && !brushed
-        key?.let { skin?.release(it, SystemClock.uptimeMillis()) }
+        key?.let {
+            skin?.release(it, SystemClock.uptimeMillis())
+            letSlideGo(it, typed = false)
+        }
         pressedKey = null
         pressedRect = null
         repeating = false
@@ -1705,6 +1798,7 @@ class KeyboardView : View {
         val tapsWhenInterrupted = key.action is KeyAction.Letter || acting(key).action == KeyAction.Separator
         if (!brushed && swiped && swipe != -1 && !(interrupted && tapsWhenInterrupted)) {
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
+            if (factory != null) letSlideGo(key, typed = true)
             if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) {
                 listener.onKey(acting(key, swipe), swipe)
             }
@@ -1723,7 +1817,10 @@ class KeyboardView : View {
         mainHandler.removeCallbacks(repeatRunnable)
         if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }
         longPressFired = false
-        pressedKey?.let { skin?.release(it, SystemClock.uptimeMillis()) }
+        pressedKey?.let {
+            skin?.release(it, SystemClock.uptimeMillis())
+            letSlideGo(it, typed = false)
+        }
         pressedKey = null
         pressedRect = null
         repeating = false
