@@ -305,6 +305,7 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     local.helpcode = split_helpcode(query, scheme);
     local.syllable_table = query.resources.helpcode.shuangpin;
     const bool coded = local.helpcode.active();
+    const bool mixes = query.traits.mixes_local && query.options.mode == InputMode::Chinese;
     local.pinyin = coded ? local.helpcode.readings.front().pinyin : query.composition.keys;
     const std::string &pinyin = local.pinyin;
     HelpcodeCandidates helpcoded;
@@ -337,6 +338,11 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
         arrangement::apply_learned(helpcoded.literal, query.resources.user);
         arrangement::order_by_helpcode(found, local.helpcode, *helpcode_table(query), std::move(helpcoded.literal));
         if (found.size() > arrangement::kListLimit) found.resize(arrangement::kListLimit);
+        if (mixes) {
+            arrangement::mark_fixed(found, query.resources.user, query.composition.keys, DictionaryKind::Pinyin);
+        }
+        lead_with_reading_of(found, local.helpcode);
+        local.pinyin = local.helpcode.readings.front().pinyin;
     }
     if (!coded) {
         if (auto mended = lookup.mended_pairs(query, scheme.slip_codes(query.options), found, reading.spelled)) {
@@ -348,7 +354,7 @@ LocalCandidates find_local(const Query &query, const ModeSet &modes, const Schem
     }
     show_helpcodes(query, found);
 
-    if (query.traits.mixes_local && query.options.mode == InputMode::Chinese) {
+    if (mixes) {
         local.mixed =
             gather_mixed(query, scheme, lookup, pinyin, local.helpcode, !reading.spelled.empty(), std::move(found));
         return local;

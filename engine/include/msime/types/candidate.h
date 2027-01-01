@@ -3,6 +3,7 @@
 #include "msime/types/candidate_source.h"
 #include "msime/types/dictionary_kind.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 #include <type_traits>
@@ -30,6 +31,7 @@ struct Candidate {
     std::string spelling{};
     int fixed_position = 0;
     int dropped_tail = 0;
+    size_t helpcode_reading = 0;
     bool added = false;
     bool beyond_typed = false;
     bool spelled_out = false;

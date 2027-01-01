@@ -3,6 +3,9 @@
 #include "arrangement/arrangement.h"
 #include "arrangement/helpcode.h"
 
+#include <algorithm>
+#include <cstddef>
+
 namespace msime {
 namespace pipeline {
 
@@ -98,10 +101,13 @@ HelpcodeCandidates find_with_helpcode(const Query &query, const Scheme &scheme, 
     HelpcodeCandidates out;
     const HelpcodeTable *table = helpcode_table(query);
     const int raw_length = static_cast<int>(query.composition.keys.size());
-    for (const auto &reading : split.readings) {
+    for (size_t i = 0; i < split.readings.size(); ++i) {
+        const HelpcodeReading &reading = split.readings[i];
         const LookupFilter filter = filter_for(*table, reading, split.code);
+        const size_t before = out.matched.size();
         append(out.matched, lookup.find(query, scheme.read(query, reading.pinyin), &filter), reading, raw_length,
                !split.code.empty());
+        for (size_t k = before; k < out.matched.size(); ++k) out.matched[k].helpcode_reading = i;
     }
     const std::string unfiltered;
     for (const auto &reading : split.literal) {
@@ -110,6 +116,16 @@ HelpcodeCandidates find_with_helpcode(const Query &query, const Scheme &scheme, 
                raw_length, true);
     }
     return out;
+}
+
+void lead_with_reading_of(const std::vector<Candidate> &ranked, HelpcodeSplit &split) {
+    if (ranked.empty()) return;
+    const auto fixed =
+        std::find_if(ranked.begin(), ranked.end(), [](const Candidate &c) { return c.fixed_position == 1; });
+    const Candidate &leader = fixed == ranked.end() ? ranked.front() : *fixed;
+    if (leader.helpcode_reading >= split.readings.size()) return;
+    const auto chosen = split.readings.begin() + static_cast<std::ptrdiff_t>(leader.helpcode_reading);
+    std::rotate(split.readings.begin(), chosen, chosen + 1);
 }
 
 void show_helpcodes(const Query &query, std::vector<Candidate> &candidates) {
