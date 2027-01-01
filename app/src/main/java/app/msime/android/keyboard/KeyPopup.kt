@@ -125,13 +125,12 @@ class KeyPopup(private val overlay: PopupLayer) {
         hidePreview.run()
     }
 
-    private var clearView: TextView? = null
-    private var clearLine: String? = null
-    private var undoLine: String? = null
+    private val clearHint = SlideHint()
+    private val undoHint = SlideHint()
 
     private var cancelling = false
 
-    private val slideVisible: Boolean get() = clearView?.visibility == View.VISIBLE
+    private val slideVisible: Boolean get() = clearHint.visible || undoHint.visible
 
     val isClearShowing: Boolean
         get() = slideVisible && !cancelling
@@ -142,83 +141,89 @@ class KeyPopup(private val overlay: PopupLayer) {
     fun showSlide(keyRectInOverlay: RectF, clear: Boolean, undo: Boolean) {
         val ctx = overlay.context
         cancelling = false
-        present(
-            keyRectInOverlay,
-            up = if (clear) ctx.getString(R.string.clear_by_sliding) else null,
-            down = if (undo) ctx.getString(R.string.undo_by_sliding) else null,
-            widthOfKeys = 2
-        )
+        clearHint.line = if (clear) ctx.getString(R.string.clear_by_sliding) else null
+        undoHint.line = if (undo) ctx.getString(R.string.undo_by_sliding) else null
+        clearHint.place(keyRectInOverlay, widthOfKeys = 2)
+        undoHint.place(keyRectInOverlay, widthOfKeys = 2, below = true)
+        armSlide(clear = false, undo = false)
     }
 
     fun showCancel(anchorInOverlay: RectF) {
         cancelling = true
-        val line = "$UP_ARROW ${overlay.context.getString(R.string.voice_cancel)}"
-        present(anchorInOverlay, up = line, down = null, widthOfKeys = 0)
-    }
-
-    private fun present(keyRectInOverlay: RectF, up: String?, down: String?, widthOfKeys: Int) {
-        val ctx = overlay.context
-        val view = clearView ?: TextView(ctx).also {
-            clearView = it
-            it.gravity = Gravity.CENTER
-            it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            it.elevation = dp(ctx, 4f).toFloat()
-            overlay.addView(it)
-        }
-        view.typeface = medium ?: Typeface.DEFAULT_BOLD
-        clearLine = up
-        undoLine = down
+        clearHint.line = "$UP_ARROW ${overlay.context.getString(R.string.voice_cancel)}"
+        undoHint.line = null
+        clearHint.place(anchorInOverlay, widthOfKeys = 0)
         armSlide(clear = false, undo = false)
-        val gap = dp(ctx, 4f)
-        val overlayW = if (overlay.width > 0) overlay.width else ctx.resources.displayMetrics.widthPixels
-        val lines = listOfNotNull(clearLine, undoLine)
-        val widest = Math.round(lines.maxOfOrNull(view.paint::measureText) ?: 0f) + dp(ctx, 24f)
-        val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(keyRectInOverlay.width() * widthOfKeys), widest)
-            .coerceAtMost(overlayW - gap * 2)
-        val height = maxOf(dp(ctx, CLEAR_HEIGHT_DP), view.lineHeight * lines.size + dp(ctx, 12f))
-        val above = Math.round(keyRectInOverlay.top) - height - gap
-        val beside = cancelling && above < 0
-        val wanted = if (beside) {
-            keyRectInOverlay.centerX() - dp(ctx, FINGER_REACH_DP) - width
-        } else {
-            keyRectInOverlay.centerX() - width / 2f
-        }
-        val left = Math.round(wanted).coerceIn(gap, maxOf(gap, overlayW - width - gap))
-        val top = maxOf(0, if (beside) Math.round(keyRectInOverlay.centerY() - height / 2f) else above)
-        view.layoutParams = FrameLayout.LayoutParams(width, height).also {
-            it.leftMargin = left
-            it.topMargin = top
-        }
-        view.visibility = View.VISIBLE
     }
 
     fun armSlide(clear: Boolean, undo: Boolean) {
-        val view = clearView ?: return
-        val fill = when {
-            clear -> CLEAR_ARMED_COLOR
-            undo -> colorActiveBg
-            else -> colorPopupBg
-        }
-        view.text = when {
-            clear -> clearLine
-            undo -> undoLine
-            else -> listOfNotNull(clearLine, undoLine).joinToString("\n")
-        }
-        view.background = GradientDrawable().also {
-            it.setColor(fill)
-            it.cornerRadius = keyCorner(view.context)
-        }
-        view.setTextColor(
-            when {
-                clear -> Color.WHITE
-                undo -> colorActiveFg
-                else -> colorPopupText
-            }
-        )
+        clearHint.paint(armed = clear, hidden = undo, fill = CLEAR_ARMED_COLOR, ink = Color.WHITE)
+        undoHint.paint(armed = undo, hidden = clear, fill = colorActiveBg, ink = colorActiveFg)
     }
 
     fun dismissClear() {
-        clearView?.visibility = View.GONE
+        clearHint.hide()
+        undoHint.hide()
+    }
+
+    private inner class SlideHint {
+        private var box: TextView? = null
+        var line: String? = null
+
+        val visible: Boolean get() = box?.visibility == View.VISIBLE
+
+        fun hide() {
+            box?.visibility = View.GONE
+        }
+
+        fun place(key: RectF, widthOfKeys: Int, below: Boolean = false) {
+            val text = line ?: return
+            val ctx = overlay.context
+            val view = box ?: TextView(ctx).also {
+                box = it
+                it.gravity = Gravity.CENTER
+                it.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                it.elevation = dp(ctx, 4f).toFloat()
+                overlay.addView(it)
+            }
+            view.typeface = medium ?: Typeface.DEFAULT_BOLD
+            view.text = text
+            val gap = dp(ctx, 4f)
+            val screen = ctx.resources.displayMetrics
+            val overlayW = if (overlay.width > 0) overlay.width else screen.widthPixels
+            val overlayH = if (overlay.height > 0) overlay.height else screen.heightPixels
+            val widest = Math.round(view.paint.measureText(text)) + dp(ctx, 24f)
+            val width = maxOf(dp(ctx, CLEAR_WIDTH_DP), Math.round(key.width() * widthOfKeys), widest)
+                .coerceAtMost(overlayW - gap * 2)
+            val height = maxOf(dp(ctx, CLEAR_HEIGHT_DP), view.lineHeight + dp(ctx, 12f))
+            val above = Math.round(key.top) - height - gap
+            val under = Math.round(key.bottom) + gap
+            val beside = if (below) under + height > overlayH else cancelling && above < 0
+            val wanted = when {
+                !beside -> key.centerX() - width / 2f
+                below -> key.left - gap - width
+                else -> key.centerX() - dp(ctx, FINGER_REACH_DP) - width
+            }
+            val top = when {
+                beside -> Math.round(key.centerY() - height / 2f)
+                below -> under
+                else -> above
+            }
+            view.layoutParams = FrameLayout.LayoutParams(width, height).also {
+                it.leftMargin = Math.round(wanted).coerceIn(gap, maxOf(gap, overlayW - width - gap))
+                it.topMargin = maxOf(0, top)
+            }
+        }
+
+        fun paint(armed: Boolean, hidden: Boolean, fill: Int, ink: Int) {
+            val view = box ?: return
+            view.visibility = if (line == null || hidden) View.GONE else View.VISIBLE
+            view.background = GradientDrawable().also {
+                it.setColor(if (armed) fill else colorPopupBg)
+                it.cornerRadius = keyCorner(view.context)
+            }
+            view.setTextColor(if (armed) ink else colorPopupText)
+        }
     }
 
     fun showAltKeyboard(
