@@ -4,9 +4,11 @@
  */
 package app.msime.android.service
 
+import android.text.InputType
 import android.view.KeyEvent
 import app.msime.android.editor.EditorModel
 import app.msime.android.editor.Editors
+import app.msime.android.editor.TerminalModel
 import app.msime.android.editor.TextEditorModel
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
@@ -87,8 +89,23 @@ class SpaceSlideEdgeTest {
     }
 
     @Test
+    fun aPairLeftByASlideIsNoLongerSteppedOver() {
+        val field = Editors.direct()
+        val keyboard = ServiceHarness(editor = field)
+        keyboard.press(KeyAction.Literal("（"))
+        keyboard.reportCursor()
+        keyboard.slide(LEFT, 1)
+        keyboard.reportCursor()
+        keyboard.slide(RIGHT, 1)
+        keyboard.reportCursor()
+        keyboard.press(KeyAction.Literal("）"))
+        assertEquals("（）|）", field.marked)
+    }
+
+    @Test
     fun aTerminalAndAnUnreadableFieldStillGetArrows() {
-        for (editor in listOf<EditorModel>(Editors.terminal(), Editors.unreadable())) {
+        val byCharacter = TerminalModel(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+        for (editor in listOf<EditorModel>(Editors.terminal(), byCharacter, Editors.unreadable())) {
             ServiceHarness(editor).slide(LEFT, 2)
             editor.settle()
             assertEquals(4, editor.arrows())

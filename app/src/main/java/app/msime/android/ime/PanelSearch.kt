@@ -251,6 +251,8 @@ class PanelSearch(
         keys?.setLayout(searchLayout(rows))
     }
 
+    override fun cursorMoved(): Boolean = false
+
     override fun onRepeat(key: KeyboardLayouts.Key): Boolean {
         if (cursor == 0) return false
         backspace()
