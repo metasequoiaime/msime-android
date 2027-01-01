@@ -1837,6 +1837,12 @@ class KeyboardView : View {
         else -> true
     }
 
+    fun faceOnScreen(action: KeyAction): RectF? {
+        val face = rows.flatten().firstOrNull { it.action == action }?.let(::findRect) ?: return null
+        val at = IntArray(2).also(::getLocationOnScreen)
+        return face.apply { offset(at[0].toFloat(), at[1].toFloat()) }
+    }
+
     private fun findRect(key: KeyboardLayouts.Key): RectF? {
         for (r in rows.indices) {
             for (c in rows[r].indices) {

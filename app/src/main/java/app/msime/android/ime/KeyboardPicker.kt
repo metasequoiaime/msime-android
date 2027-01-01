@@ -4,6 +4,7 @@
  */
 package app.msime.android.ime
 
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -13,6 +14,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
 import android.text.TextUtils
@@ -31,6 +33,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.WindowCompat
 import app.msime.android.R
 import app.msime.android.theme.ThemeManager
 import kotlin.math.roundToInt
@@ -39,6 +42,7 @@ private const val WIDTH_DP = 300f
 private const val EDGE_DP = 24f
 private const val RADIUS_DP = 28f
 private const val ROW_DP = 64f
+private const val MOST_ROWS = 4
 private const val ROUND_DP = 20f
 private const val ICON_DP = 32f
 private const val HEADROOM_DP = 48f
@@ -73,14 +77,24 @@ class KeyboardPicker(
     }
 
     private fun place(window: Window, owner: IBinder) {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_DIM_BEHIND or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+        )
         window.attributes = window.attributes.also {
             it.token = owner
             it.type = WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG
             it.width = MATCH_PARENT
             it.height = MATCH_PARENT
             it.dimAmount = DIM
+            it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                it.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                it.fitInsetsTypes = 0
+            }
         }
     }
 
@@ -93,16 +107,20 @@ class KeyboardPicker(
 
     private fun card(): View {
         val palette = ThemeManager.keyboardPalette(context)
-        val list = LinearLayout(context).apply {
+        val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12f), dp(24f), dp(12f), dp(12f))
+            background = round(palette.popupBackground, RADIUS_DP)
+            clipToOutline = true
+            isClickable = true
         }
+        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val title = text(R.string.keyboard_picker_title, 16f, palette.popupText, bold = true).apply {
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dp(18f))
             isAccessibilityHeading = true
         }
-        list.addView(title, MATCH_PARENT, WRAP_CONTENT)
+        card.addView(title, MATCH_PARENT, WRAP_CONTENT)
         val manager = context.getSystemService(InputMethodManager::class.java)
         for (method in manager?.enabledInputMethodList.orEmpty()) {
             val own = method.packageName == context.packageName
@@ -113,6 +131,7 @@ class KeyboardPicker(
             }
             list.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).also { it.bottomMargin = dp(4f) })
         }
+        card.addView(FewRows(context, list), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f))
         val manage = text(R.string.keyboard_picker_manage, 13f, linkColour(palette), bold = true).apply {
             gravity = Gravity.CENTER
             minHeight = dp(44f)
@@ -125,13 +144,29 @@ class KeyboardPicker(
             }
         }
         val foot = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
-        list.addView(manage, foot.also { it.gravity = Gravity.END })
-        return ScrollView(context).apply {
-            background = round(palette.popupBackground, RADIUS_DP)
-            clipToOutline = true
-            isVerticalScrollBarEnabled = false
-            isClickable = true
-            addView(list)
+        card.addView(manage, foot.also { it.gravity = Gravity.END })
+        return card
+    }
+
+    @SuppressLint("ViewConstructor")
+    private class FewRows(context: Context, private val rows: LinearLayout) : ScrollView(context) {
+        init {
+            addView(rows)
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val most = (0 until minOf(MOST_ROWS, rows.childCount)).map(rows::getChildAt).sumOf {
+                it.measuredHeight + (it.layoutParams as MarginLayoutParams).bottomMargin
+            }
+            if (measuredHeight > most) setMeasuredDimension(measuredWidth, most)
+        }
+
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            super.onLayout(changed, left, top, right, bottom)
+            if (!changed) return
+            val chosen = (0 until rows.childCount).map(rows::getChildAt).firstOrNull { it.isSelected } ?: return
+            if (chosen.bottom > height) scrollTo(0, chosen.bottom - height)
         }
     }
 
