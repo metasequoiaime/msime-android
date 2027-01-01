@@ -95,4 +95,17 @@ class SpaceSlideEdgeTest {
             assertTrue(editor.journal.any { it.endsWith("${KeyEvent.KEYCODE_DPAD_LEFT}") })
         }
     }
+
+    @Test
+    fun theKeyboardIsToldWhenTheCursorStayed() {
+        val editor = Editors.plain()
+        editor.replace("水")
+        editor.settle()
+        val keyboard = ServiceHarness(editor)
+        val told = List(3) {
+            keyboard.slide(LEFT, 1)
+            keyboard.input.cursorMoved
+        }
+        assertEquals(listOf(true, false, false), told)
+    }
 }

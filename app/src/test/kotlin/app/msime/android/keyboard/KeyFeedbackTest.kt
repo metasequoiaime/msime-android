@@ -71,6 +71,7 @@ class KeyFeedbackTest {
     private val typed = mutableListOf<KeyAction>()
     private val gestures = mutableListOf<Int>()
     private var holdAnswered = false
+    private var cursorMoves = true
 
     private val listener = object : KeyboardView.Listener {
         override fun onKey(key: KeyboardLayouts.Key, action: Int) {
@@ -81,6 +82,8 @@ class KeyFeedbackTest {
         override fun onHeightChanged() = Unit
 
         override fun holdWasFelt() = holdAnswered
+
+        override fun cursorMoved() = cursorMoves
     }
 
     private val context = RuntimeEnvironment.getApplication()
@@ -381,6 +384,19 @@ class KeyFeedbackTest {
             listOf(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.TEXT_HANDLE_MOVE),
             HapticRecorder.performed
         )
+    }
+
+    @Test
+    fun aCursorThatStayedGivesNoTickAndTheSlideIsStillNotASpace() {
+        val keyboard = keyboard(SettingsStore.FEEDBACK_ENABLED, vibrateMs = 0)
+        cursorMoves = false
+
+        keyboard.down(KeyAction.Space)
+        keyboard.moveFrom(KeyAction.Space, ONE_CELL)
+        keyboard.up(KeyAction.Space)
+
+        assertEquals(listOf(KeyboardLayouts.ACTION_SWIPE_RIGHT), gestures)
+        assertEquals(listOf(HapticFeedbackConstants.KEYBOARD_TAP), HapticRecorder.performed)
     }
 
     @Test

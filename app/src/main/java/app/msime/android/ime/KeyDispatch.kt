@@ -50,6 +50,8 @@ class KeyDispatch(
 
     override fun holdWasFelt(): Boolean = holdingSpace && features.spaceHoldFelt
 
+    override fun cursorMoved(): Boolean = input.cursorMoved
+
     override fun onLanding(landing: Landing) {
         this.landing = landing
     }
