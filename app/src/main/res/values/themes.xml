@@ -34,6 +34,7 @@
         <item name="colorSurfaceInverse">@color/md_inverse_surface</item>
         <item name="colorOnSurfaceInverse">@color/md_inverse_on_surface</item>
         <item name="colorPrimaryInverse">@color/md_inverse_primary</item>
+        <item name="android:textCursorDrawable">@drawable/design_cursor</item>
         <item name="android:colorBackground">@color/page_bg</item>
         <item name="android:windowBackground">@color/page_bg</item>
         <item name="colorOnBackground">@color/md_on_surface</item>

@@ -12,7 +12,6 @@ import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -77,12 +76,6 @@ class HomeActivity : RestylingActivity() {
         field.hint = getString(R.string.design_chat_placeholder)
         field.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15.5f)
         bindPracticeMessages(field)
-        field.isCursorVisible = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val cursor = ContextCompat.getDrawable(this, R.drawable.design_cursor)?.mutate()
-            cursor?.setTint(Design.colors(this).primary)
-            field.textCursorDrawable = cursor
-        }
         val message = findViewById<android.widget.TextView>(R.id.message_text1)
         val message2 = findViewById<android.widget.TextView>(R.id.message_text2)
         app.msime.android.theme.DesignRows.lineHeight(message, 15f, 1.45f)
