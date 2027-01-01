@@ -10,7 +10,11 @@ import android.widget.LinearLayout
 import app.msime.android.theme.Design
 import app.msime.android.theme.Ui
 
-internal class UpgradeNotices(private val activity: Activity, private val decorate: (View) -> Unit) {
+internal class UpgradeNotices(
+    private val activity: Activity,
+    private val status: SetupStatus,
+    private val decorate: (View) -> Unit
+) {
     val top = column()
     val bottom = column()
     private val lookAgain = Runnable { refresh() }
@@ -29,13 +33,15 @@ internal class UpgradeNotices(private val activity: Activity, private val decora
         spaceFromGroups()
     }
 
-    private fun spaceFromGroups() {
+    fun spaceFromGroups() {
         val gap = Ui.dp(activity, Design.SECTION_TOP_DP)
         for (column in listOf(top, bottom)) {
             for (index in 0 until column.childCount) {
                 val params = column.getChildAt(index).layoutParams as LinearLayout.LayoutParams
-                params.topMargin = gap
+                val spaced = column === top && index == 0 && status.takesRoom
+                params.topMargin = if (spaced) 0 else gap
                 if (column === top) params.bottomMargin = gap
+                column.getChildAt(index).layoutParams = params
             }
         }
     }

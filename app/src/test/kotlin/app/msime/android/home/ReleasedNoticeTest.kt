@@ -1,6 +1,7 @@
 package app.msime.android.home
 
 import android.app.Activity
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -103,9 +104,15 @@ class ReleasedNoticeTest {
     @Test
     fun theCardShowsBeforeTheKeyboardIsEnabled() {
         shadowOf(app.getSystemService(InputMethodManager::class.java)).setEnabledInputMethodInfoList(emptyList())
+        Settings.Secure.putString(app.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD, "")
         upgraded(VOICE_OFF)
 
-        assertTrue("语音输入" in open().card())
+        val home = open()
+
+        assertTrue("语音输入" in home.card())
+        val notice = home.cardAround(home.screen().first { it.startsWith(CARD) })
+        val status = home.cardAround("去启用")
+        assertEquals(home.groupGap(), notice.topOnPage - status.bottomOnPage)
     }
 
     @Test
