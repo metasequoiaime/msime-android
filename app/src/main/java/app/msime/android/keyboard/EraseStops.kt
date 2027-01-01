@@ -4,25 +4,12 @@
  */
 package app.msime.android.keyboard
 
-private const val BEFORE_THE_END = 0.4f
+private const val INTO_ITS_NOTCH = 0.6f
 
-class EraseStops private constructor(private val at: List<Float>) {
+class EraseStops(count: Int) {
+    private val at = List(count) { it + INTO_ITS_NOTCH }
+
     val farthest: Float get() = at.last()
 
     fun passed(notches: Float): Int = at.binarySearch { if (it <= notches) -1 else 1 }.inv()
-
-    companion object {
-        fun even(count: Int) = of(List(count) { 1 })
-
-        fun of(weights: List<Int>): EraseStops {
-            require(weights.isNotEmpty())
-            var end = 0
-            return EraseStops(
-                weights.map { weight ->
-                    end += weight
-                    end - weight * BEFORE_THE_END
-                }
-            )
-        }
-    }
 }

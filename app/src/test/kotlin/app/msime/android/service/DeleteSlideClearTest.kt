@@ -84,7 +84,7 @@ class DeleteSlideClearTest {
         fun slide(by: Float, raised: Float = 0f) =
             send(MotionEvent.ACTION_MOVE, key.centerX() - by, key.centerY() - raised)
 
-        fun farAway() = send(MotionEvent.ACTION_MOVE, 20f, -200f)
+        fun farAway() = send(MotionEvent.ACTION_MOVE, key.centerX() - 100f, -200f)
 
         fun up() = send(MotionEvent.ACTION_UP, key.centerX(), key.top - WINDOW_ABOVE_KEY)
 

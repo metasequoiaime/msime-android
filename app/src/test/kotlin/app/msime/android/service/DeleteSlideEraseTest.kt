@@ -131,18 +131,22 @@ class DeleteSlideEraseTest {
     }
 
     @Test
-    fun aWesternWordGoesWholeWithTheSpaceBehindIt() {
-        val field = Editors.direct("见 Friday OK ")
+    fun wordsDigitsAndSpacesGoAndComeBackOneCharacterAtATime() {
+        val text = "见 Friday-7 12"
+        val field = Editors.direct(text)
         val finger = finger(field)
         finger.down()
-        finger.erase(2)
-        assertEquals("见 Friday ", field.text)
-        finger.erase(5)
-        assertEquals("见 ", field.text)
-        finger.erase(7)
-        finger.up(91f)
+        for (gone in 1..text.length) {
+            finger.erase(gone)
+            assertEquals(text.dropLast(gone), field.text)
+        }
+        for (gone in text.length - 1 downTo 4) {
+            finger.erase(gone)
+            assertEquals(text.dropLast(gone), field.text)
+        }
+        finger.up(52f)
 
-        assertEquals("见", field.text)
+        assertEquals("见 Friday-", field.text)
     }
 
     @Test
@@ -298,7 +302,7 @@ class DeleteSlideEraseTest {
     }
 
     @Test
-    fun aTapThatDriftsLeftBeforeALongWordStillDeletesOneCharacter() {
+    fun aTapThatDriftsLeftDeletesOneCharacterAndSoDoesASlideOfOneNotch() {
         val field = Editors.direct("keyboard")
         val finger = finger(field)
         finger.down()
@@ -310,7 +314,7 @@ class DeleteSlideEraseTest {
         finger.slide(20f)
         finger.hold()
         finger.up(20f)
-        assertEquals("keyboar", field.text)
+        assertEquals("keyboa", field.text)
     }
 
     @Test
