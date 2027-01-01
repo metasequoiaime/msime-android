@@ -12,15 +12,12 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.Build
 import android.text.Editable
 import android.text.InputFilter
-import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
@@ -232,28 +229,14 @@ class TranslateBoxView(context: Context, private val listener: Listener) : Linea
 
     private fun dp(value: Int): Int = Math.round(value * resources.displayMetrics.density)
 
-    @SuppressLint("AppCompatCustomView")
-    private inner class Field(context: Context) : EditText(context) {
+    @SuppressLint("ViewConstructor")
+    private inner class Field(context: Context) : BoxField(context, palette, FIELD_SP) {
         private var ready = false
 
         init {
-            style(this, FIELD_SP, palette.keyText)
-            background = null
-            inputType = InputType.TYPE_CLASS_TEXT or
-                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
-                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             filters = arrayOf(InputFilter.LengthFilter(LONGEST))
-            hint = context.getString(R.string.translate_hint)
-            setHintTextColor(palette.candidateComment)
-            gravity = Gravity.CENTER_VERTICAL
+            hintBesideCursor(context.getString(R.string.translate_hint))
             setPadding(dp(BOX_INSET), 0, dp(GAP), 0)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                textCursorDrawable = context.getDrawable(R.drawable.design_cursor)?.mutate()
-                    ?.also { it.setTint(palette.activeBackground) }
-            }
-            showSoftInputOnFocus = false
-            isLongClickable = false
-            importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(text: CharSequence, start: Int, count: Int, after: Int) = Unit
 
@@ -270,15 +253,6 @@ class TranslateBoxView(context: Context, private val listener: Listener) : Linea
         override fun onSelectionChanged(start: Int, end: Int) {
             super.onSelectionChanged(start, end)
             if (ready) listener.onEdited()
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.actionMasked == MotionEvent.ACTION_UP) {
-                requestFocus()
-                setSelection(getOffsetForPosition(event.x, event.y))
-            }
-            return true
         }
     }
 

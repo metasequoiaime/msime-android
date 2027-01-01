@@ -4,10 +4,15 @@
  */
 package app.msime.android.service
 
+import android.os.Bundle
+import android.os.Looper
 import android.text.InputType
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
 import android.widget.TextView
 import app.msime.android.data.GlyphFilter
 import app.msime.android.data.RecentItems
@@ -23,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -71,7 +77,7 @@ class PanelSearchTest {
     fun theSearchOpensOverTheKeyboardWithWordsToTap() {
         val harness = ServiceHarness().open(PanelTab.SYMBOL)
 
-        val words = texts(harness.search().view).map { it.text.toString() }
+        val words = texts(harness.search().view).flatMap { listOf("${it.text}", "${it.hint}") }
         assertTrue(words.toString(), "拼音、名称，或照样子打 1/2" in words)
         assertTrue(words.toString(), "箭头" in words)
         harness.press("箭头")
@@ -209,6 +215,109 @@ class PanelSearchTest {
         harness.tap(KeyAction.Delete)
         assertEquals(Surface.Custom(harness.unified), harness.service.panelHost.surface)
         assertEquals("颜文字", texts(harness.unified.view).first { it.isSelected }.text.toString())
+    }
+
+    private fun ServiceHarness.field() = texts(search().view).filterIsInstance<EditText>().single()
+
+    private fun ServiceHarness.touchTheStartOfTheField() {
+        val field = field()
+        field.measure(
+            View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(40, View.MeasureSpec.EXACTLY)
+        )
+        field.layout(0, 0, 400, 40)
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val touch = MotionEvent.obtain(0, 0, action, 0f, 20f, 0)
+            field.dispatchTouchEvent(touch)
+            touch.recycle()
+        }
+    }
+
+    @Test
+    fun theFieldShowsACursorAfterWhatWasTyped() {
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        assertTrue(harness.field().isFocused && harness.field().isCursorVisible)
+        assertFalse(harness.field().showSoftInputOnFocus)
+
+        harness.spell("ku")
+
+        assertEquals("ku", harness.field().text.toString())
+        assertEquals(2, harness.field().selectionStart)
+    }
+
+    @Test
+    fun touchingTheFieldMovesTheCursorAndKeysWorkThere() {
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        harness.spell("ku")
+        harness.touchTheStartOfTheField()
+        assertEquals(0, harness.field().selectionStart)
+
+        harness.spell("s")
+        assertEquals("sku", harness.search().typed)
+        assertEquals(1, harness.field().selectionStart)
+        harness.search().onNextScope()
+        assertEquals(1, harness.field().selectionStart)
+
+        harness.tap(KeyAction.Delete)
+        harness.tap(KeyAction.Delete)
+        assertEquals("ku", harness.search().typed)
+        assertTrue(harness.searching())
+        assertFalse(harness.search().onRepeat(KeyboardLayouts.Key("", KeyAction.Delete)))
+    }
+
+    @Test
+    fun aScreenReaderMovesTheCursorAndFillsTheField() {
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        harness.spell("ku")
+        val start = Bundle().apply {
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 0)
+        }
+        harness.field().setSelection(0)
+        harness.field().performAccessibilityAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, start)
+        harness.spell("s")
+        assertEquals("sku", harness.search().typed)
+
+        val words = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "FengYe")
+        }
+        harness.field().performAccessibilityAction(AccessibilityNodeInfo.ACTION_SET_TEXT, words)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("fengye", harness.search().typed)
+        assertEquals("🍁", harness.shown().first())
+    }
+
+    @Test
+    fun aScreenReaderCutsWhatWasTyped() {
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        harness.spell("ku")
+        val all = Bundle().apply {
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
+            putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, 2)
+        }
+        harness.field().performAccessibilityAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, all)
+        harness.field().performAccessibilityAction(AccessibilityNodeInfo.ACTION_CUT, null)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("", harness.field().text.toString())
+
+        harness.spell("s")
+        assertEquals("s", harness.search().typed)
+    }
+
+    @Test
+    fun theArrowsOfAHardwareKeyboardMoveTheCursor() {
+        val harness = ServiceHarness().open(PanelTab.EMOJI)
+        harness.spell("ku")
+        fun down(code: Int) = assertTrue(harness.search().key(KeyEvent(KeyEvent.ACTION_DOWN, code)))
+        repeat(3) { down(KeyEvent.KEYCODE_DPAD_LEFT) }
+        down(KeyEvent.KEYCODE_DPAD_RIGHT)
+        harness.spell("s")
+        assertEquals("ksu", harness.search().typed)
+        down(KeyEvent.KEYCODE_MOVE_HOME)
+        harness.spell("a")
+        down(KeyEvent.KEYCODE_MOVE_END)
+        harness.spell("z")
+        assertEquals("aksuz", harness.search().typed)
     }
 
     @Test

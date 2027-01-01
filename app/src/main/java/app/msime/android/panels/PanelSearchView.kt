@@ -48,6 +48,8 @@ class PanelSearchView(context: Context, private val listener: Listener) : Linear
 
         fun onClear()
 
+        fun onEdited(text: String, at: Int)
+
         fun onNextScope()
 
         fun onPick(text: String)
@@ -55,7 +57,8 @@ class PanelSearchView(context: Context, private val listener: Listener) : Linear
 
     private val palette = ThemeManager.keyboardPalette(context)
     private val typeface = ThemeManager.keyboardTypeface(context, false)
-    private val typed = TextView(context)
+    private var showing = false
+    private val typed = Field(context)
     private val clear = icon(R.drawable.ic_design_close, R.string.panel_search_clear, CLEAR_ICON, listener::onClear)
     private val scope = pill(palette.altKeyBackground, palette.altKeyText)
     private val list = LinearLayout(context)
@@ -75,10 +78,16 @@ class PanelSearchView(context: Context, private val listener: Listener) : Linear
 
     fun attachKeys(keys: KeyboardView) = addView(keys, LayoutParams(MATCH, WRAP))
 
-    fun show(page: PanelSearchPage) {
-        typed.text = page.typed.ifEmpty { page.hint }
-        typed.setTextColor(if (page.typed.isEmpty()) palette.candidateComment else palette.keyText)
-        typed.contentDescription = page.typed.ifEmpty { page.hint }
+    fun takeCursor() = typed.requestFocus()
+
+    fun moveCursor(at: Int) = typed.setSelection(at)
+
+    fun show(page: PanelSearchPage, cursor: Int) {
+        typed.hintBesideCursor(page.hint)
+        showing = true
+        typed.setText(page.typed)
+        typed.setSelection(cursor)
+        showing = false
         clear.visibility = if (page.typed.isEmpty()) INVISIBLE else VISIBLE
         scope.text = page.scope
         scope.contentDescription = context.getString(R.string.panel_search_scope, page.scope)
@@ -111,10 +120,7 @@ class PanelSearchView(context: Context, private val listener: Listener) : Linear
         glass.setImageResource(R.drawable.ic_design_search)
         glass.imageTintList = ColorStateList.valueOf(palette.candidateComment)
         box.addView(glass, LayoutParams(dp(GLASS), dp(GLASS)).also { it.marginStart = dp(BOX_INSET) })
-        style(typed, QUERY_SP)
-        typed.isSingleLine = true
-        typed.ellipsize = TextUtils.TruncateAt.START
-        box.addView(typed, LayoutParams(0, WRAP, 1f).also { it.marginStart = dp(GAP * 2) })
+        box.addView(typed, LayoutParams(0, MATCH, 1f).also { it.marginStart = dp(GAP * 2) })
         box.addView(clear, LayoutParams(dp(PILL), MATCH))
         return box
     }
@@ -203,6 +209,21 @@ class PanelSearchView(context: Context, private val listener: Listener) : Linear
 
     private fun touched(ground: Drawable?, radius: Float) =
         RippleDrawable(ColorStateList.valueOf(palette.keyPressHighlight), ground, round(-1, radius))
+
+    @SuppressLint("ViewConstructor")
+    private inner class Field(context: Context) : BoxField(context, palette, QUERY_SP) {
+        private var ready = false
+
+        init {
+            setPadding(0, 0, 0, 0)
+            ready = true
+        }
+
+        override fun onSelectionChanged(start: Int, end: Int) {
+            super.onSelectionChanged(start, end)
+            if (ready && !showing) listener.onEdited(text.toString(), end)
+        }
+    }
 
     private fun dp(value: Int): Int = Math.round(value * resources.displayMetrics.density)
 
