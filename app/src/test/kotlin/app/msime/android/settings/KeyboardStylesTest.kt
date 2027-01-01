@@ -250,4 +250,14 @@ class KeyboardStylesTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test
+    fun whatAPreviewWritesNeverReachesTheStoredSettings() {
+        val preview = SettingsStore(PreviewSettingsContext(app, KeyboardStyle.CLASSIC.values))
+
+        preview.setString(SettingKeys.AndroidVoiceKey.STORAGE, "space")
+        preview.writeStyleValues(KeyboardStyle.CLASSIC.values)
+
+        assertTrue(store.raw().all.toString(), store.raw().all.isEmpty())
+    }
 }

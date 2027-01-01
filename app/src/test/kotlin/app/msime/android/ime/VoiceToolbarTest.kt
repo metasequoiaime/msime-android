@@ -283,6 +283,22 @@ class VoiceToolbarTest {
     }
 
     @Test
+    fun aHoldThatMovesAwayBeforeItCountsDoesNothing() {
+        switchOn()
+        allowMicrophone()
+        startTyping()
+
+        val mic = microphones().single()
+        mic.send(MotionEvent.ACTION_DOWN)
+        mic.send(MotionEvent.ACTION_MOVE, raised = 60f)
+        scheduler.advance(settings.longPressDelay().toLong())
+        mic.send(MotionEvent.ACTION_UP, raised = 60f)
+        idle()
+
+        assertTrue(recorder.captures.isEmpty())
+    }
+
+    @Test
     fun aTouchTheSystemTakesAwayCancels() {
         switchOn()
         allowMicrophone()
