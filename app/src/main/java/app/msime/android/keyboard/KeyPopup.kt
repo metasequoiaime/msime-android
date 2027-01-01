@@ -12,6 +12,7 @@ package app.msime.android.keyboard
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Point
 import android.graphics.PointF
@@ -24,6 +25,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
@@ -362,6 +364,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         place: (Int, Int, Int, Int) -> Point
     ) {
         if (items.isNullOrEmpty()) return
+        dismissPreview()
         dismissMenu()
         menuShown++
         val ctx = overlay.context
@@ -460,6 +463,11 @@ class KeyPopup(private val overlay: PopupLayer) {
 
         init {
             setLayerType(LAYER_TYPE_SOFTWARE, null)
+            elevation = dp(context, 4f).toFloat()
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) =
+                    outline.setRoundRect(0, 0, view.width, view.height, keyCorner(context))
+            }
         }
 
         private val slideFace = SlideFace()
@@ -471,6 +479,7 @@ class KeyPopup(private val overlay: PopupLayer) {
         fun setContent(main: String) {
             this.main = main
             progress = 0f
+            invalidateOutline()
         }
 
         fun slide(symbol: String, progress: Float, direction: Int) {
@@ -497,9 +506,7 @@ class KeyPopup(private val overlay: PopupLayer) {
             val h = height.toFloat()
             val radius = keyCorner(context)
             bgPaint.color = colorPopupBg
-            bgPaint.setShadowLayer(dp(context, 2f).toFloat(), 0f, dp(context, 1f).toFloat(), 0x40000000)
             canvas.drawRoundRect(RectF(0f, 0f, w, h), radius, radius, bgPaint)
-            bgPaint.clearShadowLayer()
             if (skin != null) outline(canvas, RectF(0f, 0f, w, h), radius, RING_COLOR)
             textPaint.color = colorPopupText
             textPaint.textAlign = Paint.Align.CENTER

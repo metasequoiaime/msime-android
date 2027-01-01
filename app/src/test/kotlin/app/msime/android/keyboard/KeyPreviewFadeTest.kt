@@ -6,6 +6,8 @@ package app.msime.android.keyboard
 
 import android.animation.ValueAnimator
 import android.app.Activity
+import android.graphics.Outline
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -145,6 +147,19 @@ class KeyPreviewFadeTest {
         assertFalse(popup.isPreviewShowing)
     }
 
+    @Test
+    fun theBubbleStandsOffTheKeysWithARoundedShadow() {
+        popup.showPreview(key, "q")
+        pass(20)
+        val edge = Outline()
+        bubble.outlineProvider.getOutline(bubble, edge)
+        val box = Rect()
+        assertTrue(bubble.elevation > 0f)
+        assertTrue(edge.getRect(box))
+        assertEquals(Rect(0, 0, bubble.width, bubble.height), box)
+        assertTrue(edge.radius > 0f)
+    }
+
     private fun touchMiddleLetter(action: Int) {
         val at = SystemClock.uptimeMillis()
         val event = MotionEvent.obtain(at, at, action, keyboard.width / 2f, keyboard.height * 0.4f, 0)
@@ -166,6 +181,13 @@ class KeyPreviewFadeTest {
         touchMiddleLetter(MotionEvent.ACTION_DOWN)
         assertTrue(popup.isPreviewShowing)
         touchMiddleLetter(MotionEvent.ACTION_CANCEL)
+        assertFalse(popup.isPreviewShowing)
+    }
+
+    @Test
+    fun anOpeningMenuIsNotCoveredByTheBubble() {
+        popup.showPreview(key, "q")
+        popup.showMenu(keyboard, listOf(KeyPopup.MenuItem("表情") {}))
         assertFalse(popup.isPreviewShowing)
     }
 }
