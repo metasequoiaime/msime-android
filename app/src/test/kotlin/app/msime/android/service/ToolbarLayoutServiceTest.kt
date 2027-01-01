@@ -203,6 +203,23 @@ class ToolbarLayoutServiceTest {
         assertEquals(View.VISIBLE, harness.editor().visibility)
     }
 
+    @Test
+    fun theKeyboardIsNotResizedWhileSpeechIsBeingHeard() {
+        settingsPreferences().edit().putBoolean(SettingKeys.VoiceInputVoiceInput.STORAGE, true).commit()
+        val harness = ServiceHarness()
+        harness.layOut()
+        val adjusting: View = harness.rootView.findViewById(R.id.keyboard_adjust)
+        val session = harness.startTalking()
+
+        harness.service.chrome.adjust.open()
+        assertEquals(View.GONE, adjusting.visibility)
+        assertEquals(VoicePhase.RECORDING, session.state.phase)
+
+        session.cancel()
+        harness.service.chrome.adjust.open()
+        assertEquals(View.VISIBLE, adjusting.visibility)
+    }
+
     private fun ServiceHarness.gridTap(name: String) {
         editor().all().single { it.isClickable && it.contentDescription == name }.performClick()
         layOut()

@@ -65,7 +65,7 @@ class ChromeAdjust(
     fun open() {
         val current = views ?: return
         if (!softKeys()) return host.openSettings()
-        if (!host.ready()) return
+        if (!host.ready() || host.talking()) return
         if (engine().composing()) {
             current.overlay.context.toast(current.overlay.context.getString(R.string.adjust_composing))
             return
