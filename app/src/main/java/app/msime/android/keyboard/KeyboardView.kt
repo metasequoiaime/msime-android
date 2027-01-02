@@ -247,6 +247,7 @@ class KeyboardView : View {
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
     private var keyCornerHints = false
+    private var shiftCornerHint = false
     private var letterCase = LetterKeyCase.LOWER
     private val lettersUpper: Boolean
         get() = letterCase == LetterKeyCase.UPPER || (letterCase == LetterKeyCase.UPPER_IN_CHINESE && chineseState)
@@ -372,6 +373,7 @@ class KeyboardView : View {
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
         keyCornerHints = settings.keyCornerHints()
+        shiftCornerHint = settings.shiftCornerHint()
         letterCase = settings.letterKeyCase()
         spaceNamed = settings.spaceLabelShown()
         microphoneOnSpace = !settings.voiceKeyOnToolbar()
@@ -1118,14 +1120,14 @@ class KeyboardView : View {
         skin?.clip(canvas) ?: canvas.clipRect(rect)
         slideFace.drawLetter(canvas, letter, rect, progress, slideDirection)
         canvas.restoreToCount(saved)
-        drawArriving(canvas, symbol, rect, progress)
+        drawArriving(canvas, symbol, rect, progress, keyCornerHints)
     }
 
-    private fun drawArriving(canvas: Canvas, symbol: String, rect: RectF, progress: Float) {
+    private fun drawArriving(canvas: Canvas, symbol: String, rect: RectF, progress: Float, hinted: Boolean) {
         val across = cornerMiddle(symbol, rect)
         val baseline = cornerBaseline(rect)
         val inward = skin?.let { it.cornerInset(symbol, across, baseline, subPaint) }
-        val printed = keyCornerHints && (skin == null || inward != null)
+        val printed = hinted && (skin == null || inward != null)
         val corner = slideFace.centreOf(symbol, across - (inward ?: 0f), baseline + (inward ?: 0f), subPaint)
         val saved = canvas.save()
         skin?.clip(canvas) ?: canvas.clipRect(rect)
@@ -1147,14 +1149,14 @@ class KeyboardView : View {
         subPaint.textSize = labelSp(11f)
         val progress = if (swipeTurnsKey) symbolSlide.progress(key) else 0f
         if (progress == 0f) {
-            if (keyCornerHints && symbolSwipe() != null) drawCorner(canvas, SPELLING_CUT, rect)
+            if (shiftCornerHint && symbolSwipe() != null) drawCorner(canvas, SPELLING_CUT, rect)
             return face()
         }
         slideFace.drawLeaving(canvas, rect, progress, slideDirection, face)
         textPaint.color = color
         textPaint.typeface = regularTypeface
         textPaint.textSize = letterSp(LETTER_SP) * letterFit
-        drawArriving(canvas, SPELLING_CUT, rect, progress)
+        drawArriving(canvas, SPELLING_CUT, rect, progress, shiftCornerHint)
     }
 
     private fun cornerMiddle(symbol: String, rect: RectF): Float {

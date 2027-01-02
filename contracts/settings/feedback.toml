@@ -93,6 +93,25 @@ summary_en = "Prints the swipe and long-press symbol in the corner of letter key
 level = "basic"
 
 [[setting]]
+key = "android.shift_corner_hint"
+storage = "android.shift_corner_hint"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "Shift 键显示分词符号"
+title_en = "Separator mark on Shift"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 106
+synonyms = ["角标", "单引号"]
+synonyms_en = ["corner symbols", "apostrophe"]
+summary = "在 Shift 键右上角印出 '。关掉后照样能滑动分词"
+summary_en = "Prints ' in the corner of Shift. Swiping to separate syllables still works when off"
+level = "basic"
+
+[[setting]]
 key = "android.letter_key_case"
 storage = "android.letter_key_case"
 type = "enum"

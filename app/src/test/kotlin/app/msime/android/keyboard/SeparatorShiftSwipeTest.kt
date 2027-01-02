@@ -107,6 +107,13 @@ class SeparatorShiftSwipeTest {
     }
 
     @Test
+    fun hidingTheMarkLeavesTheSwipeWorking() {
+        RuntimeEnvironment.getApplication().getSharedPreferences("msime_settings", Context.MODE_PRIVATE)
+            .edit().putBoolean("android.shift_corner_hint", false).commit()
+        assertSwipe(1, 20f, shuangpin, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+    }
+
+    @Test
     fun withSymbolSwipesOffShiftStaysShift() {
         assertSwipe(0, 40f, KeySpelling(), KeyAction.Shift, KeyboardLayouts.ACTION_SWIPE_DOWN)
     }

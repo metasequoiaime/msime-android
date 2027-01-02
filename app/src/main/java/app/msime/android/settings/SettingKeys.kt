@@ -764,6 +764,12 @@ object SettingKeys {
         const val DEFAULT = false
     }
 
+    object AndroidShiftCornerHint : BooleanSetting("android.shift_corner_hint", true) {
+        const val KEY = "android.shift_corner_hint"
+        const val STORAGE = "android.shift_corner_hint"
+        const val DEFAULT = true
+    }
+
     object AndroidShowCandidateComment : BooleanSetting("candidate_reading_note", false) {
         const val KEY = "android.show_candidate_comment"
         const val STORAGE = "candidate_reading_note"

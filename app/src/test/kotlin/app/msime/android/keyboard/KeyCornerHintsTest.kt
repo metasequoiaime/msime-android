@@ -12,6 +12,7 @@ import app.msime.android.R
 import app.msime.android.settings.SettingKeys
 import app.msime.android.settings.SettingsStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,5 +66,18 @@ class KeyCornerHintsTest {
 
         assertEquals(before, texts(KeyboardLayout.NINE_KEY))
         assertTrue("$before", "2" in before && "9" in before)
+    }
+
+    @Test
+    fun theShiftMarkHidesOnItsOwnAndWithTheOthers() {
+        assertTrue("'" in texts(KeyboardLayout.QWERTY))
+
+        SettingsStore(context).setBool(SettingKeys.AndroidShiftCornerHint.STORAGE, false)
+        assertFalse("'" in texts(KeyboardLayout.QWERTY))
+        assertEquals(10, digits(KeyboardLayout.QWERTY).size)
+
+        SettingsStore(context).setBool(SettingKeys.AndroidShiftCornerHint.STORAGE, true)
+        hide()
+        assertFalse("'" in texts(KeyboardLayout.QWERTY))
     }
 }
