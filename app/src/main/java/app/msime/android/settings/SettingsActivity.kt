@@ -372,7 +372,7 @@ class SettingsActivity : RestylingActivity() {
         logoParams.marginEnd = Ui.dp(this, 14f)
         row.addView(logo, logoParams)
         val title = TextView(this)
-        title.text = getString(R.string.app_name)
+        title.text = getString(R.string.product_name)
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Design.BRAND_TEXT_SP)
         title.typeface = Ui.medium(this)
         title.setTextColor(colors.onSurface)

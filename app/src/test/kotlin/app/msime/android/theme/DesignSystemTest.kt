@@ -251,7 +251,7 @@ class DesignSystemTest {
         val screen = open()
         val brand = descendants(screen.findViewById(android.R.id.content))
             .filterIsInstance<TextView>()
-            .first { it.text.toString() == app.getString(R.string.app_name) }
+            .first { it.text.toString() == app.getString(R.string.product_name) }
         assertEquals(screen.sp(Design.BRAND_TEXT_SP), brand.textSize, 0.01f)
         val field = screen.findViewById<EditText>(R.id.settings_search)
         assertNotNull(field)
