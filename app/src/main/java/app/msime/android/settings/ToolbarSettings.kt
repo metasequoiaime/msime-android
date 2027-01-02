@@ -50,11 +50,6 @@ class ToolbarSettings(private val store: SettingsStore) {
         return AutoCloseable { store.raw().unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    fun placedTools(): Int {
-        val uncounted = if (freeOrder()) ALWAYS_SHOWN - "emoji" else ALWAYS_SHOWN
-        return toolbarItems().toSet().intersect(SettingKeys.AndroidToolbarItems.ITEMS.toSet() - uncounted).size
-    }
-
     fun toolbarItems(): List<String> {
         val value = store.getString(SettingKeys.AndroidToolbarItems.STORAGE, null)
             ?: return SettingKeys.AndroidToolbarItems.DEFAULT
@@ -87,7 +82,6 @@ class ToolbarSettings(private val store: SettingsStore) {
 
     companion object {
         private const val FREE = "free"
-        val ALWAYS_SHOWN = setOf("emoji", "hide", "menu", "mic")
         val FREE_DEFAULT = listOf("menu", "clipboard", "emoji", "phrases", "trad", "mic", "hide")
     }
 }

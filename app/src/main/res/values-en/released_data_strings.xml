@@ -30,8 +30,8 @@
     <string name="released_data_unexplained_gone">One item of old data was not brought over</string>
     <string name="released_data_secret">Enter this key again: %1$s</string>
     <string name="released_data_translation">The old version had a translation service set up. None was chosen for you: on the Translation &amp; English page turn on Translations of Chinese candidates and pick a service. Keys that were not carried over are listed separately</string>
-    <string name="released_data_ai">This app does not have the AI provider the old version used; its settings are still in the old files. To use it, turn on AI suggestions on the Sentences &amp; cloud page and pick another one in AI providers and keys on the same page</string>
-    <string name="released_data_ai_gone">This app does not have the AI provider the old version used. To use it, turn on AI suggestions on the Sentences &amp; cloud page and pick another one in AI providers and keys on the same page</string>
+    <string name="released_data_ai">This app does not have the AI provider the old version used; its settings are still in the old files. To use it, turn on AI suggestions on the Sentences &amp; suggestions page and pick another one in AI providers and keys on the same page</string>
+    <string name="released_data_ai_gone">This app does not have the AI provider the old version used. To use it, turn on AI suggestions on the Sentences &amp; suggestions page and pick another one in AI providers and keys on the same page</string>
     <string name="released_data_settings">Settings</string>
     <string name="released_data_secrets">Service keys</string>
     <string name="released_data_words">User words</string>

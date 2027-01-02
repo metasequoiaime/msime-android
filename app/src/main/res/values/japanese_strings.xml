@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="japanese_dictionary_missing">还没装日语词典，现在只出假名。可在「整句与云候选」页的「词典与模型」里导入</string>
+    <string name="japanese_dictionary_missing">还没装日语词典，现在只出假名。可在「整句与联想」页的「词典与模型」里导入</string>
     <string name="language_chinese">中文</string>
     <string name="language_japanese">日文</string>
     <string name="language_english">英文</string>

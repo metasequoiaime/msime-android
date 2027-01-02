@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="japanese_dictionary_missing">No Japanese dictionary yet, so only kana is offered. Import one under Dictionaries and models on the Sentences &amp; cloud page</string>
+    <string name="japanese_dictionary_missing">No Japanese dictionary yet, so only kana is offered. Import one under Dictionaries and models on the Sentences &amp; suggestions page</string>
     <string name="language_chinese">Chinese</string>
     <string name="language_japanese">Japanese</string>
     <string name="language_english">English</string>

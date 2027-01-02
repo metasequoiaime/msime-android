@@ -49,7 +49,6 @@ import app.msime.android.settings.ui.ExternalEntry
 import app.msime.android.settings.ui.GroupedRows
 import app.msime.android.settings.ui.HardwareRows
 import app.msime.android.settings.ui.PageRow
-import app.msime.android.settings.ui.PageSummaries
 import app.msime.android.settings.ui.Prerequisites
 import app.msime.android.settings.ui.RestylingActivity
 import app.msime.android.settings.ui.RowGroup
@@ -96,7 +95,6 @@ class SettingsActivity : RestylingActivity() {
     private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
     private var upgrade: UpgradeNotices? = null
-    private var shownSummaries: Map<String, String> = emptyMap()
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -319,7 +317,7 @@ class SettingsActivity : RestylingActivity() {
             fab?.visibility = if (field.text.isNullOrEmpty()) View.VISIBLE else View.GONE
             display.apply(list)
         }
-        searchAgain = { if (field.text.isNotBlank() || summaries() != shownSummaries) fill() }
+        searchAgain = { if (field.text.isNotBlank()) fill() }
         field.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
 
@@ -505,14 +503,7 @@ class SettingsActivity : RestylingActivity() {
         startActivity(intent)
     }
 
-    private fun summaries(): Map<String, String> {
-        val summaries = PageSummaries(this)
-        return DesignPages.all.associate { it.id to summaries.of(it) }
-    }
-
     private fun showCategories(list: LinearLayout) {
-        val summaries = summaries()
-        shownSummaries = summaries
         for ((caption, pages) in DesignPages.groups()) {
             list.addView(Ui.sectionHeader(this, getString(caption)))
             val card = Ui.card(this)
@@ -523,7 +514,7 @@ class SettingsActivity : RestylingActivity() {
                         this,
                         page.iconRes,
                         getString(page.titleRes),
-                        summaries.getValue(page.id),
+                        getString(page.summaryRes),
                         null
                     ) { openDesign(page) }
                 )
