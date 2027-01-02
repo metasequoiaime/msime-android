@@ -110,6 +110,19 @@ class WorkflowTest(unittest.TestCase):
         self.assertRejected(GOOD.replace("      - uses: ./.github/actions/local", "      - {uses: a/b@v1}"), "a/b@v1")
 
 
+class SigningKeyTest(unittest.TestCase):
+    def test_only_the_manual_package_workflow_reads_the_signing_key_through_its_environment(self):
+        for path in glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml")):
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            if os.path.basename(path) != "beta-package.yml":
+                self.assertNotIn("secrets.BETA_", text, path)
+                continue
+            self.assertIn("\non:\n  workflow_dispatch:\n\npermissions:", text)
+            self.assertIn("\n    environment: release\n", text)
+            self.assertEqual(1, text.count("secrets.BETA_KEYSTORE_BASE64"))
+
+
 def steps_of_job(text, job):
     body = re.split(r"^  (?=[a-z])", text.split("\n  %s:\n" % job, 1)[1], maxsplit=1, flags=re.M)[0]
     return re.split(r"^      - ", body, flags=re.M)[1:]
