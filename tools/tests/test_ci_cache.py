@@ -42,7 +42,7 @@ class CiCacheTest(unittest.TestCase):
                 found.append(job)
                 modes = [re.search(r"mode: (\w+)", step) for step in steps(body) if GRADLE_CACHE in step]
                 self.assertEqual(["restore", "report"], [m.group(1) for m in modes if m], "%s %s" % (name, job))
-        self.assertEqual({"checks", "android", "unit", "smoke", "emulator", "device"}, set(found))
+        self.assertEqual({"checks", "android", "unit", "smoke", "emulator", "device", "package"}, set(found))
 
     def test_only_the_cache_workflow_writes_and_it_never_runs_for_a_pull_request(self):
         for name, text in workflows():

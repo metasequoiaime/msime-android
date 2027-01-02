@@ -1,0 +1,62 @@
+name: beta package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-package
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: ./.github/actions/gradle-cache
+        with:
+          mode: restore
+      - uses: gradle/actions/setup-gradle@94baf225fe0a508e581a564467443d0e2379123b # v4.3.0
+        with:
+          cache-disabled: true
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "cmake;3.22.1" >/dev/null
+      - name: build and sign
+        env:
+          KEYSTORE: ${{ secrets.BETA_KEYSTORE_BASE64 }}
+          MSIME_SIGNING_STORE: ${{ runner.temp }}/beta.p12
+          MSIME_SIGNING_STORE_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+          MSIME_SIGNING_KEY_ALIAS: msime-beta
+          MSIME_SIGNING_KEY_PASSWORD: ${{ secrets.BETA_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$MSIME_SIGNING_STORE"' EXIT
+          (umask 077; printf %s "$KEYSTORE" | base64 -d > "$MSIME_SIGNING_STORE")
+          bash gradlew assembleBeta --no-daemon --console=plain
+      - name: check the signature and name the package
+        env:
+          CERTIFICATE: 53e9e0229f1f5805365bad875ae015f26160a27f4f0745b1a36cdd61cf6f3919
+        run: |
+          tools="$ANDROID_HOME/build-tools/34.0.0"
+          apk=app/build/outputs/apk/beta/app-beta.apk
+          "$tools/apksigner" verify --print-certs "$apk" | grep -qi "SHA-256 digest: $CERTIFICATE"
+          version=$("$tools/aapt2" dump badging "$apk" | sed -n "s/^package: name='app.msime.android.beta' .*versionName='\([0-9.]*\)'.*/\1/p")
+          [ -n "$version" ]
+          mkdir -p "$RUNNER_TEMP/package"
+          cp "$apk" "$RUNNER_TEMP/package/msime-android-$version.apk"
+          cd "$RUNNER_TEMP/package"
+          sha256sum "msime-android-$version.apk" | tee "msime-android-$version.apk.sha256"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: beta-package
+          path: ${{ runner.temp }}/package
+          if-no-files-found: error
+          retention-days: 14
+      - uses: ./.github/actions/gradle-cache
+        if: ${{ !cancelled() }}
+        with:
+          mode: report
