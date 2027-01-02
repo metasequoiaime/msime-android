@@ -212,6 +212,12 @@ class SettingNeedsTest {
             fifthCode +
             listOf(
                 Case(SettingKeys.AndroidKeyBorderStroke.KEY, mapOf(off(border)), "按键边框", mapOf(on(border))),
+                Case(
+                    SettingKeys.AndroidShiftCornerHint.KEY,
+                    mapOf(off(SettingKeys.AndroidKeyCornerHints.KEY)),
+                    "键面显示符号",
+                    mapOf(on(SettingKeys.AndroidKeyCornerHints.KEY))
+                ),
                 Case(vibration, emptyMap(), "按键震动时长", mapOf(SettingKeys.AndroidVibrateMs.KEY to 20)),
                 Case(vibration, emptyMap(), "长按震动时长", mapOf(SettingKeys.AndroidVibrateLongMs.KEY to 20)),
                 Case("voice_input.asr_token_groq", emptyMap(), "识别服务商", mapOf(provider to "groq"), hidden = true),

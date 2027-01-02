@@ -2,13 +2,16 @@ package app.msime.android.keyboard
 
 import android.content.Context
 import android.graphics.RectF
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,9 +54,9 @@ class SeparatorShiftSwipeTest {
         error("no shift key")
     }
 
-    private fun KeyboardView.touch(action: Int, dy: Float) {
+    private fun KeyboardView.touch(action: Int, dy: Float, dx: Float = 0f) {
         val cell = shiftCell()
-        val event = MotionEvent.obtain(0, 0, action, cell.centerX(), cell.centerY() + dy, 0)
+        val event = MotionEvent.obtain(0, 0, action, cell.centerX() + dx, cell.centerY() + dy, 0)
         onTouchEvent(event)
         event.recycle()
     }
@@ -104,6 +107,13 @@ class SeparatorShiftSwipeTest {
     }
 
     @Test
+    fun hidingTheMarkLeavesTheSwipeWorking() {
+        RuntimeEnvironment.getApplication().getSharedPreferences("msime_settings", Context.MODE_PRIVATE)
+            .edit().putBoolean("android.shift_corner_hint", false).commit()
+        assertSwipe(1, 20f, shuangpin, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+    }
+
+    @Test
     fun withSymbolSwipesOffShiftStaysShift() {
         assertSwipe(0, 40f, KeySpelling(), KeyAction.Shift, KeyboardLayouts.ACTION_SWIPE_DOWN)
     }
@@ -116,6 +126,63 @@ class SeparatorShiftSwipeTest {
         keyboard.touch(MotionEvent.ACTION_MOVE, 2f)
         keyboard.touch(MotionEvent.ACTION_UP, 2f)
         assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Shift to KeyboardLayouts.ACTION_TAP), typed)
+    }
+
+    @Test
+    fun aShortOrSlantedSwipeStillCounts() {
+        assertSwipe(1, 20f, shuangpin, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+        assertEquals(tapped(KeyAction.Separator), path(24f, across = 20f))
+        assertEquals(tapped(KeyAction.Separator), path(20f, 15f))
+    }
+
+    @Test
+    fun theOtherWayStillTakesALettersReach() {
+        assertSwipe(1, -20f, composingFullPinyin, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+    }
+
+    @Test
+    fun aSwipeThatStopsShortDoesNothing() {
+        for (spelling in listOf(composingFullPinyin, shuangpin, KeySpelling())) {
+            keyboard(1, spelling).swipe(14f)
+            keyboard(2, spelling).swipe(-14f)
+        }
+        assertEquals(emptyList<Pair<KeyAction, Int>>(), typed)
+        assertEquals(emptyList<Pair<KeyAction, Int>>(), path(20f, across = 30f))
+    }
+
+    @Test
+    fun aSwipeThatRestsOnTheWayIsNotAHold() {
+        val keyboard = keyboard(1, shuangpin)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        keyboard.touch(MotionEvent.ACTION_MOVE, 14f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        keyboard.touch(MotionEvent.ACTION_UP, 14f)
+        assertEquals(emptyList<Pair<KeyAction, Int>>(), typed)
+    }
+
+    @Test
+    fun aShortSwipeCutOffByTheNextKeyIsATap() {
+        val keyboard = keyboard(1, shuangpin)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        keyboard.touch(MotionEvent.ACTION_MOVE, 14f)
+        keyboard.secondFingerDown(14f)
+        assertEquals(tapped(KeyAction.Shift), typed)
+    }
+
+    private fun tapped(action: KeyAction): List<Pair<KeyAction, Int>> = listOf(action to KeyboardLayouts.ACTION_TAP)
+
+    private fun path(vararg down: Float, across: Float = 0f): List<Pair<KeyAction, Int>> {
+        typed.clear()
+        val keyboard = keyboard(1, shuangpin)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        down.forEach { keyboard.touch(MotionEvent.ACTION_MOVE, it, across) }
+        keyboard.touch(MotionEvent.ACTION_UP, down.last(), across)
+        return typed.toList()
+    }
+
+    @Test
+    fun withSymbolSwipesOffADriftingTapIsStillATap() {
+        assertSwipe(0, 14f, KeySpelling(), KeyAction.Shift, KeyboardLayouts.ACTION_TAP)
     }
 
     @Test
@@ -141,7 +208,7 @@ class SeparatorShiftSwipeTest {
     @Test
     fun aTapThatDriftsALittleStillSeparates() {
         val keyboard = keyboard(1, composingFullPinyin)
-        keyboard.swipe(22f)
+        keyboard.swipe(12f)
         assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Separator to KeyboardLayouts.ACTION_TAP), typed)
     }
 

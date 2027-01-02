@@ -247,6 +247,7 @@ class KeyboardView : View {
     private var keyBorderStroke = false
     private var popupOnKeyPress = true
     private var keyCornerHints = false
+    private var shiftCornerHint = false
     private var letterCase = LetterKeyCase.LOWER
     private val lettersUpper: Boolean
         get() = letterCase == LetterKeyCase.UPPER || (letterCase == LetterKeyCase.UPPER_IN_CHINESE && chineseState)
@@ -372,6 +373,7 @@ class KeyboardView : View {
         keyBorderStroke = ThemeManager.keyBorderStroke(context)
         popupOnKeyPress = settings.popupOnKeyPress()
         keyCornerHints = settings.keyCornerHints()
+        shiftCornerHint = settings.shiftCornerHint()
         letterCase = settings.letterKeyCase()
         spaceNamed = settings.spaceLabelShown()
         microphoneOnSpace = !settings.voiceKeyOnToolbar()
@@ -1118,14 +1120,14 @@ class KeyboardView : View {
         skin?.clip(canvas) ?: canvas.clipRect(rect)
         slideFace.drawLetter(canvas, letter, rect, progress, slideDirection)
         canvas.restoreToCount(saved)
-        drawArriving(canvas, symbol, rect, progress)
+        drawArriving(canvas, symbol, rect, progress, keyCornerHints)
     }
 
-    private fun drawArriving(canvas: Canvas, symbol: String, rect: RectF, progress: Float) {
+    private fun drawArriving(canvas: Canvas, symbol: String, rect: RectF, progress: Float, hinted: Boolean) {
         val across = cornerMiddle(symbol, rect)
         val baseline = cornerBaseline(rect)
         val inward = skin?.let { it.cornerInset(symbol, across, baseline, subPaint) }
-        val printed = keyCornerHints && (skin == null || inward != null)
+        val printed = hinted && (skin == null || inward != null)
         val corner = slideFace.centreOf(symbol, across - (inward ?: 0f), baseline + (inward ?: 0f), subPaint)
         val saved = canvas.save()
         skin?.clip(canvas) ?: canvas.clipRect(rect)
@@ -1147,14 +1149,14 @@ class KeyboardView : View {
         subPaint.textSize = labelSp(11f)
         val progress = if (swipeTurnsKey) symbolSlide.progress(key) else 0f
         if (progress == 0f) {
-            if (keyCornerHints && symbolSwipe() != null) drawCorner(canvas, SPELLING_CUT, rect)
+            if (shiftCornerHint && symbolSwipe() != null) drawCorner(canvas, SPELLING_CUT, rect)
             return face()
         }
         slideFace.drawLeaving(canvas, rect, progress, slideDirection, face)
         textPaint.color = color
         textPaint.typeface = regularTypeface
         textPaint.textSize = letterSp(LETTER_SP) * letterFit
-        drawArriving(canvas, SPELLING_CUT, rect, progress)
+        drawArriving(canvas, SPELLING_CUT, rect, progress, shiftCornerHint)
     }
 
     private fun cornerMiddle(symbol: String, rect: RectF): Float {
@@ -1571,22 +1573,27 @@ class KeyboardView : View {
                 mainHandler.removeCallbacks(longPressRunnable)
                 if (!sliding || !swipeShowsBubble) popup?.dismissPreview()
             }
-            swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
+            swipeIntent(key.action, dx / dp(1f), dy / dp(1f), reachTowards(key, dy))?.let { follow(key, it) }
         }
         if (clearShowing) aimSlide()
     }
 
     private val slideDirection: Int get() = if (symbolSwipe() == KeyboardLayouts.ACTION_SWIPE_UP) -1 else 1
 
+    private fun reachTowards(key: KeyboardLayouts.Key, down: Float): SymbolReach =
+        if (turnsIntoSymbol(key) && down * slideDirection > 0f) symbolReach(key.action) else LETTER_REACH
+
     private fun slideSymbol(key: KeyboardLayouts.Key, across: Float, down: Float): Boolean {
         if (longPressFired || !turnsIntoSymbol(key)) return false
         val along = down * slideDirection
+        val reach = symbolReach(key.action)
         if (swiped) {
-            if (along >= SLIDE_BACK_DP) return true
+            if (along >= reach.backDp) return true
             swiped = false
             swipeAction = -1
         }
-        val progress = slideProgress(across, along)
+        val progress = slideProgress(across, along, reach)
+        if (progress > 0f && key.action == KeyAction.Shift) mainHandler.removeCallbacks(longPressRunnable)
         showSlideBubble(key, progress)
         symbolSlide.follow(key, progress, AnimationUtils.currentAnimationTimeMillis())
         invalidate()
@@ -1851,10 +1858,15 @@ class KeyboardView : View {
             if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) {
                 listener.onKey(acting(key, swipe), swipe)
             }
-        } else {
+        } else if (interrupted || !shiftStoppedShort(key)) {
             landing?.let(listener::onLanding)
             listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
         }
+    }
+
+    private fun shiftStoppedShort(key: KeyboardLayouts.Key): Boolean {
+        if (key.action != KeyAction.Shift || !turnsIntoSymbol(key)) return false
+        return (fingerY - downY) / dp(1f) * slideDirection >= symbolReach(key.action).backDp
     }
 
     private val brushed: Boolean

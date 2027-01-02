@@ -107,6 +107,7 @@ object SettingNeeds {
             SettingKeys.AndroidKeyBorder.KEY to skin,
             SettingKeys.AndroidKeyBorderStroke.KEY to skin + turnedOn(SettingKeys.AndroidKeyBorder),
             SettingKeys.AndroidKeyRadius.KEY to skin,
+            SettingKeys.AndroidShiftCornerHint.KEY to listOf(turnedOn(SettingKeys.AndroidKeyCornerHints)),
             SettingKeys.AppearanceFirstCandidateBackground.KEY to skin,
             SettingKeys.AndroidVibrateAmplitude.KEY to listOf(
                 vibrating,

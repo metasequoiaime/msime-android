@@ -154,6 +154,8 @@ class SettingsStore(context: Context) {
 
     fun keyCornerHints(): Boolean = read(SettingKeys.AndroidKeyCornerHints)
 
+    fun shiftCornerHint(): Boolean = keyCornerHints() && read(SettingKeys.AndroidShiftCornerHint)
+
     fun letterKeyCase(): LetterKeyCase = when (choose(SettingKeys.AndroidLetterKeyCase)) {
         UPPER -> LetterKeyCase.UPPER
         UPPER_CHINESE -> LetterKeyCase.UPPER_IN_CHINESE

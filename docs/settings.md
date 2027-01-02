@@ -108,6 +108,7 @@
 | `android.pinyin_swipe_symbols` | 空 |  | 拼音键盘自定义滑动符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.popup_on_key_press` | 开 |  | 按键气泡 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.quanpin_helpcode_strict` | 关 |  | 九宫格辅助码严格筛选 | [nine-key](features/nine-key.md) |
+| `android.shift_corner_hint` | 开 |  | Shift 键显示分词符号 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.show_candidate_comment` | 关 |  | 候选下方标拼音 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.shuangpin_custom` | 空 |  | 自定义双拼方案 | [shuangpin](features/shuangpin.md) |
 | `android.sound_mode` | follow_system | follow_system, enabled, disabled | 按键音效 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

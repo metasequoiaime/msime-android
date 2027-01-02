@@ -483,6 +483,7 @@ object DesignPages {
                             SettingKeys.AndroidPopupOnKeyPress.KEY,
                             SettingKeys.AndroidSymbolNumberKeys.KEY,
                             SettingKeys.AndroidKeyCornerHints.KEY,
+                            SettingKeys.AndroidShiftCornerHint.KEY,
                             SettingKeys.AndroidLongPressDelay.KEY,
                             SettingKeys.AndroidKeepUppercase.KEY,
                             SettingKeys.AndroidCandidateSwipePaging.KEY

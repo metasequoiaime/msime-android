@@ -25,10 +25,14 @@ class SymbolSlideTest {
 
     @Test
     fun theFingerThatCountsAsASwipeIsTheOneThatFinishesTheSlide() {
-        for (across in 0..40) {
-            for (along in 0..60) {
-                val swipes = swipeIntent(key.action, across.toFloat(), along.toFloat()) != null
-                assertEquals("$across $along", swipes, slideProgress(across.toFloat(), along.toFloat()) == 1f)
+        for (action in listOf(key.action, KeyAction.Shift)) {
+            val reach = symbolReach(action)
+            for (across in 0..40) {
+                for (along in 0..60) {
+                    val swipes = swipeIntent(action, across.toFloat(), along.toFloat(), reach) != null
+                    val progress = slideProgress(across.toFloat(), along.toFloat(), reach)
+                    assertEquals("$action $across $along", swipes, progress == 1f)
+                }
             }
         }
     }

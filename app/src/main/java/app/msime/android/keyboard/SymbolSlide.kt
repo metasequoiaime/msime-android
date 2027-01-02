@@ -14,7 +14,6 @@ import kotlin.math.abs
 import kotlin.math.exp
 
 internal const val SLIDE_FACE_START_DP = 10f
-internal const val SLIDE_BACK_DP = 20f
 private const val FOLLOWING = 60f
 private const val RETURNING = 30f
 private const val ARRIVED = 0.98f
@@ -27,9 +26,9 @@ private const val LETTER_DRIFT = 0.34f
 private const val LETTER_SHRINK = 0.4f
 private const val LETTER_FADE = 1.4f
 
-internal fun slideProgress(acrossDp: Float, alongDp: Float): Float {
-    val reached = (alongDp - SLIDE_FACE_START_DP) / (LETTER_REACH_DP - SLIDE_FACE_START_DP)
-    val steep = if (acrossDp == 0f) 1f else alongDp / (abs(acrossDp) * STEEPNESS)
+internal fun slideProgress(acrossDp: Float, alongDp: Float, reach: SymbolReach = LETTER_REACH): Float {
+    val reached = (alongDp - SLIDE_FACE_START_DP) / (reach.travelDp - SLIDE_FACE_START_DP)
+    val steep = if (acrossDp == 0f) 1f else alongDp / (abs(acrossDp) * reach.steepness)
     return minOf(reached, steep).coerceIn(0f, 1f)
 }
 
