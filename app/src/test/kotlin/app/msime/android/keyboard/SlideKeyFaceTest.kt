@@ -216,10 +216,17 @@ class SlideKeyFaceTest {
     }
 
     @Test
-    fun aSlideThatTypesNoSymbolLeavesTheLetter() {
+    fun aSlideWhileComposingShowsTheSymbolToo() {
         val composing = keyboard { setSpelling(KeySpelling(composing = true, chinese = true)) }
         composing.slide('w', 40f)
-        assertTrue("w" in composing.after(200))
+        assertFalse("w" in composing.after(200))
+    }
+
+    @Test
+    fun aSlideThatTypesNoSymbolLeavesTheLetter() {
+        val quick = keyboard { setSpelling(KeySpelling(composing = true, chinese = true, quickMode = true)) }
+        quick.slide('w', 40f)
+        assertTrue("w" in quick.after(200))
 
         val blank = keyboard { setSwipeSymbols(SwipeTable(mapOf("w" to "")), true, false) }
         blank.slide('w', 40f)

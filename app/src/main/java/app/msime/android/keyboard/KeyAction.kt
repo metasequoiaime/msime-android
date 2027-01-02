@@ -39,7 +39,14 @@ sealed interface KeyAction {
 
     data class Direct(val char: Char) : KeyAction
 
-    data class Swiped(val key: KeyboardLayouts.Key, val gesture: Int, val symbol: String) : KeyAction
+    data class Swiped(val key: KeyboardLayouts.Key, val gesture: Int, val typed: KeyAction) : KeyAction {
+        val symbol: String
+            get() = when (typed) {
+                is Punctuation -> typed.ascii.toString()
+                is Literal -> typed.text
+                else -> ""
+            }
+    }
 
     data class Tool(val tool: ToolbarTool) : KeyAction
 

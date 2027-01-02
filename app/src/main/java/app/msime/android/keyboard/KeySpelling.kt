@@ -8,5 +8,6 @@ data class KeySpelling(
     val composing: Boolean = false,
     val chinese: Boolean = false,
     val separates: Boolean = false,
-    val confirms: Boolean = false
+    val confirms: Boolean = false,
+    val quickMode: Boolean = false
 )

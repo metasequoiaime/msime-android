@@ -58,13 +58,13 @@ class SwipeHintServiceTest {
     }
 
     @Test
-    fun aSwipeWhileSpellingThatTypesTheLetterLeavesTheHint() {
+    fun aSwipeWhileSpellingPutsTheHintAway() {
         val keyboard = ServiceHarness()
         keyboard.fingers().tap("n")
 
         keyboard.fingers().swipe("i", up = false)
 
-        assertEquals("ni", keyboard.engine.preedit())
-        assertTrue(hintShown())
+        assertFalse(keyboard.engine.composing())
+        assertFalse(hintShown())
     }
 }

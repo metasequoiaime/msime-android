@@ -1,7 +1,9 @@
 package app.msime.android.service
 
+import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
+import app.msime.android.engine.enterMode
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyAlternatives
 import app.msime.android.keyboard.KeyboardLayouts
@@ -120,7 +122,66 @@ class TouchSymbolTest {
     }
 
     @Test
-    fun aSwipeTheEngineRefusesWhileComposingStillTypesTheLetter() {
+    fun aSwipeTheEngineRefusesWhileComposingCommitsTheCandidateThenTheSymbol() {
+        for ((letter, symbol) in listOf("a" to "@", "q" to "1", "m" to "？", "k" to "（")) {
+            val harness = shuangpin(0)
+            harness.type("ni")
+            val first = harness.engine.candidates().first().text
+            harness.swipeDown(letter)
+            assertEquals("$first$symbol", harness.committed.joinToString(""))
+            assertEquals("", harness.engine.raw())
+        }
+    }
+
+    @Test
+    fun aSwipeCommitsTheSameTextAsThePunctuationKey() {
+        for ((mark, letter) in listOf('?' to "m", ';' to "b")) {
+            val tapped = shuangpin(0)
+            tapped.type("nihk")
+            tapped.press(KeyAction.Punctuation(mark))
+            val swiped = shuangpin(0)
+            swiped.type("nihk")
+            swiped.swipeDown(letter)
+            assertEquals(tapped.committed.joinToString(""), swiped.committed.joinToString(""))
+        }
+    }
+
+    @Test
+    fun aSwipeAfterPickingPartOfThePhraseCommitsAllOfIt() {
+        fun picked(finish: ServiceHarness.() -> Unit): String {
+            val harness = shuangpin(0)
+            harness.type("nihkuijp")
+            harness.input.select(harness.engine.candidates().indexOfFirst { it.text == "你好" })
+            assertTrue(harness.engine.composing())
+            harness.finish()
+            return harness.committed.joinToString("")
+        }
+        assertEquals(picked { press(KeyAction.Punctuation('?')) }, picked { swipeDown("m") })
+    }
+
+    @Test
+    fun aQuickModeTakesTheDigitOnTheCornerAsItsCode() {
+        val harness = ServiceHarness()
+        assertTrue(harness.engine.enterMode('V'))
+        harness.type("1")
+        harness.swipeDown("q")
+        assertEquals("v11", harness.engine.raw().lowercase())
+        assertTrue(harness.committed.isEmpty())
+    }
+
+    @Test
+    fun anAddressFieldKeepsTheLettersBeforeASwipedSymbol() {
+        for ((letter, symbol) in listOf("a" to "@", "v" to ":")) {
+            val harness = ServiceHarness(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+            harness.type("ni")
+            harness.swipeDown(letter)
+            assertEquals("ni$symbol", harness.committed.joinToString(""))
+        }
+    }
+
+    @Test
+    fun aKeyWithNoSymbolStillTypesItsLetterWhileComposing() {
+        settingsPreferences().edit().putString("android.pinyin_swipe_symbols", "{\"a\":\"\"}").commit()
         val harness = shuangpin(0)
         harness.type("ni")
         harness.swipeDown("a")

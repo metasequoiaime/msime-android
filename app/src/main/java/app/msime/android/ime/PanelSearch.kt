@@ -227,7 +227,7 @@ class PanelSearch(
     override fun onKey(key: KeyboardLayouts.Key, action: Int) {
         if (action == KeyboardLayouts.ACTION_LONG_PRESS) return
         when (val pressed = key.action) {
-            is KeyAction.Swiped -> onKey(pressed.key, KeyboardLayouts.ACTION_TAP)
+            is KeyAction.Swiped -> type(pressed.symbol)
             is KeyAction.Letter -> type(pressed.char.toString())
             is KeyAction.Punctuation -> type(pressed.ascii.toString())
             is KeyAction.Literal -> type(pressed.text)
