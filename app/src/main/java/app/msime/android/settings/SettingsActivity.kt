@@ -13,6 +13,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.BaseInputConnection
@@ -60,6 +61,7 @@ import app.msime.android.settings.ui.SettingsPreview
 import app.msime.android.settings.ui.SettingsSearch
 import app.msime.android.settings.ui.StoredSettings
 import app.msime.android.settings.ui.StyleSection
+import app.msime.android.settings.ui.TapOutside
 import app.msime.android.settings.ui.TraditionalDisplay
 import app.msime.android.settings.ui.WriteRule
 import app.msime.android.theme.Design
@@ -95,6 +97,7 @@ class SettingsActivity : RestylingActivity() {
     private var heroCover: () -> Int = { 0 }
     private var design: DesignPage? = null
     private var upgrade: UpgradeNotices? = null
+    private var tapOutside: TapOutside? = null
     private val prerequisites by lazy { Prerequisites(this) }
     private val prompts by lazy { ConsentPrompts(this, decorate = display::apply) }
 
@@ -202,6 +205,12 @@ class SettingsActivity : RestylingActivity() {
         super.onDestroy()
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val handled = super.dispatchTouchEvent(event)
+        tapOutside?.watch(event)
+        return handled
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
@@ -293,9 +302,11 @@ class SettingsActivity : RestylingActivity() {
         search.setBackgroundColor(Design.colors(this).bg)
         search.translationZ = Ui.dp(this, 1f).toFloat()
         search.outlineProvider = null
-        search.addView(searchBar(field))
+        val bar = searchBar(field)
+        search.addView(bar)
         content.addView(search)
         val scroll = findViewById<ScrollView>(R.id.settings_scroll)
+        tapOutside = TapOutside(field, bar, scroll)
         fun pinSearch() {
             search.translationY = (scroll.scrollY - search.top).coerceAtLeast(0).toFloat()
         }
