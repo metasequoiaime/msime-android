@@ -228,6 +228,10 @@ bash tools/trial_apk.sh <输出目录>   # 出 APK 与 .sha256
 每次用同一把钥匙，后一个包才能覆盖安装前一个。版本号取 `MSIME_VERSION_CODE`，
 要比上一个包大。
 
+内测版（构建类型 `beta`）是发给用户的包：应用编号 `app.msime.android.beta`，名字「水杉输入法内测版」，版本号取
+`versionName`，签名环境变量和试用包相同，只带 `arm64-v8a`，产物在 `app/build/outputs/apk/beta/`。
+它和 0.11.0 及更早的 `app.msime.android`、试用包都能同时装，数据各存各的。
+
 `bash tests/e2e/trial.sh` 用一次性钥匙编两个 x86_64 试用包，在模拟器上核覆盖安装后数据还在，并跑冒烟用例。
 
 ### 2.1 在模拟器上运行（x86_64）

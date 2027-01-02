@@ -50,7 +50,7 @@ android {
 
     signingConfigs {
         if (signingStore != null) {
-            create("trial") {
+            create("distribution") {
                 storeFile = file(signingStore)
                 storePassword = System.getenv("MSIME_SIGNING_STORE_PASSWORD")
                 keyAlias = System.getenv("MSIME_SIGNING_KEY_ALIAS")
@@ -76,7 +76,13 @@ android {
             matchingFallbacks += "release"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-trial" + (buildNumber?.let { ".$it" } ?: "")
-            signingConfig = signingConfigs.findByName("trial")
+            signingConfig = signingConfigs.findByName("distribution")
+        }
+        create("beta") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".beta"
+            signingConfig = signingConfigs.findByName("distribution")
         }
     }
 
@@ -229,6 +235,10 @@ abstract class NoticesTask : DefaultTask() {
         target.mkdirs()
         notices.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
     }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("beta")) { variant ->
+    variant.packaging.jniLibs.excludes.addAll("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
 }
 
 androidComponents.onVariants(androidComponents.selector().withBuildType("trial")) { variant ->
