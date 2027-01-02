@@ -74,7 +74,7 @@ class InputController(
         fun chosen(text: String)
     }
 
-    private val shift = ShiftState(settings::keepUppercase, ::wantsCapital)
+    private val shift = ShiftState(settings::keepUppercase, ::wantsCapital, SystemClock::uptimeMillis)
 
     val shiftOnce: Boolean get() = shift.active
 
@@ -163,6 +163,7 @@ class InputController(
     fun keyDown(key: KeyAction, gesture: Int) {
         val continues = KeyboardLayouts.isSpaceTap(key, gesture) || KeyboardLayouts.isMarkTap(key, gesture)
         if (!continues) disarm()
+        if (key != KeyAction.Shift) shift.partTaps()
         if (!KeyboardLayouts.isSpaceTap(key, gesture) && key != KeyAction.Delete) doubleSpace.forget()
     }
 
