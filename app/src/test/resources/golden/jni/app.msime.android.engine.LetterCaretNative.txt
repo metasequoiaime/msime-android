@@ -1,0 +1,2 @@
+caret (J)I static=true
+move (JI)Z static=true

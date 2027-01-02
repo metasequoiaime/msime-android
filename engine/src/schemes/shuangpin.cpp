@@ -231,18 +231,24 @@ class ShuangpinSchemeInput : public Scheme {
     bool completes_syllable(const CompositionView &composition, const SessionOptions &options, char ch) const {
         if (ch != ';' || !has_semicolon_final(profile_of(options))) return false;
         const HelpcodeSplit split = split_with(composition, options, ch);
-        if (!split.active()) return composition.keys.size() % 2 == 1;
-        const size_t length = composition.keys.size() + 1;
+        const size_t before = keys_before_caret(composition);
+        if (!split.active()) return before % 2 == 1;
+        const size_t length = before + 1;
         return std::any_of(split.readings.begin(), split.readings.end(), [length](const HelpcodeReading &reading) {
             return !reading.pinyin.empty() && reading.pinyin.size() % 2 == 0 && reading.pinyin.back() == ';' &&
                    static_cast<size_t>(reading.ends.back()) == length;
         });
     }
 
+    static size_t keys_before_caret(const CompositionView &composition) {
+        return composition.caret == kCaretAtEnd ? composition.keys.size() : static_cast<size_t>(composition.caret);
+    }
+
     HelpcodeSplit split_with(const CompositionView &composition, const SessionOptions &options, char ch) const {
         if (!options.helpcode_enabled || !sources_.helpcode) return {};
-        const std::string keys = composition.keys + ch;
-        const std::string typed = composition.literal() + ch;
+        const size_t before = keys_before_caret(composition);
+        const std::string keys = composition.keys.substr(0, before) + ch;
+        const std::string typed = composition.literal().substr(0, before) + ch;
         const CompositionView next{keys, typed, kCaretAtEnd, composition.fixed};
         return split_shuangpin_helpcode({profile_of(options), options, *sources_.helpcode, sources_.dictionary, next});
     }
