@@ -37,6 +37,25 @@ summary_en = "One Shift press locks capitals; when off, press twice to lock"
 level = "advanced"
 
 [[setting]]
+key = "android.language_key_plain_english"
+storage = "android.language_key_plain_english"
+type = "bool"
+default = false
+scope = "service"
+secret = false
+title = "地球键切到英文后直接上屏"
+title_en = "Globe key types English directly"
+page = "keyboard"
+section = "按键与手势"
+section_en = "Keys and gestures"
+order = 99
+summary = "不出候选；要英文联想，长按地球键选「英文」"
+summary_en = "No suggestions; hold the globe key and pick English to get them"
+synonyms = ["中英键", "语言键", "英文联想", "英文候选"]
+synonyms_en = ["language key", "word suggestions", "switch language"]
+level = "basic"
+
+[[setting]]
 key = "android.long_press_delay"
 storage = "long_press_delay"
 type = "int"

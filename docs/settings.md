@@ -95,6 +95,7 @@
 | `android.keyboard_skin_light` | 空 |  | 浅色键盘用的皮肤 | [skins](features/skins.md) |
 | `android.keyboard_theme` | auto | auto, material_light, material_dark, pixel_light, pixel_dark, nord_dark, amoled_black, transparent_dark, xuanzhi_light, yangliu_light, qiugui_light, dailan_dark, shuishan, light, paper, night, ink | 键盘主题 | [android-shell](features/android-shell.md) |
 | `android.keyboard_type` | full | full, nine, fourteen, eighteen | 键盘布局 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
+| `android.language_key_plain_english` | 关 |  | 地球键切到英文后直接上屏 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.learning` | 开 |  | 记住常用词 | [learning](features/learning.md) |
 | `android.letter_key_case` | lower | lower, upper, upper_chinese | 字母键显示 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |
 | `android.long_press_delay` | 300 | 100 到 700 | 长按延迟 | [toolbar-and-keyboard](features/toolbar-and-keyboard.md) |

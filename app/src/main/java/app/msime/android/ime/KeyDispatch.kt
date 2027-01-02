@@ -129,7 +129,7 @@ class KeyDispatch(
 
             KeyAction.Shift -> input.toggleShift()
 
-            KeyAction.Language -> toggleLanguage()
+            KeyAction.Language -> toggleLanguage(languages::tapLanguageKey)
 
             KeyAction.Symbols -> screen.openPanel(PanelTab.SYMBOL)
 
@@ -299,7 +299,7 @@ class KeyDispatch(
 
     private fun languageMenu() = languageMenu(
         service,
-        { if (it != languages.mode) toggleLanguage { languages.choose(it) } },
+        { if (!languages.shows(it)) toggleLanguage { languages.choose(it) } },
         screen.picker::show
     )
 
