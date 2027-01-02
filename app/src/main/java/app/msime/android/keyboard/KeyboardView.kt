@@ -1571,22 +1571,27 @@ class KeyboardView : View {
                 mainHandler.removeCallbacks(longPressRunnable)
                 if (!sliding || !swipeShowsBubble) popup?.dismissPreview()
             }
-            swipeIntent(key.action, dx / dp(1f), dy / dp(1f))?.let { follow(key, it) }
+            swipeIntent(key.action, dx / dp(1f), dy / dp(1f), reachTowards(key, dy))?.let { follow(key, it) }
         }
         if (clearShowing) aimSlide()
     }
 
     private val slideDirection: Int get() = if (symbolSwipe() == KeyboardLayouts.ACTION_SWIPE_UP) -1 else 1
 
+    private fun reachTowards(key: KeyboardLayouts.Key, down: Float): SymbolReach =
+        if (turnsIntoSymbol(key) && down * slideDirection > 0f) symbolReach(key.action) else LETTER_REACH
+
     private fun slideSymbol(key: KeyboardLayouts.Key, across: Float, down: Float): Boolean {
         if (longPressFired || !turnsIntoSymbol(key)) return false
         val along = down * slideDirection
+        val reach = symbolReach(key.action)
         if (swiped) {
-            if (along >= SLIDE_BACK_DP) return true
+            if (along >= reach.backDp) return true
             swiped = false
             swipeAction = -1
         }
-        val progress = slideProgress(across, along)
+        val progress = slideProgress(across, along, reach)
+        if (progress > 0f && key.action == KeyAction.Shift) mainHandler.removeCallbacks(longPressRunnable)
         showSlideBubble(key, progress)
         symbolSlide.follow(key, progress, AnimationUtils.currentAnimationTimeMillis())
         invalidate()
@@ -1851,10 +1856,15 @@ class KeyboardView : View {
             if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) {
                 listener.onKey(acting(key, swipe), swipe)
             }
-        } else {
+        } else if (interrupted || !shiftStoppedShort(key)) {
             landing?.let(listener::onLanding)
             listener.onKey(acting(key), KeyboardLayouts.ACTION_TAP)
         }
+    }
+
+    private fun shiftStoppedShort(key: KeyboardLayouts.Key): Boolean {
+        if (key.action != KeyAction.Shift || !turnsIntoSymbol(key)) return false
+        return (fingerY - downY) / dp(1f) * slideDirection >= symbolReach(key.action).backDp
     }
 
     private val brushed: Boolean
