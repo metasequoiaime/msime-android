@@ -30,41 +30,41 @@
     <string name="settings_group_other">Other</string>
     <string name="search_clear">Clear</string>
     <string name="design_page_input">Input</string>
-    <string name="design_page_input_summary">Default language, frequency, punctuation and state</string>
+    <string name="design_page_input_summary">Full and double pinyin, Wubi, fuzzy pinyin</string>
     <string name="design_page_helpcode">Helpcode</string>
-    <string name="design_page_helpcode_summary">Shuangpin and Quanpin helpcode</string>
-    <string name="design_page_ai">Sentences &amp; cloud</string>
-    <string name="design_page_ai_summary">Sentences, cloud candidates and AI suggestions</string>
+    <string name="design_page_helpcode_summary">Narrow homophones by character shape</string>
+    <string name="design_page_ai">Sentences &amp; suggestions</string>
+    <string name="design_page_ai_summary">Sentences, next words, cloud, AI suggestions</string>
     <string name="design_page_translation">Translation &amp; English</string>
-    <string name="design_page_translation_summary">Chinese/English candidate translation and keys</string>
+    <string name="design_page_translation_summary">Translate as you type, glosses, services</string>
     <string name="design_page_shortcut">Shortcuts</string>
-    <string name="design_page_shortcut_summary">Gestures, keys and physical keyboard</string>
+    <string name="design_page_shortcut_summary">Keyboard gestures, physical keyboard</string>
     <string name="design_page_dict">Dictionaries</string>
-    <string name="design_page_dict_summary">Dictionaries, seed dictionary and import/export</string>
+    <string name="design_page_dict_summary">Look up, add, import and export words</string>
     <string name="design_page_appearance">Appearance</string>
-    <string name="design_page_appearance_summary">Theme, candidate bar and fonts</string>
+    <string name="design_page_appearance_summary">Dark mode, layout, size, fonts, vibration</string>
     <string name="design_page_skin">Skins</string>
-    <string name="design_page_skin_summary">Keyboard skins and colours</string>
+    <string name="design_page_skin_summary">Light and dark skins, import and export</string>
     <string name="design_page_toolbar">Toolbar</string>
-    <string name="design_page_toolbar_summary">Toolbar tools and order</string>
+    <string name="design_page_toolbar_summary">Choose and arrange the buttons above the keys</string>
     <string name="design_page_voice">Voice input</string>
-    <string name="design_page_voice_summary">Recognition, polishing and recording</string>
+    <string name="design_page_voice_summary">Recognition, polishing, recording</string>
     <string name="design_page_handwriting">Handwriting board</string>
-    <string name="design_page_handwriting_summary">Language, ink and stroke width</string>
+    <string name="design_page_handwriting_summary">Language, stroke width</string>
     <string name="design_page_tools">Utilities</string>
-    <string name="design_page_tools_summary">Clipboard, mixed candidates and quick input</string>
+    <string name="design_page_tools_summary">Clipboard, mixed English, quick input</string>
     <string name="design_page_stats">Statistics</string>
-    <string name="design_page_stats_summary">Characters, speed and activity calendar</string>
+    <string name="design_page_stats_summary">Characters, speed, activity calendar</string>
     <string name="design_page_sync">Data sync</string>
-    <string name="design_page_sync_summary">Upload snapshots and restore by device</string>
+    <string name="design_page_sync_summary">Back up and restore with WebDAV or S3</string>
     <string name="design_page_help">Help</string>
-    <string name="design_page_help_summary">Getting started and basics</string>
+    <string name="design_page_help_summary">Getting started, FAQ</string>
     <string name="design_page_about">About</string>
-    <string name="design_page_about_summary">Version, licences and privacy</string>
+    <string name="design_page_about_summary">Updates, licences, privacy</string>
     <string name="design_page_feedback">Feedback</string>
-    <string name="design_page_feedback_summary">GitHub, QQ group and Telegram</string>
+    <string name="design_page_feedback_summary">GitHub, QQ group, Telegram</string>
     <string name="design_page_advanced">Advanced</string>
-    <string name="design_page_advanced_summary">Proxy, user data and logs</string>
+    <string name="design_page_advanced_summary">Proxy, data import and export, logs</string>
     <string name="design_section_default_state">Default state</string>
     <string name="design_section_smart_punctuation">Smart punctuation</string>
     <string name="design_section_fuzzy">Fuzzy pinyin</string>
@@ -201,8 +201,8 @@
     <string-array name="faq_topics">
         <item>How do I enable the keyboard and switch to it?|Open this app, tap \"Enable keyboard\" and turn the keyboard on in system settings, then pick it in the keyboard list that appears, or tap \"Switch keyboard\". You are done when the try-out field shows.</item>
         <item>Where are my old words, phrases and settings after an upgrade?|They are brought over on first start. Words and phrases are on the home page under the dictionary entry. What came over and what is still missing is listed on the old data page under Advanced. Switches that send content out are not turned on for you.</item>
-        <item>Does it go online, and how do I turn online features on?|Every online feature ships turned off and is enabled one by one on the Sentences &amp; cloud, Translation &amp; English, Voice input and Data sync pages. Update checks and dictionary or model downloads happen only when you tap them. The privacy page says what is sent.</item>
-        <item>I typed a capital first letter. Why is the first candidate the letters themselves?|So that names, abbreviations and English words are easy to type. Chinese candidates follow. If you do not want it, turn it off on the Sentences &amp; cloud page.</item>
+        <item>Does it go online, and how do I turn online features on?|Every online feature ships turned off and is enabled one by one on the Sentences &amp; suggestions, Translation &amp; English, Voice input and Data sync pages. Update checks and dictionary or model downloads happen only when you tap them. The privacy page says what is sent.</item>
+        <item>I typed a capital first letter. Why is the first candidate the letters themselves?|So that names, abbreviations and English words are easy to type. Chinese candidates follow. If you do not want it, turn it off on the Sentences &amp; suggestions page.</item>
         <item>How do I type English on the 9-key layout?|Switch to English with the language key, type on the number keys and press space for the first candidate. A separate setting decides whether English is mixed into Chinese input.</item>
         <item>How do I import a dictionary?|Open the dictionary from the home page and choose the import files menu item. A list of words without readings is imported from the pinyin tab, which adds the readings.</item>
         <item>How do I import a skin?|Open my skins under appearance settings and import a JSON file exported by this app or by the old release. On that page pick Light keyboard or Dark keyboard, then tap a skin; the keyboard wears it the next time it opens.</item>
@@ -253,9 +253,4 @@
         <item>睡</item>
         <item>说</item>
     </string-array>
-    <string name="summary_off">Off</string>
-    <string name="summary_ranking">Ranking: %1$s</string>
-    <string name="summary_toolbar">%1$d tools placed</string>
-    <string name="summary_from_chinese">Chinese → %1$s</string>
-    <string name="summary_from_english">English → %1$s</string>
 </resources>

@@ -322,15 +322,6 @@ class ToolbarLayoutServiceTest {
     fun aFullRowIsWithinReachSideways() = reachesEveryButton(800, 360)
 
     @Test
-    fun theSummaryCountsWhatCanBeRemoved() {
-        val settings = ToolbarSettings(SettingsStore(application))
-        settingsPreferences().edit().putString(SettingKeys.AndroidToolbarItems.STORAGE, CLASSIC_ROW).commit()
-        assertEquals(3, settings.placedTools())
-        settingsPreferences().edit().putString(SettingKeys.AndroidToolbarLayout.STORAGE, "free").commit()
-        assertEquals(4, settings.placedTools())
-    }
-
-    @Test
     fun turningOnTheFreeOrderKeepsTheEmojiButton() {
         val harness = ServiceHarness()
         settingsPreferences().edit().putString(SettingKeys.AndroidToolbarLayout.STORAGE, "free").commit()

@@ -30,41 +30,41 @@
     <string name="settings_group_other">其他</string>
     <string name="search_clear">清除</string>
     <string name="design_page_input">输入</string>
-    <string name="design_page_input_summary">默认语言、调频、标点与默认状态</string>
+    <string name="design_page_input_summary">全拼、双拼、五笔、模糊音、标点</string>
     <string name="design_page_helpcode">辅助码</string>
-    <string name="design_page_helpcode_summary">双拼与全拼辅助码</string>
-    <string name="design_page_ai">整句与云候选</string>
-    <string name="design_page_ai_summary">整句、云候选与 AI 联想</string>
+    <string name="design_page_helpcode_summary">用字形码筛选同音字</string>
+    <string name="design_page_ai">整句与联想</string>
+    <string name="design_page_ai_summary">整句、下一个词、云候选、AI 联想</string>
     <string name="design_page_translation">翻译与英文候选</string>
-    <string name="design_page_translation_summary">中英候选翻译与服务密钥</string>
+    <string name="design_page_translation_summary">边打边译、候选译文、翻译服务</string>
     <string name="design_page_shortcut">快捷键</string>
-    <string name="design_page_shortcut_summary">手势、按键与外接键盘</string>
+    <string name="design_page_shortcut_summary">键盘手势、外接键盘</string>
     <string name="design_page_dict">词库</string>
-    <string name="design_page_dict_summary">词库、种子词库与导入导出</string>
+    <string name="design_page_dict_summary">查词、加词、导入导出</string>
     <string name="design_page_appearance">外观</string>
-    <string name="design_page_appearance_summary">主题、候选条与字体</string>
+    <string name="design_page_appearance_summary">深浅色、布局、大小、字体、震动</string>
     <string name="design_page_skin">皮肤</string>
-    <string name="design_page_skin_summary">键盘皮肤与配色</string>
+    <string name="design_page_skin_summary">浅色与深色皮肤、导入导出</string>
     <string name="design_page_toolbar">工具栏</string>
-    <string name="design_page_toolbar_summary">工具栏工具与顺序</string>
+    <string name="design_page_toolbar_summary">选择和排列键盘上方的按钮</string>
     <string name="design_page_voice">语音输入</string>
-    <string name="design_page_voice_summary">识别、润色与录音</string>
+    <string name="design_page_voice_summary">识别服务、文本润色、录音</string>
     <string name="design_page_handwriting">手写识别板</string>
-    <string name="design_page_handwriting_summary">语言、笔迹与粗细</string>
+    <string name="design_page_handwriting_summary">识别语言、笔迹粗细</string>
     <string name="design_page_tools">实用功能</string>
-    <string name="design_page_tools_summary">剪贴板、候选混输与快捷输入</string>
+    <string name="design_page_tools_summary">剪贴板、中英混打、快捷输入</string>
     <string name="design_page_stats">统计</string>
-    <string name="design_page_stats_summary">输入字数、速度与活跃日历</string>
+    <string name="design_page_stats_summary">输入字数、速度、活跃日历</string>
     <string name="design_page_sync">数据同步</string>
-    <string name="design_page_sync_summary">上传快照与按设备恢复</string>
+    <string name="design_page_sync_summary">用 WebDAV 或 S3 备份和恢复</string>
     <string name="design_page_help">帮助</string>
-    <string name="design_page_help_summary">快速上手与基本功能</string>
+    <string name="design_page_help_summary">快速上手、常见问题</string>
     <string name="design_page_about">关于</string>
-    <string name="design_page_about_summary">版本、许可与隐私</string>
+    <string name="design_page_about_summary">版本更新、开源许可、隐私</string>
     <string name="design_page_feedback">反馈</string>
-    <string name="design_page_feedback_summary">GitHub、QQ 群与 Telegram</string>
+    <string name="design_page_feedback_summary">GitHub、QQ 群、Telegram</string>
     <string name="design_page_advanced">高级</string>
-    <string name="design_page_advanced_summary">代理、用户数据与日志</string>
+    <string name="design_page_advanced_summary">网络代理、数据导入导出、日志</string>
     <string name="design_section_default_state">默认状态</string>
     <string name="design_section_smart_punctuation">智能标点</string>
     <string name="design_section_fuzzy">模糊音</string>
@@ -201,8 +201,8 @@
     <string-array name="faq_topics">
         <item>怎么启用并切换到本键盘？|打开本应用首页，按「启用键盘」在系统设置里打开和本应用同名的键盘，回来后在弹出的键盘列表里选它；没弹出就按「切换键盘」。首页出现试打框就好了。</item>
         <item>升级以后，旧的词、快捷短语和设置在哪？|首次启动时自动搬过来，词和快捷短语在首页「词库」里看。接过来了什么、还差什么，在设置的「高级」里的「旧版数据」；会向外发送内容的开关不会自动打开。</item>
-        <item>它会联网吗？怎么开联网功能？|联网功能出厂全部关闭，要自己逐项打开，位置在设置的「整句与云候选」「翻译与英文候选」「语音输入」和「数据同步」。检查更新和下载词典、模型只在你点按钮时联网，送出什么见「隐私与联网」。</item>
-        <item>首字母打大写，为什么第一个候选是原样的字母？|方便打人名、缩写和英文词，中文候选排在它后面。不需要时在「整句与云候选」页里关掉「大写开头原样输入」。</item>
+        <item>它会联网吗？怎么开联网功能？|联网功能出厂全部关闭，要自己逐项打开，位置在设置的「整句与联想」「翻译与英文候选」「语音输入」和「数据同步」。检查更新和下载词典、模型只在你点按钮时联网，送出什么见「隐私与联网」。</item>
+        <item>首字母打大写，为什么第一个候选是原样的字母？|方便打人名、缩写和英文词，中文候选排在它后面。不需要时在「整句与联想」页里关掉「大写开头原样输入」。</item>
         <item>九宫格怎么打英文？|按键盘上的语言键切到英文，直接按数字键组词，空格上屏首选。中文状态下要不要混出英文，由「实用功能」页里的「九键英文」决定。</item>
         <item>怎么导入词库？|在首页进「词库」，从右上角菜单选「导入文件」。只有词语没有读音的清单，在拼音页签选「导入词语（自动注音）」。</item>
         <item>怎么导入皮肤？|在设置的「外观」里进「我的皮肤」，按「导入皮肤文件」，支持本应用和旧版导出的 JSON。在页上分别选「浅色键盘」或「深色键盘」，再点一套皮肤，下次弹出键盘时就换上。</item>
@@ -253,9 +253,4 @@
         <item>睡</item>
         <item>说</item>
     </string-array>
-    <string name="summary_off">已关闭</string>
-    <string name="summary_ranking">调频%1$s</string>
-    <string name="summary_toolbar">已放置 %1$d 个工具</string>
-    <string name="summary_from_chinese">中文 → %1$s</string>
-    <string name="summary_from_english">英文 → %1$s</string>
 </resources>

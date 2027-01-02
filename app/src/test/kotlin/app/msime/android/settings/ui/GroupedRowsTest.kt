@@ -28,6 +28,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
+private const val LONGEST_DESCRIPTION = 24
+
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN")
 class GroupedRowsTest {
@@ -203,24 +205,48 @@ class GroupedRowsTest {
         assertTrue(page.texts().any { "「输入」页" in it })
     }
 
-    @Test
-    fun theHomeNamesWhatIsInUseAndCatchesUpOnReturn() {
-        val intent = Intent(app, SettingsActivity::class.java)
-        val controller = Robolectric.buildActivity(SettingsActivity::class.java, intent).setup()
-        idle()
-        val home = controller.get()
-        assertTrue("全拼 · 调频一次置前" in home.texts())
-        assertTrue("已放置 4 个工具" in home.texts())
-        assertFalse("双拼" in home.texts())
+    private fun assertTheHomeDescribesEveryPage(texts: List<String>) {
+        for (page in DesignPages.all) {
+            val row = texts.indexOfLast { it == app.getString(page.titleRes) }
+            assertTrue(page.id, row >= 0)
+            assertEquals(page.id, app.getString(page.summaryRes), texts[row + 1])
+        }
+    }
 
+    @Test
+    fun theHomeSaysWhatEachPageChanges() = assertTheHomeDescribesEveryPage(open(null).texts())
+
+    @Test
+    fun theHomeKeepsItsDescriptionsWhateverIsInUse() {
+        val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
+        idle()
         controller.pause()
-        put(tail, true)
+        store.setInt(SettingKeys.InputSchema.STORAGE, 2)
         put(SettingKeys.GeneralCandidateTranslations, true)
+        ToolbarSettings(store).setToolbarItems(listOf("settings", "skin"))
         controller.resume()
         idle()
 
-        assertTrue("双拼" in home.texts())
-        assertTrue("中文 → 英语" in home.texts())
+        assertTheHomeDescribesEveryPage(controller.get().texts())
+        assertTheHomeDescribesEveryPage(open(null).texts())
+    }
+
+    @Test
+    fun aDescriptionIsShortAndSaysMoreThanTheTitle() {
+        val described = DesignPages.all.map { app.getString(it.titleRes) to app.getString(it.summaryRes) }
+        for ((title, summary) in described) {
+            assertFalse(title, summary.startsWith(title))
+            assertTrue(summary, summary.length in 5..LONGEST_DESCRIPTION)
+            assertFalse(summary, summary.endsWith("。"))
+        }
+        assertEquals(described.size, described.map { it.second }.toSet().size)
+    }
+
+    @Test
+    fun theSentencePageIsNamedForSuggestionsAndListsThem() {
+        val home = open(null).texts()
+        assertTrue("整句与联想" in home)
+        assertTrue("整句、下一个词、云候选、AI 联想" in home)
     }
 
     @Test
@@ -268,20 +294,6 @@ class GroupedRowsTest {
         open("helpcode").choose("末尾辅助码", "直接紧跟式")
 
         assertEquals(listOf(true, true, false, false), modes())
-    }
-
-    @Test
-    fun theHomeNamesTheRankingOfTheSchemeInUseAndCountsOnlyKnownTools() {
-        store.setInt(SettingKeys.InputSchema.STORAGE, 2)
-        ToolbarSettings(store).setToolbarItems(listOf("settings", "skin"))
-        store.raw().edit()
-            .putString(SettingKeys.AndroidToolbarItems.STORAGE, "settings,hide,skin,emoji,skin,gone")
-            .commit()
-
-        val home = open(null).texts()
-
-        assertTrue(home.toString(), "五笔 · 调频关闭" in home)
-        assertTrue(home.toString(), "已放置 2 个工具" in home)
     }
 
     @Test

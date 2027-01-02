@@ -271,7 +271,7 @@ class DesignSystemTest {
             .filterIsInstance<TextView>()
             .map { it.text.toString() }
             .toList()
-        assertTrue(shown.toString(), "全拼 · 调频一次置前" in shown)
+        assertTrue(shown.toString(), screen.getString(R.string.design_page_input_summary) in shown)
         assertTrue(shown.toString(), screen.getString(R.string.settings_group_input) in shown)
         val fab = descendants(screen.findViewById(android.R.id.content))
             .firstOrNull { it.contentDescription?.toString() == screen.getString(R.string.home_try_button) }
@@ -312,7 +312,7 @@ class DesignSystemTest {
             .filterIsInstance<TextView>()
             .map { it.text.toString() }
             .toList()
-        assertTrue(shown.toString(), "全拼 · 调频一次置前" in shown)
+        assertTrue(shown.toString(), screen.getString(R.string.design_page_input_summary) in shown)
     }
 
     @Test

@@ -30,8 +30,8 @@
     <string name="released_data_unexplained_gone">有一项旧数据没有带过来</string>
     <string name="released_data_secret">密钥需要重新填写：%1$s</string>
     <string name="released_data_translation">旧版配过翻译服务：本应用没有替你选服务，要用请到「翻译与英文候选」页打开「中文候选译文」，再选「中文候选在线翻译服务」；没带过来的密钥另有一行写明要重新填写</string>
-    <string name="released_data_ai">旧版选的 AI 服务商本应用没有，原来的配置仍在旧文件里；要用请到「整句与云候选」页打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
-    <string name="released_data_ai_gone">旧版选的 AI 服务商本应用没有；要用请到「整句与云候选」页打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
+    <string name="released_data_ai">旧版选的 AI 服务商本应用没有，原来的配置仍在旧文件里；要用请到「整句与联想」页打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
+    <string name="released_data_ai_gone">旧版选的 AI 服务商本应用没有；要用请到「整句与联想」页打开「AI 联想」，再到同页的「AI 服务商与密钥」里另选一家</string>
     <string name="released_data_settings">设置</string>
     <string name="released_data_secrets">服务密钥</string>
     <string name="released_data_words">用户词</string>

@@ -5,7 +5,6 @@
 package app.msime.android.panels
 
 import app.msime.android.settings.SettingKeys
-import app.msime.android.settings.ToolbarSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -37,7 +36,7 @@ class ToolbarOrderTest {
             order("emoji", "skin", "hide", "width", "trad", "punct", "symbols", "ai").ids
         )
         assertEquals(
-            ToolbarSettings.ALWAYS_SHOWN,
+            setOf("emoji", "hide", "menu", "mic"),
             (ToolbarTool.entries - ToolbarTool.arrangeable.toSet()).map { it.id }.toSet()
         )
     }
