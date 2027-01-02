@@ -61,6 +61,7 @@ std::string by_syllable(const HelpcodeReading &reading, const std::vector<std::s
         shown += syllables[i];
         const size_t end = std::min(reading.pinyin.size(), (i + 1) * kKeysPerSyllable);
         for (; mark != reading.marks.end() && mark->at <= end; ++mark) {
+            if (mark->text == "'" && i + 1 < syllables.size()) continue;
             if (mark->separated) shown += '\'';
             shown += mark->text;
         }
@@ -247,7 +248,7 @@ class ShuangpinSchemeInput : public Scheme {
     }
 
     bool helpcode_takes(const CompositionView &composition, const SessionOptions &options, char ch) const {
-        if (ch != ';' && ch != '`' && ch != '/') return false;
+        if (ch != ';' && ch != '`' && ch != '/' && ch != '\'') return false;
         return split_with(composition, options, ch).takes_last_key;
     }
 
