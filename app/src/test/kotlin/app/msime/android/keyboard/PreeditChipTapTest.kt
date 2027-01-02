@@ -34,14 +34,14 @@ class PreeditChipTapTest {
 
     private fun drawnCaretAt(position: Int): Float {
         show(position)
-        var left: Float? = null
+        var middle: Float? = null
         val canvas = object : Canvas() {
             override fun drawRect(l: Float, t: Float, r: Float, b: Float, paint: Paint) {
-                left = l
+                middle = (l + r) / 2f
             }
         }
         chip.draw(canvas)
-        return checkNotNull(left)
+        return checkNotNull(middle)
     }
 
     private fun carets(): List<Float> = (0..SPELLING.length).map(::drawnCaretAt)
@@ -117,5 +117,12 @@ class PreeditChipTapTest {
         assertFalse(touch(MotionEvent.ACTION_DOWN, chip.width / 2f))
         touch(MotionEvent.ACTION_UP, chip.width / 2f)
         assertEquals(emptyList<Int>(), tapped)
+    }
+
+    @Test
+    fun aHiddenCaretCanStillBePlaced() {
+        show(0)
+        chip.setText(SPELLING, null, placeable = true)
+        assertEquals(SPELLING.length, tap(chip.width - 1f))
     }
 }

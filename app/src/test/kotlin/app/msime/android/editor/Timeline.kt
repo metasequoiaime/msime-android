@@ -29,7 +29,7 @@ class Timeline {
 
         fun runHead() = waiting.removeFirst().action()
 
-        fun flush() = repeat(waiting.size) { runHead() }
+        fun flush() = repeat(waiting.size) { if (waiting.isNotEmpty()) runHead() }
     }
 
     private fun nextLane(): Lane? = lanes.filter { it.head != null }

@@ -237,8 +237,8 @@ page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
 order = 130
-summary = "组字时左右翻页，空闲时移动光标"
-summary_en = "Pages candidates while composing, moves the cursor otherwise"
+summary = "移动输入框里的光标，组字时移动拼写里的光标"
+summary_en = "Moves the cursor in the field, or in the spelling while composing"
 level = "advanced"
 
 [[setting]]

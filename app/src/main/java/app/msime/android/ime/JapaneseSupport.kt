@@ -41,6 +41,7 @@ class JapaneseSupport(
     private val mode: () -> Int,
     private val notify: (String) -> Unit,
     private val refresh: () -> Unit,
+    private val placeLetterCaret: (Int) -> Unit = {},
     private val resources: () -> OptionalResources = { optionalResources(context) }
 ) : KeyboardFeature {
     private var watch: AutoCloseable? = null
@@ -74,17 +75,18 @@ class JapaneseSupport(
         watch = null
     }
 
-    fun showReading(label: String?, swapped: List<Int> = emptyList()) {
+    fun showReading(label: String?, swapped: List<Int> = emptyList(), caret: LabelCaret? = null) {
         val target = chip ?: return
         val current = engine()
         if (mode() == MsimeEngine.MODE_JAPANESE && current != null) {
             target.setText(current.candidatePreedit(), current.candidateCaret())
         } else if (label != null) {
-            target.setText(label, swapped = swapped)
+            target.setText(label, caret?.drawn, swapped = swapped, placeable = caret != null)
         }
     }
 
     private fun placeCaret(index: Int) {
+        if (mode() != MsimeEngine.MODE_JAPANESE) return placeLetterCaret(index)
         val current = engine() ?: return
         seekCaret(index, current::candidateCaret, current::moveCaret)
         refresh()

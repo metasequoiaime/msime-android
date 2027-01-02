@@ -341,7 +341,7 @@
 6. `[` `]` 同时设为翻页键与以词定字时，翻页优先，见 [quanpin.md](quanpin.md)〈以词定字〉。
 7. 鼠标或触控板的滚轮在候选条和展开网格上翻页：向下是下页，向上是上页，一格一页。触控板的连续小幅滚动累计满一格才翻，一次滑动最多翻一页，停顿 150 毫秒后算下一次。没有候选、首页再上、末页再下时没有动作。`android.candidate_swipe_paging` 关闭时滚轮也不翻页。
 
-触屏用候选条左右滑动和空格滑动。候选条滑动另给一个开关 `android.candidate_swipe_paging`，默认开；关闭后只用空格滑动和展开网格。
+触屏用候选条左右滑动。候选条滑动有一个开关 `android.candidate_swipe_paging`，默认开；关闭后用展开网格。空格滑动移动拼写里的光标，不翻页。
 
 ### 快捷键
 
@@ -561,6 +561,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | `appearance.first_candidate_background` | 布尔 | 安卓关，Windows 开 | | 不画底色 |
 | `appearance.tsf_preedit_style` | 枚举 | `pinyin` | `raw` / `pinyin` / `empty` | |
 | `appearance.candidate_window_preedit_style` | 枚举 | `pinyin` | `pinyin` / `empty` / `raw` | |
+| `android.preedit_caret` | 布尔 | 开 | | 预编辑标签里的光标，见 [toolbar-and-keyboard.md](toolbar-and-keyboard.md)〈面板与预编辑标签的高度〉。本项是新增的 |
 | `appearance.tsf_preedit_shuangpin_quanpin` | 布尔 | 关 | | 见 [shuangpin.md](shuangpin.md)〈预编辑〉 |
 | `appearance.candidate_window_preedit_shuangpin_quanpin` | 布尔 | 安卓开，Windows 关 | | 同上 |
 | `appearance.theme_mode` | 枚举 | `system` | `system` / `light` / `dark` | |
@@ -655,7 +656,7 @@ Windows 的悬浮工具栏、屏幕键盘、手写和语音窗口主题不单列
 | 候选条与展开网格 | 翻页、展开、收起、长按 | 可用 |
 | 按键气泡、长按替代键 | 长按 `e` | 气泡与替代键面板 |
 | 角标滑动 | 默认设置下滑 `q` | 上屏 `1` |
-| 空格滑动 | 组字时、空闲时左右滑 | 翻页；移动光标 |
+| 空格滑动 | 组字时、空闲时左右滑 | 移动拼写里的光标；移动输入框里的光标 |
 | 退格手势 | 长按；左滑；滑回；松手；上滑清空；下滑撤回 | 拉出滑轨，不删；逐字符删掉；逐字符还原；保持当时的结果；清掉组字或光标前的正文；撤回上滑清掉的内容 |
 | Material 3、取色、17 套键盘主题、深色 | 逐个切换 | 生效 |
 | 内置字体 | 默认设置 | Noto Sans SC |

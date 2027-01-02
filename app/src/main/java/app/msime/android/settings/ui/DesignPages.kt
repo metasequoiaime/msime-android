@@ -444,6 +444,7 @@ object DesignPages {
                         R.string.design_section_preedit,
                         listOf(
                             SettingKeys.AppearanceCandidateWindowPreeditStyle.KEY,
+                            SettingKeys.AndroidPreeditCaret.KEY,
                             SettingKeys.AppearanceCandidateWindowPreeditShuangpinQuanpin.KEY,
                             SettingKeys.AppearanceTsfPreeditStyle.KEY,
                             SettingKeys.AppearanceTsfPreeditShuangpinQuanpin.KEY

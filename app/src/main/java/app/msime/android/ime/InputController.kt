@@ -17,13 +17,16 @@ import app.msime.android.engine.appendCharacters
 import app.msime.android.engine.chooseGridReading
 import app.msime.android.engine.discardComposition
 import app.msime.android.engine.forgetPunctuationPairs
+import app.msime.android.engine.gridCaret
 import app.msime.android.engine.gridSpelling
 import app.msime.android.engine.inputKana
 import app.msime.android.engine.interruptPunctuation
 import app.msime.android.engine.keyedText
 import app.msime.android.engine.leave
+import app.msime.android.engine.letterCaret
 import app.msime.android.engine.moveCaret
 import app.msime.android.engine.moveGridCaret
+import app.msime.android.engine.moveLetterCaret
 import app.msime.android.engine.pickedText
 import app.msime.android.engine.pressPunctuation
 import app.msime.android.engine.punctuationDeleted
@@ -89,7 +92,12 @@ class InputController(
     val singleCharacterToggle: KeyboardFeature by lazy { SingleCharacterToggle(engine, this) }
 
     val gridKeyboard: KeyboardFeature by lazy {
-        GridKeyboard(engine, this, NineKeyMarks(settings)::read) { languages.mode == MsimeEngine.MODE_CHINESE }
+        GridKeyboard(
+            engine,
+            this,
+            NineKeyMarks(settings)::read,
+            { settings.read(SettingKeys.AndroidPreeditCaret) }
+        ) { languages.mode == MsimeEngine.MODE_CHINESE }
     }
 
     private val watch = CursorWatch()
@@ -143,12 +151,16 @@ class InputController(
             return
         }
         when {
+            composingStart >= 0 && editor.placedInPreedit(start..end, composingStart..composingEnd) -> return
+
             composingStart >= 0 && start != composingEnd -> leaveSpelling(
                 selection = start..end,
                 composingStart = composingStart
             )
 
             composingStart < 0 && editor.preeditGone() -> abandonSpelling()
+
+            composingStart >= 0 && start == end && editor.cursorInsidePreedit -> return caretToEnd()
 
             else -> return
         }
@@ -553,11 +565,37 @@ class InputController(
                 host.refresh()
             }
 
-            engine().composing() -> host.turnCandidatePage(right)
+            engine().composing() -> moveKeyCaret(if (right) 1 else -1)
 
             else -> cursorMoved = editor.moveCursor(right)
         }
     }
+
+    private fun moveKeyCaret(step: Int) {
+        val composing = engine()
+        cursorMoved = when {
+            composing.letterCaret() != null -> composing.moveLetterCaret(step)
+
+            editsGridReading() -> composing.gridCaret() + step >= 0 &&
+                composing.moveGridCaret(composing.gridCaret() + step)
+
+            else -> return host.turnCandidatePage(right = step > 0)
+        }
+        if (cursorMoved) host.refresh()
+    }
+
+    private fun caretToEnd() {
+        editor.leaveCursorAlone()
+        when {
+            languages.mode == MsimeEngine.MODE_JAPANESE -> engine().moveCaret(engine().preedit().length)
+            engine().letterCaret() != null -> engine().moveLetterCaret(engine().raw().length)
+            editsGridReading() -> engine().moveGridCaret(engine().gridSpelling().length)
+        }
+        host.refresh()
+    }
+
+    private fun editsGridReading() = settings.keyboardType() in GRID_KEYBOARDS &&
+        engine().activeMode() == null && !engine().zhuyinActive()
 
     fun delete(action: Int) {
         if (closed) return
@@ -823,6 +861,7 @@ class InputController(
 
     private fun abandonSpelling() {
         val picked = engine().pickedText()
+        editor.leaveCursorAlone()
         editor.finishComposing()
         engine().leave(Departure.FIELD_LEFT)
         if (picked.isNotEmpty()) keepPicked(picked)

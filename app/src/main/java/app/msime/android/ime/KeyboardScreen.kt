@@ -80,6 +80,8 @@ class KeyboardScreen(
     private var preeditStyle = PreeditStyle.read(settings)
     private val surfaces = SkinSurfaces()
 
+    val preeditCaret = PreeditCaret(settings, engine, ::update)
+
     fun build(keys: KeyDispatch): View {
         val context = ContextThemeWrapper(service, R.style.Theme_Msime)
         themed = context
@@ -235,7 +237,9 @@ class KeyboardScreen(
         val composing = engine.composing()
         if (composing) {
             val inline = preeditStyle.inline(languages.mode, preedit.keys, preedit.inline)
-            editor.compose(inline.ifEmpty { preedit.picked })
+            val japanese = languages.mode == MsimeEngine.MODE_JAPANESE
+            val caret = if (inline.isEmpty()) null else preeditCaret.insideOf(inline, japanese)
+            editor.compose(inline.ifEmpty { preedit.picked }, caret)
             if (preedit.picked.isNotEmpty()) editor.rememberSurroundings()
         } else {
             editor.settleComposing()
@@ -244,7 +248,9 @@ class KeyboardScreen(
         if (!composing) candidates.resetPage()
 
         val label = preeditStyle.label(languages.mode, preedit.barKeys, preedit.bar)
+            ?: preedit.bar.takeIf { !editor.ownField && preeditCaret.awayFromTheEnd }
         val swapped = if (label == preedit.bar) preedit.swapped else emptyList()
+        val caret = preeditCaret.offsetIn(label)
         panels.spelled(engine.raw())
         panels.labelled = label != null
         panels.show(panels.surface.settle(composing))
@@ -255,11 +261,11 @@ class KeyboardScreen(
             candidates.setCandidates("", panelCandidates(custom))
         } else if (surface is Surface.Expanded) {
             expanded!!.setCandidates(listed())
-            if (composing) japanese().showReading(label, swapped)
+            if (composing) japanese().showReading(label, swapped, caret)
         } else if (surface == Surface.Keyboard) {
             val notice = notice()
             if (composing) {
-                japanese().showReading(label, swapped)
+                japanese().showReading(label, swapped, caret)
                 val listed = listed()
                 val spelling = label ?: preedit.bar
                 val header = if (listed.isEmpty() && notice != null) "$spelling  $notice" else spelling

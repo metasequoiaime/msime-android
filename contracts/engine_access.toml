@@ -121,6 +121,10 @@ HelpcodeNative = [
     "inputPagedHelpcode",
     "takesSemicolon",
 ]
+LetterCaretNative = [
+    "caret",
+    "move",
+]
 PeelNative = [
     "begin",
     "peel",

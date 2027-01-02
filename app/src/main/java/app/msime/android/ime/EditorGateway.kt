@@ -23,6 +23,7 @@ class EditorGateway(
 ) {
     private var composingLength = 0
     private var composed = ""
+    private val preeditCursor = PreeditCursor()
     private var composedInto: InputConnection? = null
     private var written: String? = null
     private var surroundings: Pair<String, String>? = null
@@ -166,12 +167,52 @@ class EditorGateway(
         if (typedBefore.isNotEmpty()) onCommitted(typedBefore)
     }
 
-    fun compose(preedit: String): Boolean {
+    fun compose(preedit: String, caret: Int? = null): Boolean {
+        val inside = caret?.takeIf { it in preedit.indices }
+        val onlyMoves = inside != null && composingHere && composed == preedit
+        val target = writing()
         composingLength = preedit.length
         composed = preedit
-        composedInto = writing()
-        return composedInto?.setComposingText(preedit, 1) == true
+        composedInto = target
+        if (target == null) return false
+        if (onlyMoves && placeCaret(target, inside)) return true
+        preeditCursor.atEnd(preedit.length)
+        val accepted = target.setComposingText(preedit, 1)
+        if (inside != null) placeCaret(target, inside)
+        return accepted
     }
+
+    private fun placeCaret(target: InputConnection, caret: Int?): Boolean {
+        if (caret == null || !holdsPreedit(target)) return false
+        val start = cursor()?.minus(preeditBefore)?.takeIf { it >= 0 } ?: return false
+        if (!target.setSelection(start + caret, start + caret)) return false
+        preeditCursor.inside(composed.length, caret)
+        return true
+    }
+
+    private fun holdsPreedit(target: InputConnection): Boolean {
+        val before = target.getTextBeforeCursor(preeditBefore, 0)?.toString()
+        val after = target.getTextAfterCursor(preeditAfter, 0)?.toString()
+        return before != null && after != null && (before + after).equals(composed, ignoreCase = true)
+    }
+
+    val cursorInsidePreedit: Boolean get() = composingHere && preeditCursor.after > 0
+
+    fun placedInPreedit(selection: IntRange, composing: IntRange): Boolean =
+        composingHere && preeditCursor.placed(selection, composing)
+
+    fun leaveCursorAlone() = preeditCursor.atEnd(composed.length)
+
+    private fun endOfPreedit(target: InputConnection) {
+        if (cursorInsidePreedit && holdsPreedit(target)) {
+            cursor()?.let { it + preeditAfter }?.let { target.setSelection(it, it) }
+        }
+        preeditCursor.atEnd(composed.length)
+    }
+
+    private val preeditBefore: Int get() = composingLength - preeditAfter
+
+    private val preeditAfter: Int get() = minOf(composingLength, preeditCursor.after)
 
     fun discardComposing() {
         composingLength = 0
@@ -180,8 +221,8 @@ class EditorGateway(
 
     fun preeditGone(): Boolean {
         val target = connection()?.takeIf { composingLength > 0 && it === composedInto } ?: return false
-        val before = target.getTextBeforeCursor(composed.length, 0) ?: return false
-        return !before.toString().equals(composed, ignoreCase = true)
+        if (target.getTextBeforeCursor(preeditBefore, 0) == null) return false
+        return !holdsPreedit(target)
     }
 
     fun settleComposing() {
@@ -192,10 +233,13 @@ class EditorGateway(
     fun respell(letters: String, selection: IntRange?, composingStart: Int): Boolean {
         val target = writing()?.takeIf { composingHere } ?: return false
         if (letters.isEmpty()) return false
+        if (selection != null) leaveCursorAlone()
         if (letters == composed) return true
+        val moved = cursorInsidePreedit
+        if (selection == null) endOfPreedit(target)
         target.beginBatchEdit()
         val placed = if (selection == null) {
-            respellBeforeCursor(target, letters)
+            respellBeforeCursor(target, letters, blindly = !moved)
         } else {
             respellAt(target, letters, selection, composingStart)
             true
@@ -204,9 +248,10 @@ class EditorGateway(
         return placed
     }
 
-    private fun respellBeforeCursor(target: InputConnection, letters: String): Boolean {
+    private fun respellBeforeCursor(target: InputConnection, letters: String, blindly: Boolean): Boolean {
         target.finishComposingText()
         val before = target.getTextBeforeCursor(composed.length, 0)?.toString()
+        if (before == null && !blindly) return false
         if (before != null && !before.equals(composed, ignoreCase = true)) return false
         target.deleteSurroundingText(composed.length, 0)
         target.commitText(letters, 1)
@@ -228,17 +273,18 @@ class EditorGateway(
     }
 
     fun rememberSurroundings() {
-        surroundings = around(composed.length)
+        surroundings = around(preeditBefore, preeditAfter)
     }
 
     fun takenAway(picked: String): Boolean = blank() ||
-        (!holds(picked) && surroundings.let { it != null && around(0).let { now -> now != null && now != it } })
+        (!holds(picked) && surroundings.let { it != null && around(0, 0).let { now -> now != null && now != it } })
 
-    private fun around(composing: Int): Pair<String, String>? {
+    private fun around(typedBefore: Int, typedAfter: Int): Pair<String, String>? {
         val target = connection() ?: return null
         val before = target.getTextBeforeCursor(HELD_WINDOW, 0) ?: return null
-        val after = target.getTextAfterCursor(SURROUNDING_WINDOW, 0) ?: return null
-        return before.toString().dropLast(composing).takeLast(SURROUNDING_WINDOW) to after.toString()
+        val after = target.getTextAfterCursor(SURROUNDING_WINDOW + typedAfter, 0) ?: return null
+        return before.toString().dropLast(typedBefore).takeLast(SURROUNDING_WINDOW) to
+            after.toString().drop(typedAfter)
     }
 
     fun kept(text: String) {
@@ -260,8 +306,10 @@ class EditorGateway(
     }
 
     fun finishComposing() {
+        val target = writing()
+        target?.let(::endOfPreedit)
         composingLength = 0
-        writing()?.finishComposingText()
+        target?.finishComposingText()
     }
 
     fun deleteBefore(count: Int = 1) {
@@ -298,8 +346,9 @@ class EditorGateway(
         val ready = ahead?.takeIf { it.first == writes }?.second
         ahead = null
         val target = writing() ?: return null
-        composingLength = 0
+        endOfPreedit(target)
         target.beginBatchEdit()
+        composingLength = 0
         target.finishComposingText()
         val taken = ready?.takeIf { stillThere(target, it) } ?: take(target)
         if (taken != null) {
@@ -367,11 +416,14 @@ class EditorGateway(
     }
 
     fun textBefore(count: Int): String? {
-        val composing = composingLength
+        val composing = preeditBefore
         return connection()?.getTextBeforeCursor(count + composing, 0)?.toString()?.dropLast(composing)
     }
 
-    fun textAfter(count: Int): String? = connection()?.getTextAfterCursor(count, 0)?.toString()
+    fun textAfter(count: Int): String? {
+        val composing = preeditAfter
+        return connection()?.getTextAfterCursor(count + composing, 0)?.toString()?.drop(composing)
+    }
 
     fun spaced(text: String): String = CjkSpacing.pad(text, textBefore(2) ?: written.orEmpty(), textAfter(2).orEmpty())
 
@@ -380,8 +432,8 @@ class EditorGateway(
     }
 
     fun committedBefore(characters: Int): String {
-        val before = connection()?.getTextBeforeCursor(characters * 2 + composingLength, 0)?.toString().orEmpty()
-        val committed = before.dropLast(composingLength)
+        val before = connection()?.getTextBeforeCursor(characters * 2 + preeditBefore, 0)?.toString().orEmpty()
+        val committed = before.dropLast(preeditBefore)
         val kept = minOf(characters, committed.codePointCount(0, committed.length))
         return committed.substring(committed.offsetByCodePoints(committed.length, -kept))
     }

@@ -13,7 +13,8 @@ data class Framework(
     val restartsOnAppEdit: Boolean,
     val keysFollowTrackedShift: Boolean,
     val basis: String,
-    val immediate: Boolean = false
+    val immediate: Boolean = false,
+    val appliesBatchAtItsEnd: Boolean = false
 ) {
     companion object {
         val DIRECT = Framework(
@@ -64,7 +65,8 @@ data class Framework(
             restartsOnAppEdit = false,
             keysFollowTrackedShift = true,
             basis = "Compose RecordingInputConnection applies a batch at endBatchEdit and reports the state " +
-                "after the next recomposition"
+                "after the next recomposition",
+            appliesBatchAtItsEnd = true
         )
 
         val FLUTTER = Framework(

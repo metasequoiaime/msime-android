@@ -154,8 +154,11 @@ open class MsimeInputService : app.msime.android.ime.FullScreenInputService() {
         features.add(screen.numberPage)
         hardware = HardwareInput({ engine }, editor, languages, settings, input, hardwareSurface)
         chrome = KeyboardChrome(settings, { liveEngine }, screen) { panels.softKeys }
-        japanese = JapaneseSupport(this, settings, { engine }, { languages.mode }, ::toast, screen::update)
-            .also(features::add)
+        japanese =
+            JapaneseSupport(this, settings, {
+                engine
+            }, { languages.mode }, ::toast, screen::update, screen.preeditCaret::place)
+                .also(features::add)
         load = EngineLoad(EngineStartup(this, settings, japanese), this, records, privacy, ::loaded)
         val clipboard = clipboardHistory(this, settings)
         InputFeedbacks.init(this)

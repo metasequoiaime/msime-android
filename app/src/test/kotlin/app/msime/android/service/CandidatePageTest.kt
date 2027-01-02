@@ -70,15 +70,12 @@ class CandidatePageTest {
     }
 
     @Test
-    fun swipingTheSpaceBarWhileComposingTurnsTheCandidatePageInsteadOfMovingTheCursor() {
+    fun swipingTheSpaceBarWhileComposingLeavesTheCandidatePageAlone() {
         harness.type("shi")
+        strip.nextPage()
 
-        harness.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_LEFT)
-        assertEquals(1, strip.page)
         harness.press(KeyAction.Space, KeyboardLayouts.ACTION_SWIPE_RIGHT)
 
-        assertEquals(0, strip.page)
-        assertEquals(emptyList<String>(), harness.edits.filter { it.startsWith("key ") })
-        assertEquals(emptyList<String>(), harness.committed)
+        assertEquals(1, strip.page)
     }
 }
