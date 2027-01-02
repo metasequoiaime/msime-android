@@ -838,10 +838,7 @@ class KeyboardView : View {
             colorText
         }
 
-        if ("shift" == key.icon && shiftSeparates) {
-            drawCentred(canvas, separatorFace(), drawRect, functionText, 16f)
-            return
-        }
+        if (key.action == KeyAction.Shift) return drawShift(canvas, key, drawRect, functionText)
         if (key.action == KeyAction.Retype) {
             drawFunctionWord(canvas, retypeFace(), drawRect, functionText)
             return
@@ -1117,6 +1114,14 @@ class KeyboardView : View {
         val fm = textPaint.fontMetrics
         val middle = rect.centerY() - (fm.ascent + fm.descent) / 2f
         val letter = SlideGlyph(label, textPaint, slideFace.centreOf(label, rect.centerX(), middle, textPaint))
+        val saved = canvas.save()
+        skin?.clip(canvas) ?: canvas.clipRect(rect)
+        slideFace.drawLetter(canvas, letter, rect, progress, slideDirection)
+        canvas.restoreToCount(saved)
+        drawArriving(canvas, symbol, rect, progress)
+    }
+
+    private fun drawArriving(canvas: Canvas, symbol: String, rect: RectF, progress: Float) {
         val across = cornerMiddle(symbol, rect)
         val baseline = cornerBaseline(rect)
         val inward = skin?.let { it.cornerInset(symbol, across, baseline, subPaint) }
@@ -1124,9 +1129,32 @@ class KeyboardView : View {
         val corner = slideFace.centreOf(symbol, across - (inward ?: 0f), baseline + (inward ?: 0f), subPaint)
         val saved = canvas.save()
         skin?.clip(canvas) ?: canvas.clipRect(rect)
-        slideFace.drawLetter(canvas, letter, rect, progress, slideDirection)
         slideFace.drawSymbol(canvas, SlideGlyph(symbol, subPaint, corner), rect, progress, textPaint, printed)
         canvas.restoreToCount(saved)
+    }
+
+    private fun drawShift(canvas: Canvas, key: KeyboardLayouts.Key, rect: RectF, color: Int) {
+        val face = {
+            if (shiftSeparates) {
+                drawCentred(canvas, separatorFace(), rect, color, 16f)
+            } else {
+                drawIcon(canvas, key.icon, rect, color)
+            }
+        }
+        if (!cutsSpelling(key)) return face()
+        subPaint.color = colorSub
+        subPaint.typeface = regularTypeface
+        subPaint.textSize = labelSp(11f)
+        val progress = if (swipeTurnsKey) symbolSlide.progress(key) else 0f
+        if (progress == 0f) {
+            if (keyCornerHints && symbolSwipe() != null) drawCorner(canvas, SPELLING_CUT, rect)
+            return face()
+        }
+        slideFace.drawLeaving(canvas, rect, progress, slideDirection, face)
+        textPaint.color = color
+        textPaint.typeface = regularTypeface
+        textPaint.textSize = letterSp(LETTER_SP) * letterFit
+        drawArriving(canvas, SPELLING_CUT, rect, progress)
     }
 
     private fun cornerMiddle(symbol: String, rect: RectF): Float {
@@ -1200,10 +1228,12 @@ class KeyboardView : View {
                 (key.action == KeyAction.SymbolLock && symbolsLocked),
             actions = if (key.action == KeyAction.Delete) {
                 deleteActions()
+            } else if (cutsSpelling(key)) {
+                cutActions()
             } else {
                 alternatives?.labels.orEmpty().map { label -> label to { type(alternatives!!, label) } }
             },
-            content = listOf(key.action, talks, said, alternatives?.labels.orEmpty().toList())
+            content = listOf(key.action, talks, said, alternatives?.labels.orEmpty().toList(), spelling.composing)
         )
     }
 
@@ -1276,7 +1306,20 @@ class KeyboardView : View {
     private fun shownEnter(): String = if (spelling.confirms) "enter" else enterIcon
 
     private fun acting(key: KeyboardLayouts.Key, gesture: Int = KeyboardLayouts.ACTION_TAP): KeyboardLayouts.Key =
-        if (key.action == KeyAction.Shift && shiftSeparates && gesture != symbolSwipe()) separatorKey else key
+        if (key.action == KeyAction.Shift && shiftSeparates && gesture != shiftSwipe()) separatorKey else key
+
+    private fun cutsSpelling(key: KeyboardLayouts.Key): Boolean = key.action == KeyAction.Shift &&
+        layout.cornerHints && layout !== KeyboardLayout.ROMAJI && layout !== KeyboardLayout.JIS
+
+    private fun cutSpelling(listener: Listener) {
+        val cut = if (spelling.composing) separatorKey else CUT_AS_TEXT
+        listener.onKey(cut, KeyboardLayouts.ACTION_TAP)
+    }
+
+    private fun cutActions(): List<Pair<String, () -> Unit>> {
+        if (!spelling.composing || shiftSeparates) return emptyList()
+        return listOf(context.getString(R.string.key_spoken_separator) to { listener?.let(::cutSpelling) })
+    }
 
     private fun shownWord(): Int? = enterWord.takeUnless { spelling.confirms }
 
@@ -1571,6 +1614,7 @@ class KeyboardView : View {
 
     private fun turnsIntoSymbol(key: KeyboardLayouts.Key): Boolean {
         val swipe = symbolSwipe() ?: return false
+        if (cutsSpelling(key)) return true
         if (composingChinese || !layout.cornerHints) return false
         return SwipeSymbols.symbolFor(key, swipe, swipe) != null && cornerSymbol(key).isNotEmpty()
     }
@@ -1796,8 +1840,12 @@ class KeyboardView : View {
             return
         }
         if (swiped && key.action == KeyAction.Space) return
-        val tapsWhenInterrupted = key.action is KeyAction.Letter || acting(key).action == KeyAction.Separator
+        val tapsWhenInterrupted = key.action is KeyAction.Letter || key.action == KeyAction.Shift
         if (!brushed && swiped && swipe != -1 && !(interrupted && tapsWhenInterrupted)) {
+            if (cutsSpelling(key) && swipe == symbolSwipe()) {
+                letSlideGo(key, typed = true)
+                return cutSpelling(listener)
+            }
             val factory = SwipeSymbols.symbolFor(key, swipe, symbolSwipe())
             if (factory != null) letSlideGo(key, typed = true)
             if (factory == null || !typeSwipeSymbol(listener, key, swipe, factory)) {
@@ -1890,6 +1938,7 @@ class KeyboardView : View {
     }
 
     private fun cornerSymbol(key: KeyboardLayouts.Key): String {
+        if (cutsSpelling(key)) return SPELLING_CUT
         val action = key.action as? KeyAction.Letter ?: return hint(key)
         return swipeTable.face(action.char.toString(), key.subLabel, cornersChinese, fullWidth)
     }
@@ -1898,6 +1947,12 @@ class KeyboardView : View {
         SettingsStore.SWIPE_SYMBOL_DOWN -> KeyboardLayouts.ACTION_SWIPE_DOWN
         SettingsStore.SWIPE_SYMBOL_NONE -> null
         else -> KeyboardLayouts.ACTION_SWIPE_UP
+    }
+
+    private fun shiftSwipe(): Int? = when (symbolSwipe()) {
+        null -> null
+        KeyboardLayouts.ACTION_SWIPE_DOWN -> KeyboardLayouts.ACTION_SWIPE_UP
+        else -> KeyboardLayouts.ACTION_SWIPE_DOWN
     }
 
     private fun displayLabel(key: KeyboardLayouts.Key): String {
@@ -2020,6 +2075,8 @@ class KeyboardView : View {
 
     companion object {
         private const val LETTER_SP = 26f
+        private const val SPELLING_CUT = "'"
+        private val CUT_AS_TEXT = KeyboardLayouts.Key("", "", KeyAction.Direct(SPELLING_CUT.single()), 1f, false)
         private const val CORNER_INSET_DP = 5f
         private const val CORNER_BASELINE_DP = 14.5f
         private const val CORNER_TOP_DP = 6.5f

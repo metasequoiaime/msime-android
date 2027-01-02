@@ -38,6 +38,7 @@ class EngineLoad(
     private fun written(action: KeyAction): String? = when (action) {
         is KeyAction.Letter -> action.char.toString()
         is KeyAction.Literal -> action.text
+        is KeyAction.Direct -> action.char.toString()
         is KeyAction.Punctuation -> action.ascii.toString()
         else -> null
     }

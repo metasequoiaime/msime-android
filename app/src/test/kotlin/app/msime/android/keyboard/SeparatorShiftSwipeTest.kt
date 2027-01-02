@@ -74,34 +74,48 @@ class SeparatorShiftSwipeTest {
         assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Separator to KeyboardLayouts.ACTION_TAP), typed)
     }
 
+    private fun assertSwipe(direction: Int, dy: Float, spelling: KeySpelling, expected: KeyAction, gesture: Int) {
+        typed.clear()
+        keyboard(direction, spelling).swipe(dy)
+        assertEquals(listOf(expected to gesture), typed)
+    }
+
+    private val shuangpin = KeySpelling(composing = true, chinese = true)
+
     @Test
-    fun configuredDownSwipeTogglesShift() {
-        val keyboard = keyboard(1, composingFullPinyin)
-        keyboard.swipe(40f)
-        assertEquals(
-            listOf<Pair<KeyAction, Int>>(KeyAction.Shift to KeyboardLayouts.ACTION_SWIPE_DOWN),
-            typed
-        )
+    fun aSwipeInTheSymbolDirectionCutsTheSpellingInEveryScheme() {
+        for (spelling in listOf(composingFullPinyin, shuangpin, KeySpelling(composing = true))) {
+            assertSwipe(1, 40f, spelling, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+            assertSwipe(2, -40f, spelling, KeyAction.Separator, KeyboardLayouts.ACTION_TAP)
+        }
     }
 
     @Test
-    fun configuredUpSwipeTogglesShift() {
-        val keyboard = keyboard(2, composingFullPinyin)
-        keyboard.swipe(-40f)
-        assertEquals(
-            listOf<Pair<KeyAction, Int>>(KeyAction.Shift to KeyboardLayouts.ACTION_SWIPE_UP),
-            typed
-        )
+    fun aSwipeTheOtherWayTogglesShift() {
+        for (spelling in listOf(composingFullPinyin, shuangpin, KeySpelling())) {
+            assertSwipe(1, -40f, spelling, KeyAction.Shift, KeyboardLayouts.ACTION_SWIPE_UP)
+            assertSwipe(2, 40f, spelling, KeyAction.Shift, KeyboardLayouts.ACTION_SWIPE_DOWN)
+        }
     }
 
     @Test
-    fun oppositeDirectionStillSeparates() {
-        val keyboard = keyboard(1, composingFullPinyin)
-        keyboard.swipe(-40f)
-        assertEquals(
-            listOf<Pair<KeyAction, Int>>(KeyAction.Separator to KeyboardLayouts.ACTION_SWIPE_UP),
-            typed
-        )
+    fun aSwipeWithNothingBeingSpelledTypesTheQuotePrintedOnTheKey() {
+        assertSwipe(1, 40f, KeySpelling(), KeyAction.Direct('\''), KeyboardLayouts.ACTION_TAP)
+    }
+
+    @Test
+    fun withSymbolSwipesOffShiftStaysShift() {
+        assertSwipe(0, 40f, KeySpelling(), KeyAction.Shift, KeyboardLayouts.ACTION_SWIPE_DOWN)
+    }
+
+    @Test
+    fun aSwipeTakenBackBeforeLiftingIsATap() {
+        val keyboard = keyboard(1, shuangpin)
+        keyboard.touch(MotionEvent.ACTION_DOWN, 0f)
+        keyboard.touch(MotionEvent.ACTION_MOVE, 40f)
+        keyboard.touch(MotionEvent.ACTION_MOVE, 2f)
+        keyboard.touch(MotionEvent.ACTION_UP, 2f)
+        assertEquals(listOf<Pair<KeyAction, Int>>(KeyAction.Shift to KeyboardLayouts.ACTION_TAP), typed)
     }
 
     @Test
@@ -156,15 +170,5 @@ class SeparatorShiftSwipeTest {
         val event = MotionEvent.obtain(0, 50, action, 2, properties, points, 0, 0, 1f, 1f, 0, 0, 0, 0)
         onTouchEvent(event)
         event.recycle()
-    }
-
-    @Test
-    fun swipeOutsideFullPinyinCompositionStaysShift() {
-        val keyboard = keyboard(1, KeySpelling())
-        keyboard.swipe(40f)
-        assertEquals(
-            listOf<Pair<KeyAction, Int>>(KeyAction.Shift to KeyboardLayouts.ACTION_SWIPE_DOWN),
-            typed
-        )
     }
 }

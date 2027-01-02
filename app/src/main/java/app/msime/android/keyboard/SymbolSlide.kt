@@ -129,6 +129,17 @@ internal class SlideFace {
         draw(canvas, letter, PointF(letter.centre.x, letter.centre.y + drift), 1f - LETTER_SHRINK * progress, seen)
     }
 
+    fun drawLeaving(canvas: Canvas, face: RectF, progress: Float, direction: Int, draw: () -> Unit) {
+        val seen = 1f - progress * LETTER_FADE
+        if (seen <= 0f) return
+        val scale = 1f - LETTER_SHRINK * progress
+        val saved = canvas.saveLayerAlpha(face, (OPAQUE * seen.coerceAtMost(1f)).toInt())
+        canvas.translate(0f, direction * progress * LETTER_DRIFT * face.height())
+        canvas.scale(scale, scale, face.centerX(), face.centerY())
+        draw()
+        canvas.restoreToCount(saved)
+    }
+
     fun drawSymbol(canvas: Canvas, symbol: SlideGlyph, face: RectF, progress: Float, full: Paint, printed: Boolean) {
         val from = symbol.centre
         val centre = PointF(
@@ -164,5 +175,6 @@ internal class SlideFace {
 
     private companion object {
         const val ALPHA_SHIFT = 24
+        const val OPAQUE = 255
     }
 }
