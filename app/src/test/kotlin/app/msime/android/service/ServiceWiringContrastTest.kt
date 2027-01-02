@@ -372,8 +372,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=工具,最近使用,表情,颜文字 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
                 "pup= panelText=工具,最近使用,表情,颜文字 edits=key 22",
-            "Space up: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
-                "p= panelText=工具,最近使用,表情,颜文字 edits=commitText  ",
+            "Space up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popup" +
+                "= panelText=工具,最近使用,表情,颜文字 edits=",
             "Delete tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 pop" +
                 "up= panelText=工具,最近使用,表情,颜文字 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=0 po" +
@@ -564,8 +564,8 @@ class ServiceWiringContrastTest {
                 "0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Space right: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +
                 "=0 popup= panelText=工具,最近使用,表情,颜文字 edits=",
-            "Space up: screen=你 raw= shown=toolbar+keys layout=qwerty shift=false lang=0 popu" +
-                "p= panelText=工具,最近使用,表情,颜文字 edits=commitText 你",
+            "Space up: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang=0 " +
+                "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Delete tap: screen=n raw=n shown=chip+bar+keys layout=qwerty shift=false lang=0 " +
                 "popup= panelText=工具,最近使用,表情,颜文字 edits=",
             "Delete long: screen=ni raw=ni shown=chip+bar+keys layout=qwerty shift=false lang" +
@@ -756,8 +756,8 @@ class ServiceWiringContrastTest {
                 "up= panelText=工具,最近使用,表情,颜文字 edits=key 21",
             "Space right: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +
                 "pup= panelText=工具,最近使用,表情,颜文字 edits=key 22",
-            "Space up: screen=  raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popu" +
-                "p= panelText=工具,最近使用,表情,颜文字 edits=commitText  ",
+            "Space up: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 popup" +
+                "= panelText=工具,最近使用,表情,颜文字 edits=",
             "Delete tap: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 pop" +
                 "up= panelText=工具,最近使用,表情,颜文字 edits=key 67",
             "Delete long: screen= raw= shown=toolbar+keys layout=qwerty shift=false lang=2 po" +

@@ -106,10 +106,12 @@ class SlideThenHoldTest {
         val space = press(field, KeyAction.Space)
 
         space.move(-PAST_THE_SLOP)
+        val reached = field.selectionEnd
         hold()
         space.up(-PAST_THE_SLOP)
 
         assertEquals("abcdef", field.text)
-        assertEquals(5, field.selectionEnd)
+        assertEquals(4, reached)
+        assertEquals(reached, field.selectionEnd)
     }
 }

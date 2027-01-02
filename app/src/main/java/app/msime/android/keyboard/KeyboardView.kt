@@ -46,6 +46,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+private const val IDLE_SPACE_SLIDE_DP = 22f
 private const val FUNCTION_WORD_SP = 15f
 private const val FUNCTION_LATIN_SP = 16f
 
@@ -62,6 +63,10 @@ class KeyboardView : View {
 
         fun holdWasFelt(): Boolean = false
         fun cursorMoved(): Boolean = true
+        fun cursorStride(): CursorStride = CursorStride(12f)
+        fun movesCursor(): Boolean = false
+        fun holdsSpace(): Boolean = movesCursor()
+        fun onCursorPad(open: Boolean) {}
         fun onHeightChanged()
         fun onSymbolSwiped() {}
         fun onLanding(landing: Landing) {}
@@ -150,8 +155,6 @@ class KeyboardView : View {
     private var landing: Landing? = null
     private var downX = 0f
     private var downY = 0f
-    private var spaceLastX = 0f
-    private var spaceAccum = 0f
     private var longPressFired = false
     private var repeating = false
     private var clearsSpelling = false
@@ -197,6 +200,7 @@ class KeyboardView : View {
     private var otherLanguageBadge: String? = null
     private var spelling = KeySpelling()
     private val symbolSlide = SymbolSlide()
+    private val cursorPad = CursorPad(PadHost())
     private val slideFace = SlideFace()
     private val languagePair = LanguagePair { invalidate() }
     private val composingChinese get() = spelling.chinese
@@ -293,6 +297,7 @@ class KeyboardView : View {
             listener?.onKey(key, KeyboardLayouts.ACTION_LONG_PRESS)
         }
         if (answersLater && listener?.holdWasFelt() != true) InputFeedbacks.haptic(this@KeyboardView, true)
+        if (answersLater && holdOpensPad()) openPad()
     }
 
     private val repeatRunnable = object : Runnable {
@@ -573,7 +578,7 @@ class KeyboardView : View {
     }
 
     private fun abandonClear() {
-        if (ruler.open || clearShowing) cancelPress()
+        if (ruler.open || clearShowing || cursorPad.open) cancelPress()
     }
 
     fun setLayout(layout: KeyboardLayout) {
@@ -740,22 +745,33 @@ class KeyboardView : View {
             AnimationUtils.currentAnimationTimeMillis(),
             ValueAnimator.areAnimatorsEnabled()
         )
-        for (r in rows.indices) {
-            for (c in rows[r].indices) {
-                val key = rows[r][c]
-                faceRect(keyRects[r][c], drawRect)
-                val saved = canvas.save()
-                skin?.pose(canvas, key, drawRect, now)
-                drawKey(canvas, key, drawRect)
-                canvas.restoreToCount(saved)
-            }
+        val ink = cursorPad.ink(now, ValueAnimator.areAnimatorsEnabled())
+        if (ink < 1f) drawKeys(canvas, drawRect, now, blank = true)
+        if (ink > 0f) {
+            val layer = if (ink < 1f) canvas.saveLayerAlpha(null, (ink * OPAQUE).toInt()) else canvas.save()
+            drawKeys(canvas, drawRect, now, blank = false)
+            canvas.restoreToCount(layer)
         }
+        if (ink > 0f && ink < 1f) postInvalidateOnAnimation()
         drawRuler(canvas, now)
         slideBubble()
         if (sliding) postInvalidateOnAnimation()
         val skin = skin ?: return
         skin.halos(canvas, now, strokePaint, colorAccent, ::findRect)
         if (skin.moving(now)) postInvalidateOnAnimation()
+    }
+
+    private fun drawKeys(canvas: Canvas, drawRect: RectF, now: Long, blank: Boolean) {
+        for (r in rows.indices) {
+            for (c in rows[r].indices) {
+                val key = rows[r][c]
+                faceRect(keyRects[r][c], drawRect)
+                val saved = canvas.save()
+                skin?.pose(canvas, key, drawRect, now)
+                drawKey(canvas, key, drawRect, blank)
+                canvas.restoreToCount(saved)
+            }
+        }
     }
 
     private fun labelLift(keyHeight: Float): Float {
@@ -812,7 +828,7 @@ class KeyboardView : View {
         canvas.restoreToCount(saved)
     }
 
-    private fun drawKey(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF) {
+    private fun drawKey(canvas: Canvas, key: KeyboardLayouts.Key, drawRect: RectF, blank: Boolean) {
         val cornerHints = layout.cornerHints
         val circle = "circle" == key.icon
         val isEnter = key.action == KeyAction.Enter
@@ -827,6 +843,7 @@ class KeyboardView : View {
             held = !layout.bubbles && key === pressedKey
         )
         if (skin == null) drawFace(canvas, key, drawRect)
+        if (blank) return
         if (isSpace) {
             if (showsSpaceLabel()) drawSpace(canvas, drawRect, skinned?.ink)
             return
@@ -1373,7 +1390,10 @@ class KeyboardView : View {
         val index = event.actionIndex
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) strays.forget()
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    strays.forget()
+                    if (cursorPad.open) cancelPress()
+                }
                 arrive(event.getPointerId(index), contactAt(event, index))
             }
 
@@ -1404,6 +1424,7 @@ class KeyboardView : View {
         strays.strayAbove(touch, pointer != NO_POINTER && targetOf(pressedKey) == TouchTarget.TYPING)
 
     private fun arrive(id: Int, touch: Contact) {
+        if (cursorPad.hasTheKeyboard(SystemClock.uptimeMillis())) return
         strays.withheld?.let { if (strays.precedes(it.contact, touch)) typeWithheld() }
         val target = targetOf(keyAt(touch.x, touch.y))
         when (strays.arrive(touch, target, pointer != NO_POINTER, swiped, width.toFloat())) {
@@ -1479,8 +1500,6 @@ class KeyboardView : View {
     private fun press(x: Float, y: Float) {
         downX = x
         downY = y
-        spaceLastX = x
-        spaceAccum = 0f
         longPressFired = false
         repeating = false
         swiped = false
@@ -1546,27 +1565,7 @@ class KeyboardView : View {
         }
         val slop = dp(SWIPE_SLOP_DP)
         if (longPressFired && key.action == KeyAction.Space) aimCancel(dx)
-        if (key.action == KeyAction.Space && spaceSwipeCursor) {
-            if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
-                mainHandler.removeCallbacks(longPressRunnable)
-                popup?.dismissPreview()
-                val delta = x - spaceLastX
-                spaceLastX = x
-                spaceAccum += delta
-                val step = dp(22f)
-                while (spaceAccum > step) {
-                    spaceAccum -= step
-                    swiped = true
-                    stepCursor(key, KeyboardLayouts.ACTION_SWIPE_RIGHT)
-                }
-                while (spaceAccum < -step) {
-                    spaceAccum += step
-                    swiped = true
-                    stepCursor(key, KeyboardLayouts.ACTION_SWIPE_LEFT)
-                }
-            }
-            return
-        }
+        if (key.action == KeyAction.Space && spaceSwipeCursor) return slidePad(x, y)
         val sliding = slideSymbol(key, dx / dp(1f), dy / dp(1f))
         if (!swiped) {
             if (Math.abs(dx) > slop || Math.abs(dy) > slop) {
@@ -1785,9 +1784,58 @@ class KeyboardView : View {
         if (moving) postInvalidateOnAnimation()
     }
 
-    private fun stepCursor(key: KeyboardLayouts.Key, direction: Int) {
-        listener?.onKey(key, direction)
-        if (listener?.cursorMoved() != false) tickCursor()
+    private fun slidePad(x: Float, y: Float) {
+        if (listener?.canCancelHold() == true) return
+        val now = SystemClock.uptimeMillis()
+        val dp = dp(1f)
+        if (!cursorPad.open) {
+            if (listener?.movesCursor() != true) {
+                if (abs(x - downX) > dp(IDLE_SPACE_SLIDE_DP)) swiped = true
+                return
+            }
+            if (!cursorPad.start(downX / dp, downY / dp, x / dp, y / dp, now)) return
+            padOpened()
+        }
+        cursorPad.move(x / dp, y / dp, now)
+    }
+
+    private fun holdOpensPad(): Boolean =
+        spaceSwipeCursor && listener?.holdsSpace() == true && listener?.canCancelHold() != true
+
+    private fun openPad() {
+        cursorPad.open(fingerX / dp(1f), fingerY / dp(1f), SystemClock.uptimeMillis(), held = true)
+        padOpened()
+    }
+
+    private fun padOpened() {
+        mainHandler.removeCallbacks(longPressRunnable)
+        keyPopup?.dismissPreview()
+        listener?.onCursorPad(true)
+        invalidate()
+    }
+
+    private fun closePad() {
+        if (!cursorPad.open) return
+        cursorPad.close(SystemClock.uptimeMillis())
+        listener?.onCursorPad(false)
+        invalidate()
+    }
+
+    private inner class PadHost : CursorPad.Host {
+        override fun stride(): CursorStride = listener?.cursorStride() ?: CursorStride(Float.MAX_VALUE)
+
+        override fun step(direction: Int): Boolean {
+            val key = pressedKey ?: return false
+            listener?.onKey(key, direction)
+            val moved = listener?.cursorMoved() != false
+            if (moved || direction == KeyboardLayouts.ACTION_SWIPE_LEFT ||
+                direction == KeyboardLayouts.ACTION_SWIPE_RIGHT
+            ) {
+                swiped = true
+            }
+            if (moved) tickCursor()
+            return moved
+        }
     }
 
     private fun tickCursor() {
@@ -1799,6 +1847,9 @@ class KeyboardView : View {
     private fun release(interrupted: Boolean = false) {
         if (pointer == NO_POINTER) return
         pointer = NO_POINTER
+        val movedCursor = cursorPad.open && !cursorPad.brushed(SystemClock.uptimeMillis()) &&
+            (longPressFired || !interrupted)
+        closePad()
         strays.committed()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
@@ -1842,11 +1893,11 @@ class KeyboardView : View {
         if (wasRepeating || slidUp || windowed || erased) return
         if (key.action == KeyAction.Delete && -raised > dp(SlideReach.SLID.arm)) return
         if (longPress) {
-            val taken = listener.onHoldReleased(key, abandoned) || abandoned
+            val taken = listener.onHoldReleased(key, abandoned || movedCursor) || abandoned || movedCursor
             if (!taken && !swiped) listener.onKey(key, KeyboardLayouts.ACTION_TAP)
             return
         }
-        if (swiped && key.action == KeyAction.Space) return
+        if ((swiped || movedCursor) && key.action == KeyAction.Space) return
         val tapsWhenInterrupted = key.action is KeyAction.Letter || key.action == KeyAction.Shift
         if (!brushed && swiped && swipe != -1 && !(interrupted && tapsWhenInterrupted)) {
             if (cutsSpelling(key) && swipe == symbolSwipe()) {
@@ -1874,6 +1925,7 @@ class KeyboardView : View {
 
     private fun cancelPress() {
         pointer = NO_POINTER
+        closePad()
         mainHandler.removeCallbacks(longPressRunnable)
         mainHandler.removeCallbacks(repeatRunnable)
         if (longPressFired) pressedKey?.let { listener?.onHoldReleased(it, true) }

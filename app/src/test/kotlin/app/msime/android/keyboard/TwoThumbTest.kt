@@ -4,6 +4,9 @@
  */
 package app.msime.android.keyboard
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Looper
 import android.view.MotionEvent
@@ -24,12 +27,21 @@ class TwoThumbTest {
 
     private val typed = mutableListOf<Pair<KeyAction, Int>>()
     private val down = mutableListOf<Finger>()
+    private var cursorMoves = true
+    private var holdsSpace = true
+    private var movesCursor = true
     private val keyboard = KeyboardView(RuntimeEnvironment.getApplication()).apply {
         setLayout(KeyboardLayout.QWERTY)
         setListener(object : KeyboardView.Listener {
             override fun onKey(key: KeyboardLayouts.Key, action: Int) {
                 typed.add(key.action to action)
             }
+
+            override fun cursorMoved() = cursorMoves
+
+            override fun movesCursor() = movesCursor
+
+            override fun holdsSpace() = movesCursor && holdsSpace
 
             override fun onHeightChanged() = Unit
         })
@@ -194,5 +206,134 @@ class TwoThumbTest {
         assertEquals(true, steps > 0)
         assertEquals(List(steps) { KeyAction.Space to KeyboardLayouts.ACTION_SWIPE_RIGHT }, typed.take(steps))
         assertEquals(tapped(letter('a')), typed.drop(steps))
+    }
+
+    private fun words(): List<String> {
+        val drawn = mutableListOf<String>()
+        keyboard.draw(object : Canvas(Bitmap.createBitmap(411, 400, Bitmap.Config.ARGB_8888)) {
+            override fun drawText(text: String, x: Float, y: Float, paint: Paint) {
+                drawn.add(text)
+            }
+        })
+        return drawn
+    }
+
+    @Test
+    fun slidingOffTheSpaceBarEmptiesTheKeysAndTheWholeKeyboardMovesTheCursor() {
+        val space = press(KeyAction.Space)
+        assertEquals(true, "q" in words())
+
+        move(space, 40f, 0f)
+        hold(400)
+        assertEquals(emptyList<String>(), words())
+        val other = press(letter('a'))
+        lift(other)
+        move(space, 0f, -60f)
+        move(space, 0f, 60f)
+        move(space, -40f, 0f)
+        lift(space)
+        hold(400)
+
+        val moves = typed.map { it.second }
+        assertEquals(listOf(KeyAction.Space), typed.map { it.first }.distinct())
+        assertEquals(
+            listOf(
+                KeyboardLayouts.ACTION_SWIPE_RIGHT,
+                KeyboardLayouts.ACTION_SWIPE_UP,
+                KeyboardLayouts.ACTION_SWIPE_DOWN,
+                KeyboardLayouts.ACTION_SWIPE_LEFT
+            ),
+            moves.distinct()
+        )
+        assertEquals(true, "q" in words())
+    }
+
+    @Test
+    fun holdingTheSpaceBarAlsoEmptiesTheKeys() {
+        for (talks in listOf(false, true)) {
+            keyboard.talksOnSpace = talks
+            val space = press(KeyAction.Space)
+            hold(1500)
+            assertEquals(emptyList<String>(), words())
+            lift(space)
+            hold(400)
+        }
+    }
+
+    @Test
+    fun liftingAfterTheKeysWentBlankTypesNothing() {
+        val still = press(KeyAction.Space)
+        hold(1500)
+        lift(still)
+        assertEquals(listOf(KeyAction.Space to KeyboardLayouts.ACTION_LONG_PRESS), typed)
+
+        typed.clear()
+        cursorMoves = false
+        val up = press(KeyAction.Space)
+        move(up, 0f, -60f)
+        lift(up)
+        assertEquals(emptyList<Int>(), typed.map { it.second }.filter { it == KeyboardLayouts.ACTION_TAP })
+    }
+
+    @Test
+    fun aLostLiftDoesNotLeaveTheKeyboardBlank() {
+        val space = press(KeyAction.Space)
+        move(space, 60f, 0f)
+        hold(400)
+        down.clear()
+        typed.clear()
+        val next = press(letter('a'))
+        lift(next)
+        hold(400)
+        assertEquals(tapped(letter('a')), typed)
+        assertEquals(true, "q" in words())
+    }
+
+    @Test
+    fun hidingTheKeyboardMidSlideBringsTheLabelsBack() {
+        val space = press(KeyAction.Space)
+        move(space, 60f, 0f)
+        hold(400)
+        assertEquals(emptyList<String>(), words())
+        keyboard.setLayout(KeyboardLayout.QWERTY)
+        hold(400)
+        assertEquals(true, "q" in words())
+    }
+
+    @Test
+    fun aPanelWhoseSpaceMovesNoCursorNeverGoesBlank() {
+        movesCursor = false
+        val space = press(KeyAction.Space)
+        move(space, 60f, 0f)
+        hold(1500)
+        assertEquals(true, "q" in words())
+        lift(space)
+
+        typed.clear()
+        val slid = press(KeyAction.Space)
+        move(slid, 60f, 0f)
+        lift(slid)
+        assertEquals(emptyList<Pair<KeyAction, Int>>(), typed)
+    }
+
+    @Test
+    fun aHoldTheKeyboardDidNotTakeKeepsTheLabels() {
+        holdsSpace = false
+        val space = press(KeyAction.Space)
+        hold(1500)
+        assertEquals(true, "q" in words())
+        lift(space)
+    }
+
+    @Test
+    fun withTheSettingOffTheKeysKeepTheirLabels() {
+        RuntimeEnvironment.getApplication().getSharedPreferences("msime_settings", 0).edit()
+            .putBoolean("space_swipe_cursor", false).commit()
+        keyboard.refreshColors()
+        val space = press(KeyAction.Space)
+        move(space, 60f, 0f)
+        hold(400)
+        assertEquals(true, "q" in words())
+        lift(space)
     }
 }

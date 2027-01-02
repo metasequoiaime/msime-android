@@ -213,6 +213,10 @@ class KeyboardScreen(
         root?.findViewById<ReadingColumn>(R.id.reading_column)?.secretField = secret
     }
 
+    fun blankReadings(blank: Boolean) {
+        root?.findViewById<ReadingColumn>(R.id.reading_column)?.blank(blank)
+    }
+
     fun showLetters() {
         if (quickModes.layout() != null) return quickModes.showLetters()
         fieldKeypad.dismiss()

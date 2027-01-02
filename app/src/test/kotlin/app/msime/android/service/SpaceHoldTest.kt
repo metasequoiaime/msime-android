@@ -49,20 +49,28 @@ class SpaceHoldTest {
     }
 
     @Test
-    fun holdingSpaceWithoutVoiceTypesTheSpace() {
+    fun holdingSpaceWithoutVoiceTypesNothing() {
         val harness = ServiceHarness()
         harness.holdSpace()
         assertEquals(emptyList<String>(), harness.menu())
+        assertEquals(emptyList<String>(), harness.committed)
+    }
+
+    @Test
+    fun withTheCursorSlideOffAHeldSpaceIsStillASpace() {
+        settingsPreferences().edit().putBoolean("space_swipe_cursor", false).commit()
+        val harness = ServiceHarness()
+        harness.holdSpace()
         assertEquals(listOf(" "), harness.committed)
     }
 
     @Test
-    fun holdingSpaceWhileComposingPicksTheFirstWord() {
+    fun holdingSpaceWhileComposingKeepsTheSpelling() {
         val harness = ServiceHarness()
         harness.type("ni")
-        val first = harness.engine.candidates().first().text
         harness.holdSpace()
-        assertEquals(listOf(first), harness.committed)
+        assertEquals(emptyList<String>(), harness.committed)
+        assertEquals("ni", harness.engine.raw())
     }
 
     private fun ServiceHarness.says(text: String): Boolean {
@@ -75,7 +83,7 @@ class SpaceHoldTest {
     }
 
     @Test
-    fun theVoiceHintStaysAfterTheSpaceAndTheNextKeyClosesItAndStillWorks() {
+    fun theVoiceHintStaysAfterTheHoldAndTheNextKeyClosesItAndStillWorks() {
         val hint = application.getString(R.string.voice_not_set_up)
         val keys = listOf(
             KeyAction.Letter('n'),
@@ -88,7 +96,7 @@ class SpaceHoldTest {
             val harness = ServiceHarness()
             harness.holdSpace()
             assertEquals("$key", true, harness.says(hint))
-            assertEquals("$key", listOf(" "), harness.committed)
+            assertEquals("$key", emptyList<String>(), harness.committed)
             val before = harness.edits.toList()
 
             harness.touch(key)

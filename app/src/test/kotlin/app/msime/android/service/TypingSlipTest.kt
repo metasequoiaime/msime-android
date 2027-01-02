@@ -119,14 +119,14 @@ class TypingSlipTest {
     }
 
     @Test
-    fun holdingSpaceWithNothingToDoStillTypesTheSpace() {
+    fun holdingSpaceMovesTheCursorAndTypesNothing() {
         val space = cell(KeyAction.Space)
 
         send(MotionEvent.ACTION_DOWN, space.centerX(), space.centerY())
         hold()
         send(MotionEvent.ACTION_UP, space.centerX(), space.centerY())
 
-        assertEquals(" ", field.text)
+        assertEquals("", field.text)
     }
 
     @Test
@@ -134,6 +134,18 @@ class TypingSlipTest {
         stroke(cell(KeyAction.Space), dx = 20f)
 
         assertEquals(" ", field.text)
+    }
+
+    @Test
+    fun aSpaceThatRestsAfterSlidingIsNotASpace() {
+        val space = cell(KeyAction.Space)
+
+        send(MotionEvent.ACTION_DOWN, space.centerX(), space.centerY())
+        send(MotionEvent.ACTION_MOVE, space.centerX() + 20f, space.centerY())
+        hold()
+        send(MotionEvent.ACTION_UP, space.centerX() + 20f, space.centerY())
+
+        assertEquals("", field.text)
     }
 
     @Test
