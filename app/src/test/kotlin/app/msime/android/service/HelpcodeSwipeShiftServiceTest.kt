@@ -6,6 +6,8 @@ import android.view.View
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
 import app.msime.android.keyboard.KeyboardView
+import app.msime.android.settings.ChineseScheme
+import app.msime.android.settings.SettingKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -80,14 +82,24 @@ class HelpcodeSwipeShiftServiceTest {
     }
 
     @Test
-    fun downSwipeOnSeparatorUppercasesTheNextLetterForFullPinyinHelpcode() {
+    fun theQuoteOnShiftIsTypedAsPrintedWhateverTheMarksAre() {
+        for (chineseMarks in listOf(true, false)) {
+            settingsPreferences().edit().putBoolean("opt_chinese_punctuation", chineseMarks).commit()
+            val keyboard = fullPinyin(1)
+            keyboard.swipeShift(40f)
+            assertEquals(listOf("'"), keyboard.committed)
+        }
+    }
+
+    @Test
+    fun aSwipeAgainstTheSymbolDirectionUppercasesTheNextLetterForFullPinyinHelpcode() {
         val keyboard = fullPinyin(1)
         keyboard.type("a")
-        keyboard.swipeShift(40f)
+        keyboard.swipeShift(-40f)
         assertEquals("上档，下一个字母大写", keyboard.shiftName())
         keyboard.press(KeyAction.Letter('e'))
         assertEquals("分词", keyboard.shiftName())
-        keyboard.swipeShift(40f)
+        keyboard.swipeShift(-40f)
         keyboard.press(KeyAction.Letter('k'))
 
         assertEquals("a EK", keyboard.engine.preedit())
@@ -97,12 +109,12 @@ class HelpcodeSwipeShiftServiceTest {
     }
 
     @Test
-    fun upSwipeOnSeparatorUppercasesTheNextLetterWhenThatDirectionIsConfigured() {
+    fun aDownSwipeUppercasesTheNextLetterWhenSymbolsAreTypedUpwards() {
         val keyboard = fullPinyin(2)
         keyboard.type("a")
-        keyboard.swipeShift(-40f)
+        keyboard.swipeShift(40f)
         keyboard.press(KeyAction.Letter('e'))
-        keyboard.swipeShift(-40f)
+        keyboard.swipeShift(40f)
         keyboard.press(KeyAction.Letter('k'))
 
         assertEquals("a EK", keyboard.engine.preedit())
@@ -115,8 +127,8 @@ class HelpcodeSwipeShiftServiceTest {
     fun twoSwipesLockCapitalsAndATapOnTheLockBringsTheSeparatorBack() {
         val keyboard = fullPinyin(1)
         keyboard.type("xi")
-        keyboard.swipeShift(40f)
-        keyboard.swipeShift(40f)
+        keyboard.swipeShift(-40f)
+        keyboard.swipeShift(-40f)
         assertEquals("上档，大写锁定", keyboard.shiftName())
 
         keyboard.tapShift()
@@ -136,5 +148,21 @@ class HelpcodeSwipeShiftServiceTest {
         keyboard.press(KeyAction.Letter('e'))
 
         assertEquals("a'e", keyboard.engine.raw())
+    }
+
+    @Test
+    fun aDownSwipeOnShiftCutsShuangpinWhereTheUserWantsIt() {
+        settingsPreferences().edit()
+            .putBoolean("helpcode.shuangpin_direct_helpcode", true)
+            .putInt("swipe_symbol_direction", 1)
+            .putInt(SettingKeys.InputSchema.STORAGE, ChineseScheme.SHUANGPIN.stored)
+            .commit()
+        val keyboard = ServiceHarness()
+        keyboard.type("jm")
+        keyboard.swipeShift(40f)
+        keyboard.type("bkd")
+
+        assertEquals("jm'bkd", keyboard.engine.raw())
+        assertEquals("上档", keyboard.shiftName())
     }
 }

@@ -19,6 +19,8 @@ fun SettingsStore.showsChinesePunctuation(): Boolean = ToolbarSettings(this).chi
 
 private const val FACED_MARKS = ",.?![]/~;:()$\"\\"
 
+private val ENGLISH_SYMBOLS = mapOf("c" to "/")
+
 class ChromeSwipeSymbols(
     private val settings: SettingsStore,
     private val engine: () -> MsimeEngine,
@@ -44,12 +46,16 @@ class ChromeSwipeSymbols(
 
     private fun apply(pinyinLetters: Boolean) {
         swipeApplies = pinyinLetters
-        val table = if (pinyinLetters) ToolbarSettings(settings).pinyinSwipeSymbols() else emptyMap()
+        val lockedToChinese = settings.locksEnglishKeysToChineseMarks(mode)
+        val table = when {
+            pinyinLetters -> ToolbarSettings(settings).pinyinSwipeSymbols()
+            mode == MsimeEngine.MODE_ENGLISH && !lockedToChinese -> ENGLISH_SYMBOLS
+            else -> emptyMap()
+        }
         val chineseKeys = mode == MsimeEngine.MODE_CHINESE
         keyboard?.setSwipeSymbols(
             SwipeTable(table),
-            (chineseKeys && settings.showsChinesePunctuation()) ||
-                settings.locksEnglishKeysToChineseMarks(mode),
+            (chineseKeys && settings.showsChinesePunctuation()) || lockedToChinese,
             mode != MsimeEngine.MODE_ENGLISH && !literalField && settings.read(SettingKeys.AndroidFullWidth)
         )
         showMarks()

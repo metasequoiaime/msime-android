@@ -79,6 +79,10 @@ class Segmenter {
     std::vector<Unit> units_at(size_t i, int tier) const {
         std::vector<Unit> out;
         const char first = keys_[i];
+        if (first == '\'') {
+            if (i > 0 && keys_[i - 1] != '\'') out.push_back({1, 0, 0});
+            return out;
+        }
         if (first == '/' || first == ';' || first == '`') {
             if (i > 0 && !(first == '/' && ends_codes(i))) out.push_back({1, 0, 0});
             return out;
@@ -196,12 +200,13 @@ HelpcodeSplit split_direct_helpcode(const ShuangpinTyping &typing, const Helpcod
 
     HelpcodeSplit split;
     split.readings = segment(typing, rules, keys, kLoneInitial);
+    const bool cut_last = !split.readings.empty() && keys.back() == '\'';
     const bool marked = std::any_of(split.readings.begin(), split.readings.end(),
                                     [](const HelpcodeReading &reading) { return !reading.marks.empty(); });
     if (!marked) return {};
     split.shown = typing.composition.literal();
     split.takes_last_key =
-        keys.back() == '/' && std::any_of(split.readings.begin(), split.readings.end(), closes_codes);
+        cut_last || (keys.back() == '/' && std::any_of(split.readings.begin(), split.readings.end(), closes_codes));
     return split;
 }
 

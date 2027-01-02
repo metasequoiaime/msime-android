@@ -157,6 +157,22 @@ class KeyFaceActionTest {
     }
 
     @Test
+    fun theShiftKeyPrintsTheCutItsSwipeMakes() {
+        for (scheme in listOf(ChineseScheme.QUANPIN, ChineseScheme.SHUANGPIN)) {
+            val harness = harness(scheme = scheme)
+            assertEquals(1, harness.faces().count { it == "'" })
+            harness.type("ni")
+            assertEquals(1, harness.faces().count { it == "'" })
+        }
+    }
+
+    @Test
+    fun theShiftKeyPrintsNoCutWhileSymbolSwipesAreOff() {
+        settingsPreferences().edit().putInt("swipe_symbol_direction", 0).commit()
+        assertFalse("'" in harness().faces())
+    }
+
+    @Test
     fun theSeparatorKeyOfTheGroupedKeyboardShowsTheQuoteItTypesWhenIdle() {
         val harness = harness(SettingsStore.KEYBOARD_14)
 
