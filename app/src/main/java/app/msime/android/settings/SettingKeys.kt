@@ -633,6 +633,12 @@ object SettingKeys {
         fun read(stored: Int): Int = if (stored in VALUES.indices) stored else DEFAULT
     }
 
+    object AndroidLanguageKeyPlainEnglish : BooleanSetting("android.language_key_plain_english", false) {
+        const val KEY = "android.language_key_plain_english"
+        const val STORAGE = "android.language_key_plain_english"
+        const val DEFAULT = false
+    }
+
     object AndroidLearning : BooleanSetting("opt_learning", true) {
         const val KEY = "android.learning"
         const val STORAGE = "opt_learning"

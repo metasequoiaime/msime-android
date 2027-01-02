@@ -235,4 +235,94 @@ class LanguageStateTest {
         assertNull(languages.toggleEnglishCandidates())
         assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
     }
+
+    private fun tapsToPlainEnglish() {
+        settings.setBool("android.language_key_plain_english", true)
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.tapLanguageKey())
+    }
+
+    @Test
+    fun theLanguageKeyGivesSuggestionsUntilTheSettingIsOn() {
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.tapLanguageKey())
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun theLanguageKeySwitchesToPlainEnglishAndBack() {
+        tapsToPlainEnglish()
+        assertTrue(languages.direct)
+        assertFalse(languages.inPassword)
+        assertEquals(MsimeEngine.MODE_CHINESE, languages.tapLanguageKey())
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun plainEnglishLastsIntoTheNextFieldAndTheNextStart() {
+        tapsToPlainEnglish()
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertTrue(languages.direct)
+        val restarted = LanguageState(settings)
+        restarted.enter(password = false, restarting = false, permit = permit)
+        assertTrue(restarted.direct)
+    }
+
+    @Test
+    fun pickingEnglishFromTheMenuGivesSuggestions() {
+        tapsToPlainEnglish()
+        assertFalse(languages.shows(MsimeEngine.MODE_ENGLISH))
+        languages.choose(MsimeEngine.MODE_ENGLISH)
+        assertFalse(languages.direct)
+        assertTrue(languages.shows(MsimeEngine.MODE_ENGLISH))
+    }
+
+    @Test
+    fun otherWaysToEnglishGiveSuggestions() {
+        settings.setBool("android.language_key_plain_english", true)
+        languages.enter(password = false, restarting = false, permit = permit)
+        languages.toggleEnglishCandidates()
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun turningTheSettingOffBringsSuggestionsBack() {
+        tapsToPlainEnglish()
+        settings.setBool("android.language_key_plain_english", false)
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun aPasswordFieldNeitherReadsNorChangesTheKindOfEnglish() {
+        settings.setBool("android.language_key_plain_english", true)
+        languages.enter(password = true, restarting = false, permit = null)
+        assertTrue(languages.shows(MsimeEngine.MODE_ENGLISH))
+        languages.tapLanguageKey()
+        languages.tapLanguageKey()
+        languages.enter(password = false, restarting = false, permit = permit)
+        languages.choose(MsimeEngine.MODE_ENGLISH)
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun aFieldThatKeepsNoRecordsPassesTheKindOnWithTheLanguage() {
+        settings.setBool("android.language_key_plain_english", true)
+        languages.enter(password = false, restarting = false, permit = null)
+        languages.tapLanguageKey()
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertEquals(MsimeEngine.MODE_ENGLISH, languages.mode)
+        assertTrue(languages.direct)
+        languages.enter(password = false, restarting = false, permit = null)
+        languages.choose(MsimeEngine.MODE_ENGLISH)
+        languages.enter(password = false, restarting = false, permit = permit)
+        assertFalse(languages.direct)
+    }
+
+    @Test
+    fun askingForEnglishAgainLeavesItsKindAlone() {
+        tapsToPlainEnglish()
+        languages.toEnglish()
+        assertTrue(languages.direct)
+    }
 }

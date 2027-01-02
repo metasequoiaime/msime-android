@@ -20,9 +20,13 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
     private var permit: RecordPermit? = null
     private var chosenHere: Int? = null
     private var app: String? = null
+    private var plainHere: Boolean? = null
+
+    val inPassword: Boolean
+        get() = password && mode == MsimeEngine.MODE_ENGLISH
 
     val direct: Boolean
-        get() = password && mode == MsimeEngine.MODE_ENGLISH
+        get() = inPassword || (mode == MsimeEngine.MODE_ENGLISH && plain())
 
     fun adoptLegacyChoice() {
         if (settings.getBool(K_LEGACY_ADOPTED, false)) return
@@ -33,7 +37,10 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
 
     fun enter(password: Boolean, restarting: Boolean, permit: RecordPermit?, app: String? = null) {
         val unrecorded = password || permit == null
-        if (!(restarting && unrecorded && this.unrecorded && password == this.password)) chosenHere = null
+        if (!(restarting && unrecorded && this.unrecorded && password == this.password)) {
+            chosenHere = null
+            plainHere = null
+        }
         this.password = password
         this.unrecorded = unrecorded
         this.permit = permit
@@ -46,12 +53,19 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
         return mode
     }
 
-    fun toggle(): Int {
+    fun toggle(): Int = switch(plain = false)
+
+    fun tapLanguageKey(): Int = switch(plain = true)
+
+    private fun switch(plain: Boolean): Int {
         if (!password && switchesToJapanese()) return chooseNative(japanese = mode == MsimeEngine.MODE_CHINESE)
-        return chooseEnglish(mode != MsimeEngine.MODE_ENGLISH)
+        return chooseEnglish(mode != MsimeEngine.MODE_ENGLISH, plain)
     }
 
-    fun toEnglish(): Int = chooseEnglish(true)
+    fun shows(language: Int): Boolean =
+        language == mode && !(language == MsimeEngine.MODE_ENGLISH && direct && !inPassword)
+
+    fun toEnglish(): Int = if (mode == MsimeEngine.MODE_ENGLISH) mode else chooseEnglish(true)
 
     fun choose(language: Int): Int = when {
         language == MsimeEngine.MODE_ENGLISH -> chooseEnglish(true)
@@ -70,7 +84,7 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
         return chooseNative(japanese = mode != MsimeEngine.MODE_JAPANESE)
     }
 
-    private fun chooseEnglish(english: Boolean): Int {
+    private fun chooseEnglish(english: Boolean, plain: Boolean = false): Int {
         mode = if (english) MsimeEngine.MODE_ENGLISH else native()
         if (password) {
             chosenHere = mode
@@ -80,13 +94,19 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
         val permitted = permit
         if (recorded == null) {
             settings.setBool(SettingsStore.K_ENGLISH_MODE, english)
+            if (english) settings.setBool(K_PLAIN_ENGLISH, plain)
         } else if (permitted == null || unrecorded) {
             chosenHere = mode
+            if (english) plainHere = plain
         } else {
             apps?.remember(permitted, recorded, english)
+            if (english) settings.setBool(K_PLAIN_ENGLISH, plain)
         }
         return mode
     }
+
+    private fun plain(): Boolean = settings.read(SettingKeys.AndroidLanguageKeyPlainEnglish) &&
+        (plainHere ?: settings.getBool(K_PLAIN_ENGLISH, false))
 
     private fun chooseNative(japanese: Boolean): Int {
         settings.setBool(SettingKeys.InputMode.STORAGE, japanese)
@@ -121,6 +141,7 @@ class LanguageState(private val settings: SettingsStore, private val apps: AppMo
 
     private companion object {
         const val K_LEGACY_ADOPTED = "language_choice_adopted"
+        const val K_PLAIN_ENGLISH = "plain_english"
         const val SCOPE_APP = "app"
         const val DEFAULT_ENGLISH = "english"
         const val TARGET_CHINESE_JAPANESE = "chinese_japanese"

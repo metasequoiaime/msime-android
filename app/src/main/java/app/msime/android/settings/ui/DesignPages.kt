@@ -347,6 +347,7 @@ object DesignPages {
                     titled(
                         R.string.design_section_gesture,
                         listOf(
+                            SettingKeys.AndroidLanguageKeyPlainEnglish.KEY,
                             SettingKeys.AndroidDoubleSpacePeriod.KEY,
                             SettingKeys.AndroidSwipeSymbolDirection.KEY,
                             SettingKeys.AndroidSwipeSymbolFeedback.KEY,
