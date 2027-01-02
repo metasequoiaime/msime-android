@@ -9,6 +9,10 @@ val sherpaOnnxSha256 = "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3
 
 val signingStore = providers.environmentVariable("MSIME_SIGNING_STORE").orNull
 val buildNumber = providers.environmentVariable("MSIME_VERSION_CODE").map(String::toInt).orNull
+val releaseVersionName = "0.1.0"
+val releaseVersionCode = releaseVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
+    (major + 1) * 1_000_000 + minor * 1_000 + patch
+}
 val trialAbi = providers.gradleProperty("msime.trialAbi").getOrElse("arm64-v8a")
 val trialProbe = providers.gradleProperty("msime.trialProbe").isPresent
 
@@ -20,9 +24,8 @@ android {
         applicationId = "app.msime.android"
         minSdk = 28
         targetSdk = 34
-        versionName = "0.1.0"
-        val (major, minor, patch) = checkNotNull(versionName).split(".").map { it.toInt() }
-        versionCode = buildNumber ?: ((major + 1) * 1_000_000 + minor * 1_000 + patch)
+        versionName = releaseVersionName
+        versionCode = buildNumber ?: releaseVersionCode
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
         // Service label override so a debug build can coexist with another
         // installation of the release id on a test device.
@@ -50,7 +53,7 @@ android {
 
     signingConfigs {
         if (signingStore != null) {
-            create("trial") {
+            create("distribution") {
                 storeFile = file(signingStore)
                 storePassword = System.getenv("MSIME_SIGNING_STORE_PASSWORD")
                 keyAlias = System.getenv("MSIME_SIGNING_KEY_ALIAS")
@@ -76,7 +79,13 @@ android {
             matchingFallbacks += "release"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-trial" + (buildNumber?.let { ".$it" } ?: "")
-            signingConfig = signingConfigs.findByName("trial")
+            signingConfig = signingConfigs.findByName("distribution")
+        }
+        create("beta") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".beta"
+            signingConfig = signingConfigs.findByName("distribution")
         }
     }
 
@@ -229,6 +238,11 @@ abstract class NoticesTask : DefaultTask() {
         target.mkdirs()
         notices.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
     }
+}
+
+androidComponents.onVariants(androidComponents.selector().withBuildType("beta")) { variant ->
+    variant.outputs.forEach { it.versionCode.set(releaseVersionCode) }
+    variant.packaging.jniLibs.excludes.addAll("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**")
 }
 
 androidComponents.onVariants(androidComponents.selector().withBuildType("trial")) { variant ->

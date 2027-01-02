@@ -26,7 +26,7 @@
         <item>Rose</item>
     </string-array>
     <bool name="english_settings">true</bool>
-    <string name="setup_not_enabled">msime-android is not enabled yet, so you cannot type with it.</string>
+    <string name="setup_not_enabled">This app\'s keyboard is not enabled yet, so you cannot type with it.</string>
     <string name="setup_enable">Enable it</string>
     <string name="setup_not_current">Enabled, but another keyboard is in use.</string>
     <string name="setup_switch">Switch keyboard</string>
