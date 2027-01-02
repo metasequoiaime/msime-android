@@ -395,10 +395,12 @@ class SettingsScreenTest {
         assertTrue("记住常用词" in texts())
     }
 
+    private val version get() = screen.packageManager.getPackageInfo(screen.packageName, 0).versionName
+
     @Test
     fun theAboutPageNamesTheVersionAndOpensLicencesOffline() {
         open(SettingPage.ABOUT)
-        assertTrue(texts().any { it.startsWith("0.1.0") })
+        assertTrue(texts().any { it.startsWith(version) })
         click("开源许可与致谢")
         val started = shadowOf(screen).nextStartedActivity
         assertEquals("licenses", started.getStringExtra(SettingsActivity.EXTRA_DOCUMENT))
@@ -443,7 +445,7 @@ class SettingsScreenTest {
         click("复制诊断信息")
         val clipboard = screen.getSystemService(android.content.ClipboardManager::class.java)
         val copied = clipboard.primaryClip!!.getItemAt(0).text.toString()
-        assertTrue(copied, "0.1.0" in copied && "Android" in copied && "全拼" in copied)
+        assertTrue(copied, version in copied && "Android" in copied && "全拼" in copied)
         assertFalse("secret" in copied)
     }
 

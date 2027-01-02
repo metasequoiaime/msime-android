@@ -9,7 +9,7 @@ val sherpaOnnxSha256 = "0a8a733aeec4da28f0a22375606ee1c7d8b9c7125babd707a9a0d4e3
 
 val signingStore = providers.environmentVariable("MSIME_SIGNING_STORE").orNull
 val buildNumber = providers.environmentVariable("MSIME_VERSION_CODE").map(String::toInt).orNull
-val releaseVersionName = "0.1.0"
+val releaseVersionName = "0.2.0"
 val releaseVersionCode = releaseVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
     (major + 1) * 1_000_000 + minor * 1_000 + patch
 }
