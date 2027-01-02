@@ -61,11 +61,11 @@ class SwipeFactoryMarkTest {
     fun theFactoryMarksAreTypedInTheirChineseForms() = assertEquals("？！：；、（）", swiped("mnvbckl"))
 
     @Test
-    fun hTypesAnAsteriskAndEnglishCABackslash() {
+    fun hTypesAnAsteriskAndEnglishCASlash() {
         assertEquals("*", swiped("h"))
         val english = ServiceHarness()
         english.press(KeyAction.Language)
-        assertEquals("\\", swiped("c", english))
+        assertEquals("/", swiped("c", english))
     }
 
     @Test
