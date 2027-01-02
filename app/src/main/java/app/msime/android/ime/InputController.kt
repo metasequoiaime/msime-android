@@ -410,15 +410,16 @@ class InputController(
         if (!offered(text)) symbol(text)
     }
 
-    fun swiped(swipe: KeyAction.Swiped, modeCode: Char?): Boolean {
-        val letter = swipe.key.action as? KeyAction.Letter ?: return false
-        if (modeCode != null) {
-            code(modeCode)
-            return true
+    fun swiped(swipe: KeyAction.Swiped, modeCode: Char?) {
+        if (modeCode != null) return code(modeCode)
+        when (val typed = swipe.typed) {
+            is KeyAction.Punctuation ->
+                if (!endsAddressSpelling(typed.ascii) && !offered(swipe.symbol)) punctuation(typed.ascii)
+
+            is KeyAction.Literal -> literal(typed.text)
+
+            else -> Unit
         }
-        if (swipe.symbol.singleOrNull()?.let(::endsAddressSpelling) == true || offered(swipe.symbol)) return true
-        letter(letter.char)
-        return false
     }
 
     private fun offered(text: String): Boolean {

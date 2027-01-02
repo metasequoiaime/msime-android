@@ -1622,7 +1622,7 @@ class KeyboardView : View {
     private fun turnsIntoSymbol(key: KeyboardLayouts.Key): Boolean {
         val swipe = symbolSwipe() ?: return false
         if (cutsSpelling(key)) return true
-        if (composingChinese || !layout.cornerHints) return false
+        if (spelling.quickMode || !layout.cornerHints) return false
         return SwipeSymbols.symbolFor(key, swipe, swipe) != null && cornerSymbol(key).isNotEmpty()
     }
 
@@ -1900,16 +1900,10 @@ class KeyboardView : View {
             is SwipeOutput.Punctuation -> KeyAction.Punctuation(output.ascii)
             is SwipeOutput.Literal -> KeyAction.Literal(output.text)
         }
-        val sent = if (composingChinese) KeyAction.Swiped(key, swipe, symbolOf(output)) else typed
+        val sent = if (composingChinese) KeyAction.Swiped(key, swipe, typed) else typed
         listener.onKey(KeyboardLayouts.Key("", "", sent, 1f, false), KeyboardLayouts.ACTION_TAP)
-        if (!composingChinese) listener.onSymbolSwiped()
+        listener.onSymbolSwiped()
         return true
-    }
-
-    private fun symbolOf(output: SwipeOutput): String = when (output) {
-        SwipeOutput.Nothing -> ""
-        is SwipeOutput.Punctuation -> output.ascii.toString()
-        is SwipeOutput.Literal -> output.text
     }
 
     fun setMarkFaces(faces: Map<Char, String>, literalField: Boolean) {

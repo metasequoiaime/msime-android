@@ -19,6 +19,7 @@ fun keySpelling(engine: MsimeEngine, mode: Int): KeySpelling {
         composing = true,
         chinese = chinese,
         separates = chinese && !special && engine.scheme.fullPinyin,
-        confirms = special || mode == MsimeEngine.MODE_JAPANESE || (chinese && engine.scheme.spellsPinyin)
+        confirms = special || mode == MsimeEngine.MODE_JAPANESE || (chinese && engine.scheme.spellsPinyin),
+        quickMode = engine.activeMode() != null
     )
 }
