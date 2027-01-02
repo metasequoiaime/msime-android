@@ -24,7 +24,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 
-private const val OFF = "水杉输入法还没有启用，现在打字用不上它。"
+private const val OFF = "本应用的键盘还没有启用，现在打字用不上它。"
 private const val ENABLE = "去启用"
 private const val ELSEWHERE = "已经启用，但现在用的是别的键盘。"
 private const val SWITCH = "切换键盘"

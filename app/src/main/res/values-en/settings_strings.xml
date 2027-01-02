@@ -178,7 +178,7 @@
     <string name="privacy">Privacy &amp; network</string>
     <string name="component">License: %1$s\nSource: %2$s</string>
     <string-array name="help_topics">
-        <item>Enable and switch to this keyboard|Open this app, tap \"Enable keyboard\" to enable msime-android in system settings, then pick it in the keyboard list that appears, or tap \"Switch keyboard\".</item>
+        <item>Enable and switch to this keyboard|Open this app, tap \"Enable keyboard\" to enable the keyboard with the same name as this app in system settings, then pick it in the keyboard list that appears, or tap \"Switch keyboard\".</item>
         <item>Switch between Chinese and English|Press the language key on the keyboard.</item>
         <item>Choose a scheme|Settings → Input → Input scheme; pick the Shuangpin or Wubi variant below it.</item>
         <item>Long-press a candidate|Long-press a candidate in the bar or the expanded grid to pin it, delete it from the user dictionary or copy it.</item>

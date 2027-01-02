@@ -26,7 +26,7 @@
         <item>玫红</item>
     </string-array>
     <bool name="english_settings">false</bool>
-    <string name="setup_not_enabled">水杉输入法还没有启用，现在打字用不上它。</string>
+    <string name="setup_not_enabled">本应用的键盘还没有启用，现在打字用不上它。</string>
     <string name="setup_enable">去启用</string>
     <string name="setup_not_current">已经启用，但现在用的是别的键盘。</string>
     <string name="setup_switch">切换键盘</string>
