@@ -59,6 +59,7 @@ android.nine_key_letter_case upper upper,lower
 android.nine_key_marks 
 android.one_handed off off,left,right
 android.pinyin_swipe_symbols {}
+android.preedit_caret true
 android.shift_corner_hint true
 android.shuangpin_custom 
 android.space_label true

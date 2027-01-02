@@ -18,6 +18,7 @@ import kotlin.math.abs
 private const val TEXT_INSET = 14f
 private const val TEXT_SP = 13f
 private const val CARET_INSET_DP = 4f
+private const val CARET_WIDTH_DP = 1.5f
 private const val UNDERLINE_DROP_DP = 3.5f
 private const val ELLIPSIS = "…"
 private const val TEXT_SHARE = 0.7f
@@ -33,6 +34,7 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var text = ""
     private var caret: Int? = null
+    private var placeable = false
     var underlined = 0
         private set
     var swapped: List<Int> = emptyList()
@@ -66,7 +68,14 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         invalidate()
     }
 
-    fun setText(value: String?, caretAt: Int? = null, underline: Int = 0, swapped: List<Int> = emptyList()) {
+    fun setText(
+        value: String?,
+        caretAt: Int? = null,
+        underline: Int = 0,
+        swapped: List<Int> = emptyList(),
+        placeable: Boolean = caretAt != null
+    ) {
+        this.placeable = placeable
         val next = value ?: ""
         val nextCaret = caretAt?.coerceIn(0, next.length)
         val nextUnderline = underline.coerceIn(0, next.length)
@@ -145,13 +154,14 @@ class PreeditChip @JvmOverloads constructor(context: Context, attrs: AttributeSe
         }
         val at = caret ?: return
         val x = dp(TEXT_INSET) + textPaint.measureText(shown, 0, at - from + shown.length - (text.length - from))
-        canvas.drawRect(x, dp(CARET_INSET_DP), x + dp(1.5f), height - dp(CARET_INSET_DP), textPaint)
+        val half = dp(CARET_WIDTH_DP) / 2f
+        canvas.drawRect(x - half, dp(CARET_INSET_DP), x + half, height - dp(CARET_INSET_DP), textPaint)
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val listener = onTap
-        if (listener == null || caret == null) return super.onTouchEvent(event)
+        if (listener == null || !placeable) return super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_UP) listener(indexAt(event.x))
         return true
     }

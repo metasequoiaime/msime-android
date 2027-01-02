@@ -758,6 +758,12 @@ object SettingKeys {
         const val DEFAULT = true
     }
 
+    object AndroidPreeditCaret : BooleanSetting("android.preedit_caret", true) {
+        const val KEY = "android.preedit_caret"
+        const val STORAGE = "android.preedit_caret"
+        const val DEFAULT = true
+    }
+
     object AndroidQuanpinHelpcodeStrict : BooleanSetting("opt_quanpin_helpcode_strict", false) {
         const val KEY = "android.quanpin_helpcode_strict"
         const val STORAGE = "opt_quanpin_helpcode_strict"

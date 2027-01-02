@@ -146,6 +146,23 @@ labels_en = ["Split pinyin", "Hide", "Typed keys"]
 level = "advanced"
 
 [[setting]]
+key = "android.preedit_caret"
+storage = "android.preedit_caret"
+type = "bool"
+default = true
+scope = "app"
+secret = false
+title = "组字时显示光标"
+title_en = "Caret in the preedit"
+page = "appearance"
+section = "候选条"
+section_en = "Candidate bar"
+order = 205
+summary = "候选栏的拼写里画出光标。关着时只在光标离开末尾后才画"
+summary_en = "Draws the caret in the spelling above the keyboard. When off, only after it leaves the end"
+level = "advanced"
+
+[[setting]]
 key = "appearance.tsf_preedit_style"
 storage = "appearance.field_preedit_style"
 migrated_from = "appearance.inline_preedit_style"

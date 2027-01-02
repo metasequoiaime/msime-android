@@ -116,6 +116,7 @@ open class TextEditorModel(
     private var latest: Mark
     private var merged: Change? = null
     private var batches = 0
+    private val held = ArrayList<() -> Unit>()
     private var reactions = ArrayList<() -> Unit>()
 
     init {
@@ -144,7 +145,7 @@ open class TextEditorModel(
 
             override fun write(call: String, apply: () -> Unit) {
                 journal.add("call $call")
-                queued { changing(apply) }
+                queued { if (batches > 0 && framework.appliesBatchAtItsEnd) held.add(apply) else changing(apply) }
             }
 
             override fun read() = app.flush()
@@ -159,7 +160,11 @@ open class TextEditorModel(
             override fun batch(opened: Boolean) {
                 queued {
                     batches += if (opened) 1 else -1
-                    if (batches == 0) report()
+                    if (batches > 0) return@queued
+                    val due = held.toList()
+                    held.clear()
+                    due.forEach(::changing)
+                    report()
                 }
             }
         }

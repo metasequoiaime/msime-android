@@ -60,6 +60,7 @@ class GridKeyboard(
     private val engine: () -> MsimeEngine,
     private val input: InputController,
     private val chineseMarks: () -> List<String>,
+    private val caretAtEnd: () -> Boolean,
     private val chinese: () -> Boolean
 ) : KeyboardFeature {
     private class Views(root: View) {
@@ -148,8 +149,11 @@ class GridKeyboard(
         val reading = shown.drop(start)
         val held = lockedReading(locked, reading)
         locked = held.syllables
-        val caret = readingOffsetForCaret(reading, engine().gridSpelling(), engine().gridCaret())
-        chip.setText(shown, start + caret, if (held.end > 0) start + held.end else 0)
+        val spelling = engine().gridSpelling()
+        val caret = engine().gridCaret()
+        val drawn = (start + readingOffsetForCaret(reading, spelling, caret))
+            .takeIf { caret < spelling.length || caretAtEnd() }
+        chip.setText(shown, drawn, if (held.end > 0) start + held.end else 0, placeable = true)
     }
 
     private fun tapReading(offset: Int) {
