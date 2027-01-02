@@ -34,6 +34,7 @@ import app.msime.android.engine.punctuationSpace
 import app.msime.android.engine.showSingleCharacters
 import app.msime.android.engine.zhuyinActive
 import app.msime.android.keyboard.ChineseMarks
+import app.msime.android.keyboard.CursorStride
 import app.msime.android.keyboard.JisKana
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardLayouts
@@ -557,7 +558,26 @@ class InputController(
     var cursorMoved = true
         private set
 
-    fun swipeSpace(right: Boolean) {
+    val cursorStride: CursorStride
+        get() = when {
+            !engine().composing() -> CursorStride(editor.strideDp)
+            slidesPages() -> CursorStride(PAGE_STRIDE_DP, hastens = false)
+            else -> CursorStride(KEY_STRIDE_DP)
+        }
+
+    private fun slidesPages() = languages.mode != MsimeEngine.MODE_JAPANESE &&
+        engine().letterCaret() == null && !editsGridReading()
+
+    fun swipeSpace(gesture: Int) {
+        if (gesture == KeyboardLayouts.ACTION_SWIPE_UP || gesture == KeyboardLayouts.ACTION_SWIPE_DOWN) {
+            val down = gesture == KeyboardLayouts.ACTION_SWIPE_DOWN
+            cursorMoved = !engine().composing() && editor.moveLine(down)
+        } else {
+            slideSideways(right = gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
+        }
+    }
+
+    private fun slideSideways(right: Boolean) {
         cursorMoved = true
         when {
             engine().composing() && languages.mode == MsimeEngine.MODE_JAPANESE -> {
@@ -947,6 +967,8 @@ class InputController(
     }
 
     private companion object {
+        const val KEY_STRIDE_DP = 12f
+        const val PAGE_STRIDE_DP = 22f
         const val CONTEXT = 8
         const val PAIR_CONTEXT = 4096
         const val HELPCODE_SEPARATOR = '|'

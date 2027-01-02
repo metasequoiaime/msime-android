@@ -64,7 +64,9 @@ class KeyFeedbackTest {
         const val VIBRATE_LONG_MS = 51
         const val LONG_PRESS_MS = 300L
         const val REPEATS_MS = 200L
-        const val ONE_CELL = 23f
+        const val DELETE_STEP = 23f
+        const val CELL = 12f
+        const val BEFORE_CELLS = 17f
         const val PAUSE_MS = 100L
     }
 
@@ -84,6 +86,8 @@ class KeyFeedbackTest {
         override fun holdWasFelt() = holdAnswered
 
         override fun cursorMoved() = cursorMoves
+
+        override fun movesCursor() = true
     }
 
     private val context = RuntimeEnvironment.getApplication()
@@ -360,7 +364,7 @@ class KeyFeedbackTest {
         keyboard.down(KeyAction.Space)
         for (cell in 1..3) {
             hold(PAUSE_MS)
-            keyboard.moveFrom(KeyAction.Space, cell * ONE_CELL)
+            keyboard.moveFrom(KeyAction.Space, BEFORE_CELLS + cell * CELL)
         }
         keyboard.up(KeyAction.Space)
 
@@ -377,7 +381,7 @@ class KeyFeedbackTest {
         val keyboard = keyboard(SettingsStore.FEEDBACK_ENABLED, vibrateMs = 0)
 
         keyboard.down(KeyAction.Space)
-        keyboard.moveFrom(KeyAction.Space, 3 * ONE_CELL)
+        keyboard.moveFrom(KeyAction.Space, BEFORE_CELLS + 3 * CELL)
 
         assertEquals(3, gestures.size)
         assertEquals(
@@ -392,7 +396,7 @@ class KeyFeedbackTest {
         cursorMoves = false
 
         keyboard.down(KeyAction.Space)
-        keyboard.moveFrom(KeyAction.Space, ONE_CELL)
+        keyboard.moveFrom(KeyAction.Space, BEFORE_CELLS + CELL)
         keyboard.up(KeyAction.Space)
 
         assertEquals(listOf(KeyboardLayouts.ACTION_SWIPE_RIGHT), gestures)
@@ -407,7 +411,7 @@ class KeyFeedbackTest {
         keyboard.down(KeyAction.Space)
         hold(PAUSE_MS)
         assertFalse(vibrator.isVibrating)
-        keyboard.moveFrom(KeyAction.Space, ONE_CELL)
+        keyboard.moveFrom(KeyAction.Space, BEFORE_CELLS + CELL)
 
         assertTrue(vibrator.isVibrating)
         assertEquals(VIBRATE_MS.toLong(), vibratedFor())
@@ -418,7 +422,7 @@ class KeyFeedbackTest {
         val keyboard = keyboard(SettingsStore.FEEDBACK_ENABLED, vibrateMs = 0)
 
         keyboard.down(KeyAction.Delete)
-        for (cell in 1..3) keyboard.moveFrom(KeyAction.Delete, -cell * ONE_CELL)
+        for (cell in 1..3) keyboard.moveFrom(KeyAction.Delete, -cell * DELETE_STEP)
         keyboard.moveFrom(KeyAction.Delete, 0f)
         keyboard.up(KeyAction.Delete)
 
@@ -432,10 +436,10 @@ class KeyFeedbackTest {
         val keyboard = keyboard(SettingsStore.FEEDBACK_DISABLED)
 
         keyboard.down(KeyAction.Space)
-        keyboard.moveFrom(KeyAction.Space, 3 * ONE_CELL)
+        keyboard.moveFrom(KeyAction.Space, BEFORE_CELLS + 3 * CELL)
         keyboard.up(KeyAction.Space)
         keyboard.down(KeyAction.Delete)
-        keyboard.moveFrom(KeyAction.Delete, -3 * ONE_CELL)
+        keyboard.moveFrom(KeyAction.Delete, -3 * DELETE_STEP)
         keyboard.up(KeyAction.Delete)
 
         assertEquals(emptyList<Int>(), HapticRecorder.performed)

@@ -151,7 +151,7 @@ class LeavingContrastTest {
         left {
             toJapanese()
             type("kana")
-            input.swipeSpace(false)
+            input.swipeSpace(KeyboardLayouts.ACTION_SWIPE_LEFT)
         }
     )
 

@@ -454,11 +454,24 @@ class EditorGateway(
     private fun hidesItsText(): Boolean = inputType == InputType.TYPE_NULL ||
         (blank() && connection()?.getExtractedText(ExtractedTextRequest(), 0) == null)
 
+    var strideDp = UNREAD_STRIDE_DP
+        private set
+
+    fun moveLine(down: Boolean): Boolean {
+        if (ownField || (inputType != InputType.TYPE_NULL && !EditorTraits.takesNewline(inputType))) return false
+        val beyond = (if (down) textAfter(CHARACTER_WINDOW) else textBefore(CHARACTER_WINDOW))
+            ?.takeUnless { hidesItsText() }
+        if (beyond?.isEmpty() == true) return false
+        tap(if (down) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_UP)
+        return true
+    }
+
     fun moveCursor(right: Boolean): Boolean {
         val beside = (if (right) textAfter(CHARACTER_WINDOW) else textBefore(CHARACTER_WINDOW))
             ?.takeUnless { hidesItsText() }
         val selected = selected().length
         if (beside?.isEmpty() == true && selected == 0) return false
+        strideDp = beside?.let { strideOver(if (right) it.first() else it.last()) } ?: UNREAD_STRIDE_DP
         val start = beside?.let { cursor() }?.takeIf { it >= 0 }
         if (beside == null || start == null) {
             tap(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
@@ -484,6 +497,8 @@ class EditorGateway(
         }
     }
 
+    private fun strideOver(character: Char) = if (character >= FIRST_WIDE) WIDE_STRIDE_DP else NARROW_STRIDE_DP
+
     private fun tap(code: Int) {
         written = null
         val target = writing() ?: return
@@ -493,6 +508,10 @@ class EditorGateway(
 
     private companion object {
         const val CHARACTER_WINDOW = 64
+        const val FIRST_WIDE = '\u2E80'
+        const val WIDE_STRIDE_DP = 15f
+        const val NARROW_STRIDE_DP = 9f
+        const val UNREAD_STRIDE_DP = 12f
         const val CLEAR_CHUNK = 70_000
         private const val TAIL_CHECK = 64
         const val PUT_BACK_WINDOW = 512

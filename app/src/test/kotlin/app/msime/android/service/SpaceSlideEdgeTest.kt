@@ -20,6 +20,8 @@ import org.robolectric.RobolectricTestRunner
 
 private const val LEFT = KeyboardLayouts.ACTION_SWIPE_LEFT
 private const val RIGHT = KeyboardLayouts.ACTION_SWIPE_RIGHT
+private const val UP = KeyboardLayouts.ACTION_SWIPE_UP
+private const val DOWN = KeyboardLayouts.ACTION_SWIPE_DOWN
 
 @RunWith(RobolectricTestRunner::class)
 class SpaceSlideEdgeTest {
@@ -124,5 +126,44 @@ class SpaceSlideEdgeTest {
             keyboard.input.cursorMoved
         }
         assertEquals(listOf(true, false, false), told)
+    }
+
+    private fun lineMoves(editor: TextEditorModel, text: String, at: Int, direction: Int): List<String> {
+        editor.replace(text)
+        editor.tap(at)
+        editor.settle()
+        val keyboard = ServiceHarness(editor)
+        keyboard.slide(direction, 1)
+        editor.settle()
+        assertEquals(editor.arrows() > 0, keyboard.input.cursorMoved)
+        return editor.journal.filter { it.startsWith("call sendKeyEvent") }
+    }
+
+    @Test
+    fun slidingUpAndDownChangesLinesWhereThereIsTextThatWay() {
+        for ((direction, key) in listOf(UP to KeyEvent.KEYCODE_DPAD_UP, DOWN to KeyEvent.KEYCODE_DPAD_DOWN)) {
+            val sent = lineMoves(Editors.multiline(), "上面\n中间\n下面", 4, direction)
+            assertEquals(true, sent.isNotEmpty() && sent.all { it.endsWith("$key") })
+        }
+        assertEquals(emptyList<String>(), lineMoves(Editors.multiline(), "上面\n下面", 0, UP))
+        assertEquals(emptyList<String>(), lineMoves(Editors.multiline(), "上面\n下面", 5, DOWN))
+    }
+
+    @Test
+    fun aSingleLineFieldNeverGetsAnUpOrDownArrowThatCouldLeaveIt() {
+        for (direction in listOf(UP, DOWN)) {
+            assertEquals(emptyList<String>(), lineMoves(Editors.plain(), "水杉输入", 2, direction))
+        }
+    }
+
+    @Test
+    fun slidingUpAndDownWhileComposingSendsNothing() {
+        val editor = Editors.multiline()
+        val keyboard = ServiceHarness(editor)
+        keyboard.type("ni")
+        keyboard.slide(UP, 2)
+        keyboard.slide(DOWN, 2)
+        assertEquals(0, editor.arrows())
+        assertEquals("ni", keyboard.engine.raw())
     }
 }

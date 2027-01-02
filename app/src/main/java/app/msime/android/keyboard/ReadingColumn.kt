@@ -30,6 +30,10 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
 
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private var shown: List<String> = emptyList()
+    fun blank(blank: Boolean) {
+        list.animate().alpha(if (blank) 0f else 1f).setDuration(BLANK_MILLIS)
+    }
+
     var onPick: (Int) -> Unit = {}
     var secretField = false
     var cornerRadiusPx = 0f
@@ -147,6 +151,7 @@ class ReadingColumn @JvmOverloads constructor(context: Context, attrs: Attribute
     }
 
     private companion object {
+        const val BLANK_MILLIS = 120L
         const val ITEM_HEIGHT_DP = 44f
         const val TEXT_SP = 17f
         const val SMALLEST_TEXT_SP = 8

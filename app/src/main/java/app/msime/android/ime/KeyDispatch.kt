@@ -9,6 +9,7 @@ import android.view.KeyEvent
 import app.msime.android.R
 import app.msime.android.core.MsimeEngine
 import app.msime.android.keyboard.CandidateView
+import app.msime.android.keyboard.CursorStride
 import app.msime.android.keyboard.EraseStops
 import app.msime.android.keyboard.ExpandedCandidateView
 import app.msime.android.keyboard.KeyAction
@@ -51,6 +52,14 @@ class KeyDispatch(
     override fun holdWasFelt(): Boolean = holdingSpace && features.spaceHoldFelt
 
     override fun cursorMoved(): Boolean = input.cursorMoved
+
+    override fun cursorStride(): CursorStride = input.cursorStride
+
+    override fun movesCursor(): Boolean = true
+
+    override fun holdsSpace(): Boolean = holdingSpace
+
+    override fun onCursorPad(open: Boolean) = screen.blankReadings(open)
 
     override fun onLanding(landing: Landing) {
         this.landing = landing
@@ -116,10 +125,9 @@ class KeyDispatch(
             KeyAction.ModeLetters -> screen.showLetters()
 
             KeyAction.Space ->
-                if (gesture == KeyboardLayouts.ACTION_SWIPE_LEFT || gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT) {
-                    if (!features.hearingSpace) input.swipeSpace(gesture == KeyboardLayouts.ACTION_SWIPE_RIGHT)
-                } else {
-                    input.space()
+                when (gesture) {
+                    KeyboardLayouts.ACTION_TAP -> input.space()
+                    else -> if (!features.hearingSpace) input.swipeSpace(gesture)
                 }
 
             KeyAction.Delete -> input.delete(gesture)
