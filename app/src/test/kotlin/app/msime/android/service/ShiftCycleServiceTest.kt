@@ -17,12 +17,14 @@ import app.msime.android.editor.TextEditorModel
 import app.msime.android.keyboard.KeyAction
 import app.msime.android.keyboard.KeyboardView
 import app.msime.android.settings.SettingKeys
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "zh-rCN-w411dp-h891dp-mdpi")
@@ -39,6 +41,8 @@ class ShiftCycleServiceTest {
     }
 
     private fun ServiceHarness.shift(times: Int = 1) = repeat(times) { press(KeyAction.Shift) }
+
+    private fun pause(millis: Long = 401) = ShadowSystemClock.advanceBy(Duration.ofMillis(millis))
 
     private fun ServiceHarness.written(word: String): String {
         val before = field.text.length
@@ -78,7 +82,102 @@ class ShiftCycleServiceTest {
     }
 
     @Test
-    fun threePressesGoOnceThenLockedThenBack() {
+    fun aSlowSecondPressTakesTheCapitalBackInsteadOfLocking() {
+        val keyboard = english()
+        val off = keyboard.shiftFace()
+
+        keyboard.shift()
+        pause()
+        keyboard.shift()
+
+        assertEquals("上档", keyboard.shiftName())
+        assertEquals(off, keyboard.shiftFace())
+        assertEquals("abc", keyboard.written("abc"))
+        pause()
+        keyboard.shift()
+        assertEquals("上档，下一个字母大写", keyboard.shiftName())
+    }
+
+    @Test
+    fun aLetterBetweenTwoQuickPressesKeepsThemApart() {
+        val keyboard = english()
+
+        keyboard.shift()
+        keyboard.type("a")
+        keyboard.shift()
+
+        assertEquals("上档，下一个字母大写", keyboard.shiftName())
+    }
+
+    @Test
+    fun anyOtherKeyBetweenTwoQuickPressesKeepsThemApart() {
+        for (between in listOf(KeyAction.Space, KeyAction.Punctuation(','), KeyAction.Delete)) {
+            val keyboard = english()
+
+            keyboard.shift()
+            keyboard.press(between)
+            keyboard.shift()
+
+            assertEquals("$between", "上档", keyboard.shiftName())
+        }
+    }
+
+    @Test
+    fun aPressRightAfterChangingFieldsOrLanguagesIsTheFirstOne() {
+        val changes = listOf<ServiceHarness.() -> Unit>(
+            { enterField(SENTENCES) },
+            {
+                press(KeyAction.Language)
+                press(KeyAction.Language)
+            }
+        )
+        for (change in changes) {
+            val keyboard = english()
+            keyboard.shift()
+            keyboard.change()
+            keyboard.shift()
+            assertEquals("上档，下一个字母大写", keyboard.shiftName())
+        }
+    }
+
+    @Test
+    fun twoPressesLockOnlyWithinFourHundredMilliseconds() {
+        for ((gap, name) in listOf(400L to "上档，大写锁定", 401L to "上档")) {
+            val keyboard = english()
+            keyboard.shift()
+            pause(gap)
+            keyboard.shift()
+            assertEquals(name, keyboard.shiftName())
+        }
+    }
+
+    @Test
+    fun takingACapitalBackLeavesTheNextSentenceItsOwn() {
+        val keyboard = english(capitalise = true)
+        keyboard.written("hi")
+        keyboard.shift()
+        pause()
+        keyboard.shift()
+        keyboard.press(KeyAction.Punctuation('.'))
+        keyboard.press(KeyAction.Space)
+        field.settle()
+
+        assertEquals("There", keyboard.written("there"))
+    }
+
+    @Test
+    fun aQuickPairOnALockOnlyOpensItAgain() {
+        val keyboard = english()
+        keyboard.shift(2)
+        pause()
+
+        keyboard.shift(2)
+
+        assertEquals("上档，下一个字母大写", keyboard.shiftName())
+    }
+
+    @Test
+    fun twoQuickPressesLockAndTheNextOneGoesBack() {
         val keyboard = english()
         val off = keyboard.shiftFace()
 
@@ -115,15 +214,23 @@ class ShiftCycleServiceTest {
     }
 
     @Test
-    fun aPressOnTheAutomaticCapitalCancelsItAndTheOrderStartsOver() {
+    fun aPressOnTheAutomaticCapitalCancelsItAndTheNextAsksForOne() {
         val keyboard = english(capitalise = true)
         assertEquals("上档，下一个字母大写", keyboard.shiftName())
 
         keyboard.shift()
         assertEquals("上档", keyboard.shiftName())
+        pause()
         keyboard.shift()
         assertEquals("上档，下一个字母大写", keyboard.shiftName())
-        keyboard.shift()
+    }
+
+    @Test
+    fun aQuickPairOnTheAutomaticCapitalLocks() {
+        val keyboard = english(capitalise = true)
+
+        keyboard.shift(2)
+
         assertEquals("上档，大写锁定", keyboard.shiftName())
     }
 
@@ -136,6 +243,15 @@ class ShiftCycleServiceTest {
         assertEquals("ABC", keyboard.written("abc"))
         keyboard.shift()
         assertEquals("abc", keyboard.written("abc"))
+    }
+
+    @Test
+    fun whoKeptCapitalsUnlocksWithAQuickSecondPress() {
+        val keyboard = english(keeps = true)
+
+        keyboard.shift(2)
+
+        assertEquals("上档", keyboard.shiftName())
     }
 
     @Test

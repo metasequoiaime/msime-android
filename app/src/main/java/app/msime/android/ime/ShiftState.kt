@@ -4,26 +4,40 @@
  */
 package app.msime.android.ime
 
-class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () -> Boolean) {
+class ShiftState(
+    private val keeps: () -> Boolean,
+    private val wantsCapital: () -> Boolean,
+    private val now: () -> Long
+) {
     private enum class Pressed { OFF, ONCE, LOCKED }
 
     private var pressed: Pressed? = null
     private var automatic = false
+    private var firstTapAt: Long? = null
 
     val active: Boolean get() = pressed?.let { it != Pressed.OFF } ?: automatic
 
     val locked: Boolean get() = pressed == Pressed.LOCKED
 
     fun toggle() {
+        val at = now()
+        val doubled = firstTapAt?.let { at - it <= DOUBLE_TAP_MILLIS } == true
+        firstTapAt = at.takeUnless { doubled || locked || keeps() }
         pressed = when {
-            !active -> if (keeps()) Pressed.LOCKED else Pressed.ONCE
-            pressed == Pressed.ONCE -> Pressed.LOCKED
-            else -> Pressed.OFF
+            doubled -> Pressed.LOCKED
+            active -> Pressed.OFF.takeIf { automatic }
+            keeps() -> Pressed.LOCKED
+            else -> Pressed.ONCE
         }
+    }
+
+    fun partTaps() {
+        firstTapAt = null
     }
 
     fun take(): Boolean {
         val capital = active
+        partTaps()
         if (!locked) release()
         return capital
     }
@@ -31,6 +45,7 @@ class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () 
     fun release() {
         pressed = null
         automatic = false
+        partTaps()
     }
 
     fun follow() {
@@ -38,6 +53,11 @@ class ShiftState(private val keeps: () -> Boolean, private val wantsCapital: () 
     }
 
     fun startOver() {
+        partTaps()
         if (pressed == Pressed.OFF || !keeps()) pressed = null
+    }
+
+    companion object {
+        const val DOUBLE_TAP_MILLIS = 400L
     }
 }

@@ -32,8 +32,8 @@ page = "keyboard"
 section = "按键与手势"
 section_en = "Keys and gestures"
 order = 140
-summary = "按一下 Shift 就锁定大写；关着时按两下锁定"
-summary_en = "One Shift press locks capitals; when off, press twice to lock"
+summary = "按一下 Shift 就锁定大写；关着时快速按两下锁定"
+summary_en = "One Shift press locks capitals; when off, double-tap to lock"
 level = "advanced"
 
 [[setting]]
