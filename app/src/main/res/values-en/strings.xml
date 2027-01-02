@@ -11,6 +11,7 @@
     <string name="design_action_send">Send</string>
     <string name="home_try_button">Try it</string>
     <string name="app_name">msime-android</string>
+    <string name="product_name">msime-android</string>
     <string name="ime_name">msime-android</string>
     <string name="settings_title">msime-android Settings</string>
     <string name="dictionary_title">Dictionary and phrases</string>
